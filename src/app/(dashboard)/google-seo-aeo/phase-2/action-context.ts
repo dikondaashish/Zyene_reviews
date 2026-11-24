@@ -17,3 +17,15 @@ export async function requirePhase2Context(manage = false) {
     if (!allowed) throw new Error("Forbidden");
     return { user, businessId: context.businessId, organizationId: context.organization.id, business: context.business, admin: createAdminClient() };
 }
+
+const ORG_ADMIN_ROLES = ["owner", "admin", "ORG_OWNER", "ORG_ADMIN"];
+
+/** Organization-wide settings (name, logo, sender domain) need an org owner or admin, not a location manager. */
+export async function requireOrgAdminContext() {
+    const context = await requirePhase2Context(true);
+    const { data: orgMember, error } = await context.admin.from("organization_members").select("role")
+        .eq("organization_id", context.organizationId).eq("user_id", context.user.id)
+        .eq("status", "active").maybeSingle();
+    if (error || !ORG_ADMIN_ROLES.includes(orgMember?.role ?? "")) throw new Error("Only organization owners and admins can change this");
+    return context;
+}

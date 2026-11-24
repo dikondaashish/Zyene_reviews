@@ -15,7 +15,8 @@ const scheduleSchema = z.object({
 export async function createReportSchedule(formData: FormData) {
     const parsed = scheduleSchema.safeParse(Object.fromEntries(formData));
     if (!parsed.success) throw new Error(parsed.error.issues[0]?.message ?? "Invalid report schedule");
-    const { admin, businessId, organizationId } = await requirePhase2Context();
+    // Schedules email reports to any address every period: managers only.
+    const { admin, businessId, organizationId } = await requirePhase2Context(true);
     const now = new Date();
     const result = await admin.from("aeo_report_schedules" as never).insert({
         organization_id: organizationId, business_id: businessId, cadence: parsed.data.cadence,

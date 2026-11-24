@@ -7,6 +7,7 @@ import { logger } from "@/lib/logger";
 import { createClient } from "@/lib/db/supabase/server";
 import { createAdminClient } from "@/lib/db/supabase/admin";
 import { userCanAccessBusiness } from "@/lib/db/supabase/verify-business-access";
+import { canManageBusinessIntegration } from "@/lib/auth/manage-business-integration";
 import { activePromptLimitForPlan } from "@/services/aeo/prompts/prompt-plan-limit";
 import { classifyPrompt } from "@/services/aeo/analytics/prompt-intent";
 
@@ -41,10 +42,14 @@ export type PromptActionResult =
 
 type ServerClient = Awaited<ReturnType<typeof createClient>>;
 
-/** Confirms the authenticated caller may act on this business. */
+/** Prompts decide what paid sampling runs, so only managers may change them. */
 async function authorize(supabase: ServerClient, userId: string, businessId: string) {
-    const allowed = await userCanAccessBusiness(supabase, userId, businessId);
-    if (!allowed) return { ok: false as const, error: "You do not have access to this business." };
+    if (!(await userCanAccessBusiness(supabase, userId, businessId))) {
+        return { ok: false as const, error: "You do not have access to this business." };
+    }
+    if (!(await canManageBusinessIntegration(supabase, userId, businessId))) {
+        return { ok: false as const, error: "Only owners, admins and managers can change prompts." };
+    }
 
     return { ok: true as const, admin: createAdminClient() };
 }
