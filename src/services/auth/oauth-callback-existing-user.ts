@@ -2,6 +2,7 @@ import { logger } from "@/lib/logger";
 import { NextResponse } from "next/server";
 import * as Sentry from "@sentry/nextjs";
 import { acceptBusinessInvitationAdmin } from "@/lib/auth/accept-business-invitation";
+import { forgetAcceptedInviteToken } from "@/services/auth/oauth-invite";
 import { canManageBusinessIntegration } from "@/lib/auth/manage-business-integration";
 import {
     reattachOrphanedGoogleReviews,
@@ -30,7 +31,10 @@ export async function runOAuthExistingUserLogin(params: {
     inviteParam: inviteParamForAccept || null,
     });
     if (invited.accepted) {
-    return NextResponse.redirect(`${appUrl}/dashboard`);
+    // The signup invite token stays in user metadata, so every later sign-in link (e.g. a
+    // password reset) resolves it again: forget it, and still go where the link was going.
+    await forgetAcceptedInviteToken(admin, data.user);
+    return NextResponse.redirect(`${appUrl}${next === "/" ? "/dashboard" : next}`);
     }
 
     const isGoogle = data.user.app_metadata.provider === 'google' ||
