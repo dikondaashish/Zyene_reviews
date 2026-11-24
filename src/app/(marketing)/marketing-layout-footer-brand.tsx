@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import { ZyeneReviewsLogoMark } from "@/components/brand/zyene-reviews-logo-mark";
 
@@ -16,6 +17,23 @@ export function MarketingLayoutFooterBrand() {
             <p className="mt-6 text-xs text-muted-foreground/70">
                 © {new Date().getFullYear()} Zyene, Inc.
             </p>
+            <a
+                href="https://zplatform.ai/"
+                target="_blank"
+                rel="noopener"
+                title="Featured on zPlatform.ai"
+                className="mt-6 inline-block"
+            >
+                <Image
+                    src="https://zplatform.ai/badges/zplatform-featured.png"
+                    alt="Featured on zPlatform"
+                    width={250}
+                    height={60}
+                    loading="lazy"
+                    unoptimized
+                    className="h-11 w-auto"
+                />
+            </a>
         </div>
     );
 }
