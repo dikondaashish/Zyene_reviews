@@ -53,7 +53,7 @@ export async function handleCompetitorsRangeDataGet(request: Request) {
 
   return NextResponse.json(payload, {
     headers: {
-      "Cache-Control": "private, max-age=60, stale-while-revalidate=300",
+      "Cache-Control": "private, no-store",
     },
   });
 }

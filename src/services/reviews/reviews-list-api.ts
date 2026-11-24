@@ -131,7 +131,9 @@ async function handleValidatedRequest(request: NextRequest) {
         },
         {
             headers: {
-                "Cache-Control": "private, max-age=30, stale-while-revalidate=120",
+                // The business comes from a cookie, not the URL: a browser-cached copy would show a
+                // stale list after an action, or another business's reviews after a switch.
+                "Cache-Control": "private, no-store",
             },
         }
     );

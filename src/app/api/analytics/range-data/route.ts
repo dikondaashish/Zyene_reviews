@@ -30,7 +30,7 @@ export async function GET(request: Request) {
 
     return NextResponse.json(result, {
         headers: {
-            "Cache-Control": "private, max-age=60, stale-while-revalidate=300",
+            "Cache-Control": "private, no-store",
         },
     });
 }
