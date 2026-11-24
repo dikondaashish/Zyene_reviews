@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import { deleteCompetitor } from "@/app/actions/competitor";
+import { deleteCompetitor } from "@/app/actions/competitor-remove";
 import { syncCompetitorWatchNow } from "@/app/actions/competitor-watch-sync";
 import { generateCompetitorMarketBriefNow } from "@/app/actions/competitor-market-brief";
 import type { Competitor } from "./competitors-types";
