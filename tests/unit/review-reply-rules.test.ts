@@ -37,6 +37,12 @@ describe("reply rules by star rating", () => {
         expect(await evaluateAutoReplyGate(db.client, "review-a", now)).toMatchObject({ ok: true, rule: { action: "approval" } });
     });
 
+    it("does not draft again (or bill again) for a review that already has a draft", async () => {
+        seed(1);
+        db.tables.review_reply_drafts.push({ id: DRAFT, business_id: BIZ, review_id: "review-a", status: "rejected" });
+        expect(await evaluateAutoReplyGate(db.client, "review-a", now)).toEqual({ ok: false, reason: "draft_exists" });
+    });
+
     it("routes by the saved rule: ignore, auto and template", async () => {
         seed(5);
         db.tables.review_reply_rules.push({ business_id: BIZ, rating: 5, action: "ignore" });

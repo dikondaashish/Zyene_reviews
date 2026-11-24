@@ -23,6 +23,7 @@ import {
   type ReviewPlatformRef,
 } from "./helpers";
 import { isTransientSupabaseError, sleepMs } from "./transient-supabase";
+import { sendSyncedReviewAlert } from "@/lib/notifications/synced-review-alert";
 
 const UPSERT_ATTEMPTS = 3;
 
@@ -114,6 +115,17 @@ export async function processGoogleReview(
         // Mark for analysis if text exists and not already analyzed
         if (upserted && !upserted.sentiment && upserted.text) {
             needsAnalysis = true;
+        } else if (upserted && !upserted.text) {
+            // Rating-only reviews never reach AI analysis, which is where alerts go out for text reviews.
+            try {
+                await sendSyncedReviewAlert(admin, {
+                    reviewId: upserted.id,
+                    businessId: platform.business_id,
+                    rating: numericRating,
+                });
+            } catch (e) {
+                logger.error({ err: e }, "[Sync] Rating-only review alert failed");
+            }
         }
 
         // Only a review still waiting for a reply may be auto-answered: not one the
