@@ -40,11 +40,23 @@ export function isRscRequest(request: NextRequest): boolean {
 }
 
 /** Reads the user's onboarding flag. Throws if the query fails - callers decide. */
+/** The user's onboarding flag; null means the profile row was never created (setup did not finish). */
 export async function readOnboardingRow(ctx: ProxyContext, userId: string) {
-    const { data } = await ctx.supabase
+    const { data, error } = await ctx.supabase
         .from("users")
         .select("onboarding_completed")
         .eq("id", userId)
-        .single();
+        .maybeSingle();
+    if (error) throw error;
     return data;
+}
+
+/** Signed in but not set up: no profile row yet, or onboarding not finished. */
+export function needsOnboarding(row: { onboarding_completed: boolean | null } | null): boolean {
+    return !row?.onboarding_completed;
+}
+
+/** Pages a signed-in user must reach before onboarding is done (setting a new password). */
+export function isOnboardingGateExempt(pathname: string): boolean {
+    return pathname.startsWith("/onboarding") || pathname.startsWith("/reset-password");
 }
