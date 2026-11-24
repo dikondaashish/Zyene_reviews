@@ -4,7 +4,7 @@ import { createAdminClient } from "@/lib/db/supabase/admin";
 import { requireUser } from "@/app/api/_shared/auth";
 import { ApiRouteError, toApiError } from "@/app/api/_shared/errors";
 import { apiOk, apiError } from "@/app/api/_shared/responses";
-import { stripe } from "@/services/stripe/client";
+import { applyAccountDeletion, planAccountDeletion } from "./account-deletion-plan";
 import { updateProfileSchema } from "./me-schema";
 
 export async function handleUserMePatch(request: Request) {
@@ -42,75 +42,8 @@ export async function handleUserMeDelete() {
         const { user } = await requireUser();
         const admin = createAdminClient();
 
-        const { data: memberships, error: memErr } = await admin
-            .from("organization_members")
-            .select("organization_id")
-            .eq("user_id", user.id);
-
-        if (memErr) {
-            throw new ApiRouteError("Failed to load memberships", {
-                status: 500,
-                code: "MEMBERSHIP_LOAD_FAILED",
-                details: memErr.message,
-            });
-        }
-
-        const orgIds = [...new Set((memberships ?? []).map((m) => m.organization_id))];
-
-        await Promise.all(
-            orgIds.map(async (organizationId) => {
-                const { count, error: countErr } = await admin
-                    .from("organization_members")
-                    .select("*", { count: "exact", head: true })
-                    .eq("organization_id", organizationId);
-
-                if (countErr) {
-                    throw new ApiRouteError("Failed to verify organization membership", {
-                        status: 500,
-                        code: "MEMBER_COUNT_FAILED",
-                        details: countErr.message,
-                    });
-                }
-
-                if ((count ?? 0) !== 1) return;
-
-                const { data: org, error: orgErr } = await admin
-                    .from("organizations")
-                    .select("id, stripe_subscription_id")
-                    .eq("id", organizationId)
-                    .maybeSingle();
-
-                if (orgErr || !org) {
-                    throw new ApiRouteError("Failed to load organization", {
-                        status: 500,
-                        code: "ORG_LOAD_FAILED",
-                        details: orgErr?.message,
-                    });
-                }
-
-                const subId =
-                    typeof org.stripe_subscription_id === "string" && org.stripe_subscription_id.trim()
-                        ? org.stripe_subscription_id.trim()
-                        : null;
-
-                if (subId && process.env.STRIPE_SECRET_KEY) {
-                    try {
-                        await stripe.subscriptions.cancel(subId);
-                    } catch (e) {
-                        logger.error({ err: e }, "[DELETE /api/users/me] Stripe subscription cancel failed:");
-                    }
-                }
-
-                const { error: delOrgErr } = await admin.from("organizations").delete().eq("id", organizationId);
-                if (delOrgErr) {
-                    throw new ApiRouteError("Failed to delete organization data", {
-                        status: 500,
-                        code: "ORG_DELETE_FAILED",
-                        details: delOrgErr.message,
-                    });
-                }
-            })
-        );
+        const steps = await planAccountDeletion(admin, user.id);
+        await applyAccountDeletion(admin, user.id, steps);
 
         const { error: authDelErr } = await admin.auth.admin.deleteUser(user.id);
         if (authDelErr) {
