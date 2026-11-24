@@ -5,11 +5,19 @@ import type Stripe from "stripe";
 import { stripe } from "@/services/stripe/client";
 import { getPlanByPriceId, isPaidPlanTierDowngrade, isPaidPlanTierUpgrade } from "@/services/stripe/plans";
 import { isStripeResourceMissing, isTerminalSubscriptionStatus } from "@/services/stripe/subscription-status";
+import {
+  paidDowngradeEffectiveAt,
+  releasePendingPlanChange,
+  scheduleDowngradeAtPeriodEnd,
+  scheduleIdOf,
+} from "@/services/stripe/schedule-plan-downgrade";
 
 const SWITCHABLE_STATUSES: ReadonlySet<Stripe.Subscription.Status> = new Set(["active", "trialing", "past_due"]);
 
 export type PlanSwitchResult =
   | { kind: "switched" }
+  /** A paid downgrade: the current plan runs to the end of the paid period, then changes. */
+  | { kind: "scheduled"; effectiveAt: number }
   /** The stored subscription is gone for good, so a fresh Checkout cannot double-bill. */
   | { kind: "no-live-subscription" }
   | { kind: "failed"; status: number; code: string; message: string };
@@ -82,11 +90,20 @@ export async function switchExistingSubscriptionPlan(
   const endTrialForTierUpgrade =
     existingSub.status === "trialing" && currentPlan && targetPlan && isPaidPlanTierUpgrade(currentPlan.id, targetPlan.id);
   const tierDowngrade = currentPlan && targetPlan && isPaidPlanTierDowngrade(currentPlan.id, targetPlan.id);
+  const downgradeAt = paidDowngradeEffectiveAt(existingSub, priceId);
 
   try {
+    if (downgradeAt) {
+      // Paid downgrades wait for the period end (as the pricing page promises): no lost days, no refund maths.
+      await scheduleDowngradeAtPeriodEnd(existingSub, priceId, downgradeAt);
+      return { kind: "scheduled", effectiveAt: downgradeAt };
+    }
+    // Any other change replaces a pending downgrade; choosing the current plan just cancels it.
+    if (scheduleIdOf(existingSub)) await releasePendingPlanChange(existingSub);
+    if (currentPriceId === priceId) return { kind: "switched" };
     await stripe.subscriptions.update(subscriptionId, {
       items: [{ id: currentItem.id, price: priceId }],
-      // Downgrades: no immediate proration credit - change applies per Stripe schedule (standard SaaS).
+      // Trial downgrades switch at once with nothing to prorate (no payment taken yet).
       proration_behavior: tierDowngrade ? "none" : "create_prorations",
       ...(endTrialForTierUpgrade ? { trial_end: "now" } : {}),
     });

@@ -1,15 +1,15 @@
 "use client";
 
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 
-import { parseBillingCheckoutResponse } from "@/lib/billing/parse-checkout-response";
 import { PLANS } from "@/services/stripe/plans";
-import { privacyRequestHeaders } from "@/lib/privacy/privacy-store";
 
 export function useUpgradeModal(onClose: () => void) {
     const [interval, setInterval] = useState<"month" | "year">("year");
     const [loadingPlan, setLoadingPlan] = useState<string | null>(null);
+    const router = useRouter();
 
     const displayPlans = PLANS.filter((p) => p.interval === interval && p.id !== "enterprise");
     const intervalLabel = interval === "month" ? "/mo" : "/yr";
@@ -18,39 +18,19 @@ export function useUpgradeModal(onClose: () => void) {
     const yearlySavings =
         monthlyStarterPrice > 0 ? Math.round((1 - yearlyStarterPrice / (monthlyStarterPrice * 12)) * 100) : 0;
 
-    async function handleSubscribe(priceId: string) {
-        setLoadingPlan(priceId);
-        try {
-            const res = await fetch("/api/billing/checkout", {
-                method: "POST",
-                credentials: "include",
-                headers: { "Content-Type": "application/json", ...privacyRequestHeaders() },
-                body: JSON.stringify({ priceId, source: "billing" }),
-            });
-            const json = await res.json();
-            const parsed = parseBillingCheckoutResponse(json);
-
-            if (!res.ok || !parsed.ok) {
-                throw new Error(parsed.error || "Checkout failed");
-            }
-
-            const payload = parsed.payload;
-            if (payload?.switched && payload.url) {
-                toast.success("Plan updated", {
-                    description: "Redirecting to confirm your subscription…",
-                });
-                onClose();
-                window.location.assign(payload.url);
-            } else if (payload?.url) {
-                window.location.assign(payload.url);
-            } else {
-                throw new Error("No checkout URL returned");
-            }
-        } catch (error: unknown) {
-            toast.error(error instanceof Error ? error.message : "Failed to start checkout");
-        } finally {
-            setLoadingPlan(null);
+    /**
+     * Plan changes go through Billing, which shows the price, any charge today and when it takes
+     * effect before anything is billed (an existing subscription would otherwise switch on one click).
+     */
+    function handleSubscribe(priceId: string) {
+        const plan = PLANS.find((p) => p.stripePriceId === priceId);
+        if (!plan) {
+            toast.error("This plan isn't available right now.");
+            return;
         }
+        setLoadingPlan(priceId);
+        onClose();
+        router.push(`/settings/billing?change_plan=${encodeURIComponent(plan.id)}`);
     }
 
     return {

@@ -171,6 +171,7 @@
     "confirm_plan_change_continue": "Weiter",
     "confirm_plan_change_cancel": "Abbrechen",
     "proration_notice": "Heute werden {{amount_due_today}} für den Rest Ihrer Abrechnungsperiode berechnet, danach {{recurring}}.",
+    "downgrade_scheduled_notice": "Heute wird nichts berechnet. Ihr aktueller Tarif bleibt bis {{date}} aktiv, danach wechseln Sie zu {{plan}} für {{recurring}}.",
     "proration_notice_fallback": "Heute fällt ein anteiliger Betrag für den Rest Ihrer Abrechnungsperiode an, danach {{recurring}}.",
     "proration_preview_loading": "Berechnung Ihrer Gebühr…",
     "trial_ends_on_upgrade_notice": "Ein Upgrade beendet Ihre kostenlose Testphase und startet die Abrechnung sofort.",

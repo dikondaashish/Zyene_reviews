@@ -171,6 +171,7 @@
     "confirm_plan_change_continue": "Continue",
     "confirm_plan_change_cancel": "Cancel",
     "proration_notice": "You'll be charged {{amount_due_today}} today for the rest of your billing period, then {{recurring}} going forward.",
+    "downgrade_scheduled_notice": "Nothing is charged today. You keep your current plan until {{date}}, then switch to {{plan}} at {{recurring}}.",
     "proration_notice_fallback": "You'll be charged a prorated amount today for the remainder of your billing period, then {{recurring}} going forward.",
     "proration_preview_loading": "Calculating your charge…",
     "trial_ends_on_upgrade_notice": "Upgrading will end your free trial and start billing immediately.",

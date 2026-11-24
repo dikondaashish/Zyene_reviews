@@ -171,6 +171,7 @@
     "confirm_plan_change_continue": "Continuar",
     "confirm_plan_change_cancel": "Cancelar",
     "proration_notice": "Será cobrado hoje {{amount_due_today}} pelo restante do seu período de faturação; em seguida, {{recurring}}.",
+    "downgrade_scheduled_notice": "Nada é cobrado hoje. Mantém o plano atual até {{date}} e depois muda para {{plan}} por {{recurring}}.",
     "proration_notice_fallback": "Será cobrado hoje um valor proporcional ao restante do seu período de faturação; em seguida, {{recurring}}.",
     "proration_preview_loading": "A calcular o valor…",
     "trial_ends_on_upgrade_notice": "Ao fazer upgrade, sua avaliação gratuita termina e a cobrança começa imediatamente.",
