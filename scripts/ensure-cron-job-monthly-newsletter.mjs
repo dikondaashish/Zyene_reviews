@@ -44,7 +44,8 @@ const schedule = {
     expiresAt: 0,
     hours: [10],
     minutes: [0],
-    mdays: [1],
+    // Days 1-7: day 1 sends the edition, later days finish anything a cut-short run missed.
+    mdays: [1, 2, 3, 4, 5, 6, 7],
     months: [-1],
     wdays: [-1],
 };
@@ -88,12 +89,12 @@ async function main() {
         await api(`/jobs/${existing.jobId}`, { method: "PATCH", body: JSON.stringify(jobPayload) });
         console.log(`Updated cron-job.org job #${existing.jobId} (${JOB_TITLE})`);
         console.log(`  URL: ${JOB_URL}`);
-        console.log(`  Schedule: day 1 of month at 10:00 (${TIMEZONE})`);
+        console.log(`  Schedule: days 1-7 of each month at 10:00 (${TIMEZONE})`);
     } else {
         const { jobId } = await api("/jobs", { method: "PUT", body: JSON.stringify(jobPayload) });
         console.log(`Created cron-job.org job #${jobId} (${JOB_TITLE})`);
         console.log(`  URL: ${JOB_URL}`);
-        console.log(`  Schedule: day 1 of month at 10:00 (${TIMEZONE})`);
+        console.log(`  Schedule: days 1-7 of each month at 10:00 (${TIMEZONE})`);
     }
 
     const listed = await api("/jobs");
