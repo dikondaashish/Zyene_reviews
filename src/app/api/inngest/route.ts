@@ -2,7 +2,7 @@ import { serve } from "inngest/next";
 import { inngest } from "@/services/inngest/client";
 import {
     processCampaignContact, processReviewAnalysisBatch, processAutoReplyReview,
-    syncGoogleReviews, processScheduledReviewRequest, sendDelayedPosReviewRequest,
+    syncGoogleReviews, processScheduledReviewRequest, sendDelayedPosReviewRequest, retryCloverPaymentJob,
 } from "@/services/inngest/functions";
 import {
     syncPlatformWorker,
@@ -53,7 +53,7 @@ export const { GET, POST, PUT } = serve({
     functions: [
         processCampaignContact,
         processScheduledReviewRequest,
-        sendDelayedPosReviewRequest,
+        sendDelayedPosReviewRequest, retryCloverPaymentJob,
         processReviewAnalysisBatch,
         processAutoReplyReview,
         syncGoogleReviews,
