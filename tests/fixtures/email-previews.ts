@@ -68,7 +68,7 @@ export function emailPreviews(): EmailPreview[] {
         ...MONTHLY_NEWSLETTER_EDITIONS.map((edition, i) => ({ id: `monthly-newsletter-${i + 1}`, ...monthlyNewsletterEmail({ ...edition, monthLabel: "October 2026", caseStudyLink: `https://zyenereviews.com/case-studies/${edition.caseStudySlug}`, unsubscribeUrl }) })),
         { id: "book-guide", ...bookLeadEmail({ downloadUrl: "https://zyenereviews.com/resources" }) },
         { id: "template-pack", ...reviewRequestTemplatePackEmail({ unsubscribeUrl }) },
-        { id: "referral-reward", html: referralRewardEmailHtml(userName) },
+        { id: "referral-reward", html: referralRewardEmailHtml(userName, "$29.99") },
         { id: "reputation-snapshot", html: reputationScoreEmailHtml({ name: businessName, averageRating: 4.6, totalReviews: 1234 }) },
         { id: "google-review-link", html: reviewLinkEmailHtml(businessName, reviewLink) },
         { id: "bonus-replies", html: reviewResponseBonusEmailHtml(alert.reviewText, Array.from({ length: 5 }, (_, i) => reviewResponseBonusItemHtml(`Template ${i + 1}`, alert.reviewText)).join("")) },

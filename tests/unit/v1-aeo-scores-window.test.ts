@@ -30,7 +30,7 @@ describe("GET /api/v1/aeo/scores", () => {
     it("uses every sample in the 30-day window and only their mentions", async () => {
         const res = await GET(new Request("https://x.test/api/v1/aeo/scores") as never);
         expect(res.status).toBe(200);
-        const facts = metrics.overall.mock.calls[0][0] as Array<{ ownBrandNamed: boolean }>;
+        const facts = (metrics.overall.mock.calls as unknown as Array<[Array<{ ownBrandNamed: boolean }>]>)[0][0];
         expect(facts).toHaveLength(1200);
         expect(facts.filter((f) => f.ownBrandNamed)).toHaveLength(600);
     });
