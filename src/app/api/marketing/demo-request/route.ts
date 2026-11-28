@@ -3,7 +3,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { captureMarketingLead } from "@/lib/enterprise/capture-marketing-lead";
 import { ENTERPRISE_SALES_EMAIL } from "@/lib/enterprise/enterprise-data";
-import { clientIpFrom, publicFormRateLimit } from "@/lib/auth/rate-limit";
+import { clientIpFrom, contactReceiptRateLimit, publicFormRateLimit } from "@/lib/auth/rate-limit";
 import { formNotificationEmail, formReceiptEmail } from "@/services/resend/templates/form-emails";
 import { sendEmail } from "@/services/resend/send-email";
 
@@ -68,7 +68,10 @@ export async function POST(request: Request) {
             html: formNotificationEmail("Demo / enterprise inquiry", { Name: name, Email: email, Company: company, Locations: locations }, message, "Submitted via zyenereviews.com/demo"),
             replyTo: email,
         });
-        await sendEmail({
+        // The address is typed by the caller: at most one receipt per address per day.
+        const receiptAllowed = await contactReceiptRateLimit.limit(`demo:${email.toLowerCase()}`)
+            .then((r) => r.success).catch(() => false);
+        if (receiptAllowed) await sendEmail({
             stream: "forms",
             to: email,
             subject: "We received your demo request - Zyene Reviews",
