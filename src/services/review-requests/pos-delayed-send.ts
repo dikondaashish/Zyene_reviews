@@ -2,6 +2,7 @@ import * as z from "zod";
 import { logger } from "@/lib/logger";
 import { createAdminClient } from "@/lib/db/supabase/admin";
 import { sendOutboundReviewRequest } from "@/lib/review-requests/send-outbound";
+import { runCloverDelayedSend } from "@/services/clover/run-delayed-send";
 import { getSquareEnvironment } from "@/services/square/config";
 import { sendAndRecordSquarePayment } from "@/services/square/dispatch-payment-send";
 import {
@@ -11,15 +12,17 @@ import {
 
 const sendAt = z.iso.datetime({ offset: true });
 
+const posPaymentFields = {
+    businessId: z.string().min(1),
+    merchantId: z.string().min(1),
+    paymentId: z.string().min(1),
+    sendAt,
+};
+
 /** Payload of `review-request/pos.delayed-send` (validated again when the job runs). */
 export const posDelayedSendSchema = z.discriminatedUnion("source", [
-    z.object({
-        source: z.literal("square"),
-        businessId: z.string().min(1),
-        merchantId: z.string().min(1),
-        paymentId: z.string().min(1),
-        sendAt,
-    }),
+    z.object({ source: z.literal("square"), ...posPaymentFields }),
+    z.object({ source: z.literal("clover"), ...posPaymentFields }),
     z.object({
         source: z.literal("zapier"),
         businessId: z.string().min(1),
@@ -63,6 +66,8 @@ export async function runPosDelayedSend(
         }
         return "sent";
     }
+
+    if (data.source === "clover") return runCloverDelayedSend(data, admin);
 
     const ref = { merchantId: data.merchantId, paymentId: data.paymentId };
     const row = await findSquarePaymentEvent(admin, data.merchantId, data.paymentId);

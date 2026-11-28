@@ -118,7 +118,7 @@ type ScheduledReviewRequestSendEvent = {
     };
 };
 
-/** Square payment or Zapier trigger waiting out `review_request_delay_minutes`. */
+/** Square / Clover payment or Zapier trigger waiting out `review_request_delay_minutes`. */
 type PosDelayedSendEvent = {
     data: PosDelayedSendData;
 };
