@@ -8,7 +8,6 @@ import { z } from "zod";
 import { createRequestLogger } from "@/lib/logger";
 import { apiError, apiOk } from "@/app/api/_shared/responses";
 import { planAllowsAiReviewFeatures } from "@/services/stripe/plans";
-import { checkLimit } from "@/lib/stripe/check-limits";
 import { checkAiBusinessDailyBudget } from "./ai-business-budget";
 import { recordAiReplyUsage } from "@/services/ai/record-reply-usage";
 
@@ -98,10 +97,7 @@ export async function handleSuggestQaAnswer(request: Request) {
         });
     }
 
-    const quota = await checkLimit(orgId, "smart_replies");
-    if (!quota.allowed) return apiError("Monthly AI reply limit reached. Please upgrade your plan.", {
-        status: 403, details: requestId,
-    });
+    // Like owner reply suggestions: unlimited on paid plans, bounded by the daily budget below.
     const budgetDenial = await checkAiBusinessDailyBudget(businessId);
     if (budgetDenial) return budgetDenial;
 
