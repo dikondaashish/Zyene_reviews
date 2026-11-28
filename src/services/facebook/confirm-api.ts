@@ -1,4 +1,5 @@
 import { createClient } from "@/lib/db/supabase/server";
+import { dropReplacedListingReviews } from "@/services/reviews/drop-replaced-listing-reviews";
 import { createAdminClient } from "@/lib/db/supabase/admin";
 import { getPageDetails } from "@/services/facebook/adapter";
 import { syncFacebookReviewsForPlatform } from "@/services/facebook/sync-service";
@@ -84,6 +85,8 @@ export async function handleFacebookConfirm(req: Request) {
             return apiError("Failed to secure Facebook connection", { status: 500, details: requestId });
         }
 
+        // Switching to a different Page drops the reviews imported from the old one.
+        await dropReplacedListingReviews(admin, { businessId, platform: "facebook", newExternalId: selectedPage.pageId });
         const { data: platform, error } = await admin
             .from("review_platforms")
             .upsert(
