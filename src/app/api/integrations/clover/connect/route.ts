@@ -7,6 +7,7 @@ import { getActiveBusinessId } from "@/lib/auth/business-context";
 import { buildCloverAuthorizeUrl } from "@/services/clover/oauth";
 import { isCloverConfigured, getCloverAppSecret } from "@/services/clover/config";
 import { cloverLoginRedirectPath } from "@/services/clover/launch";
+import { AFTER_ONBOARDING_COOKIE, afterOnboardingCookieOptions } from "@/lib/auth/after-onboarding-intent";
 import {
     createPosOAuthState, POS_OAUTH_STATE_MAX_AGE_S, posOAuthCookieOptions, posOAuthStateCookieName,
 } from "@/lib/auth/pos-oauth-state";
@@ -39,10 +40,13 @@ export async function GET(request: Request) {
     if (!user) {
         // Straight to the sign-in page on the auth site: a relative /login on the app host was
         // wrapped by the proxy into a second login (sign in, then see the login form again).
+        // A new merchant signs up first: the cookie brings them back here once onboarding ends.
         const rootDomain = process.env.NEXT_PUBLIC_ROOT_DOMAIN || new URL(request.url).host;
-        return NextResponse.redirect(
-            new URL(cloverLoginRedirectPath(requestedBusinessId), getAuthSiteOrigin(rootDomain)),
-        );
+        const loginPath = cloverLoginRedirectPath(requestedBusinessId);
+        const signedOut = NextResponse.redirect(new URL(loginPath, getAuthSiteOrigin(rootDomain)));
+        const resume = new URLSearchParams(loginPath.split("?")[1]).get("next") ?? "";
+        signedOut.cookies.set(AFTER_ONBOARDING_COOKIE, resume, afterOnboardingCookieOptions());
+        return signedOut;
     }
 
     let businessId = requestedBusinessId;
@@ -67,5 +71,6 @@ export async function GET(request: Request) {
     const response = NextResponse.redirect(buildCloverAuthorizeUrl(state.nonce));
     response.cookies.set(posOAuthStateCookieName("clover"), state.cookieValue,
         posOAuthCookieOptions("clover", POS_OAUTH_STATE_MAX_AGE_S));
+    response.cookies.set(AFTER_ONBOARDING_COOKIE, "", afterOnboardingCookieOptions(0));
     return response;
 }

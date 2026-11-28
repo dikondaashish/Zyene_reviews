@@ -9,6 +9,7 @@ import {
   type Step4FormData,
 } from "@/lib/validations/onboarding";
 import { enqueueGooglePostConnectSync } from "./types";
+import { consumeAfterOnboardingTarget } from "@/lib/auth/after-onboarding-intent";
 
 export async function updateOnboardingStep(
   businessId: string,
@@ -303,10 +304,8 @@ export async function completeOnboarding(businessId: string) {
 
     revalidatePath("/onboarding");
     revalidatePath("/dashboard");
-
-    return {
-      success: true,
-    };
+    // e.g. a new Clover merchant goes straight on to connect Clover.
+    return { success: true, redirectTo: await consumeAfterOnboardingTarget() };
   } catch (error: unknown) {
     logger.error({ err: error }, "Unexpected error in completeOnboarding:");
     return {
