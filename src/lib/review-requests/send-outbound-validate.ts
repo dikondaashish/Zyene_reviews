@@ -72,6 +72,7 @@ export async function prepareOutboundReviewRequest(
             "id, name, slug, email, sender_name, review_request_frequency_cap_days, organization_id, timezone",
         )
         .eq("id", input.businessId)
+        .neq("status", "archived") // deleted locations send nothing (API keys, Zapier, POS)
         .maybeSingle();
 
     if (bizErr || !business) {

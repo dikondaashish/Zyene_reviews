@@ -68,6 +68,7 @@ export async function checkAiReviewDraftQuota(
             .from("businesses")
             .select("organization_id, organizations!inner(plan, plan_status, max_ai_replies_per_month)")
             .eq("id", businessId)
+            .neq("status", "archived")
             .maybeSingle();
 
         if (bizError || !biz) return NextResponse.json(PLAN_REQUIRED, { status: 403 });

@@ -88,6 +88,7 @@ export async function handlePrivateFeedbackPost(request: Request) {
             .from("businesses")
             .select("private_feedback_email_mode, private_feedback_phone_mode")
             .eq("id", business_id)
+            .neq("status", "archived")
             .maybeSingle();
 
         if (bizSettingsErr || !bizSettings) {

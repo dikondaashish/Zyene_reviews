@@ -19,6 +19,7 @@ export async function loadReviewPageData(
         .from("businesses")
         .select(REVIEW_PAGE_BUSINESS_SELECT)
         .eq("slug", slug)
+        .neq("status", "archived") // a deleted location's QR codes and links stop working
         .single();
 
     if (error || !business) {
