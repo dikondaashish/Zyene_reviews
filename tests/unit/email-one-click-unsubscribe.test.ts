@@ -47,8 +47,14 @@ describe("email one-click unsubscribe", () => {
         expect(response.status).toBe(303);
         expect(response.headers.get("location")).toContain("success=1");
     });
-    it("returns a structured error for an unreadable request body", async () => {
-        expect((await POST(new Request(url, { method: "POST", body: "invalid" }))).status).toBe(400);
+    it("treats an unreadable body as one-click, authorized by the id in the link", async () => {
+        const response = await POST(new Request(url, { method: "POST", body: "invalid" }));
+        expect(response.status).toBe(200);
+        expect(mocks.eq).toHaveBeenCalledWith("id", id);
+    });
+    it("refuses an unreadable body when the link has no valid id", async () => {
+        const noId = "https://www.zyenereviews.com/api/marketing/newsletter/unsubscribe";
+        expect((await POST(new Request(noId, { method: "POST", body: "invalid" }))).status).toBe(400);
         expect(mocks.admin).not.toHaveBeenCalled();
     });
 });

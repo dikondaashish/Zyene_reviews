@@ -13,8 +13,9 @@ export async function GET(request: Request) {
 
 export async function POST(request: Request) {
     try {
-        const formData = await request.formData();
-        const oneClick = formData.get("List-Unsubscribe") === "One-Click";
+        // An empty or non-form body (some providers' one-click POST) is still a one-click unsubscribe.
+        const formData = await request.formData().catch(() => null);
+        const oneClick = !formData || formData.get("List-Unsubscribe") === "One-Click";
         const id = oneClick ? new URL(request.url).searchParams.get("id") : formData.get("id");
         const parsed = z.object({ id: z.uuid() }).safeParse({ id });
         if (!parsed.success) {
