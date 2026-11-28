@@ -20,7 +20,7 @@ vi.mock("@/services/resend/send-email", () => ({ sendEmail: m.email }));
 vi.mock("@/services/aeo/billing/renewal-credit-reset", () => ({ resetAeoCreditsForPlan: m.reset }));
 vi.mock("@/services/nfc/fulfill-checkout", () => ({ fulfillNfcCheckout: vi.fn() }));
 vi.mock("@/lib/growth/schedule-growth-emails", () => ({ scheduleTrialNurture: m.trial }));
-vi.mock("@/lib/growth/referral-rewards", () => ({ processReferralConversionReward: m.referral }));
+vi.mock("@/lib/growth/referral-rewards", () => ({ processReferralConversionReward: m.referral, processPendingRewardsForReferrerOrg: vi.fn() }));
 vi.mock("@sentry/nextjs", () => ({ captureMessage: vi.fn(), captureException: vi.fn() }));
 
 import { stripeSubscriptionToOrganizationUpdate } from "@/services/stripe/organization-billing-sync";

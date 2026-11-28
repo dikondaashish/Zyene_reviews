@@ -119,10 +119,10 @@ export async function handleCheckoutSessionCompleted(
     await resetAeoCreditsForPlan(supabase, { organizationId, planId: plan.id,
         customerId, subscriptionId, receiptId: `checkout:${session.id}`,
         periodEnd: subscription.items.data[0]?.current_period_end });
-    if (subscription.status === "active") {
-        const { processReferralConversionReward } = await import("@/lib/growth/referral-rewards");
-        await processReferralConversionReward(organizationId);
-    }
+    const referrals = await import("@/lib/growth/referral-rewards");
+    if (subscription.status === "active") await referrals.processReferralConversionReward(organizationId);
+    // This org's owners may have referrals that paid before they had a Stripe customer.
+    await referrals.processPendingRewardsForReferrerOrg(organizationId);
     // After the paid entitlements, so a stuck Stripe cleanup never withholds them.
     await settleOtherCustomerSubscriptions({ organizationId, customerId, sessionId: session.id,
         keepSubscriptionId: subscriptionId });

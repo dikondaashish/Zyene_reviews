@@ -20,7 +20,7 @@ vi.mock("@/services/resend/send-email", () => ({ sendEmail: vi.fn() }));
 vi.mock("@/services/aeo/billing/renewal-credit-reset", () => ({ resetAeoCreditsForPlan: m.reset }));
 vi.mock("@/services/nfc/fulfill-checkout", () => ({ fulfillNfcCheckout: vi.fn() }));
 vi.mock("@/lib/growth/schedule-growth-emails", () => ({ scheduleTrialNurture: vi.fn() }));
-vi.mock("@/lib/growth/referral-rewards", () => ({ processReferralConversionReward: vi.fn() }));
+vi.mock("@/lib/growth/referral-rewards", () => ({ processReferralConversionReward: vi.fn(), processPendingRewardsForReferrerOrg: vi.fn() }));
 
 import { handleCheckoutSessionCompleted } from "@/services/stripe/webhook-checkout-completed";
 
