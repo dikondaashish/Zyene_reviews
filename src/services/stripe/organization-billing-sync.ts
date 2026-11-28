@@ -71,9 +71,15 @@ export function stripeSubscriptionToOrganizationUpdate(
     return updateData;
 }
 
-const TERMINAL_SUBSCRIPTION_STATUSES = new Set([
+/**
+ * Statuses that end the subscription for good, so the org binding is cleared.
+ * `unpaid` is deliberately NOT here: it still has a payable dunning invoice, and paying
+ * it revives the subscription to `active`. Clearing the binding would make the projection
+ * ignore that revival (charged with no plan), so `unpaid` is projected as not entitled
+ * (plan_status canceled, free limits) while the subscription id stays bound.
+ */
+const ENDED_SUBSCRIPTION_STATUSES = new Set([
     "canceled",
-    "unpaid",
     "incomplete_expired",
 ]);
 
@@ -110,7 +116,7 @@ export async function reconcileOrganizationBillingFromStripe(
             return;
         }
 
-        if (TERMINAL_SUBSCRIPTION_STATUSES.has(subscription.status)) {
+        if (ENDED_SUBSCRIPTION_STATUSES.has(subscription.status)) {
             await clearOrganizationBillingAfterCancellation(admin, org);
             return;
         }
