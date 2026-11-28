@@ -134,6 +134,12 @@ export async function handleInvoicePaymentSucceeded(
     if (!isRenewal || subscriptionPendingBinding) return;
     await grantRenewalCredit(supabase, { organizationId: org.id, planId: org.plan,
         customerId, subscriptionId, invoice });
+    // A referral pays out on the referee's first real payment (the first cycle after a trial),
+    // never on the trial merely ending. The claim is once per referee, so later renewals are no-ops.
+    if (invoice.amount_paid > 0) {
+        const { processReferralConversionReward } = await import("@/lib/growth/referral-rewards");
+        await processReferralConversionReward(org.id);
+    }
 
     try {
         if (invoice.customer_email) {
