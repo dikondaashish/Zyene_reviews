@@ -170,11 +170,8 @@ export async function postGoogleLocationSelector(request: Request) {
         const admin = createAdminClient();
 
         const previousLocationId = platform.google_location_id as string | null | undefined;
-        const isSwitchingToDifferentLocation =
-            previousLocationId != null &&
-            previousLocationId !== "" &&
-            rawLocationId != null &&
-            rawLocationId !== previousLocationId;
+        const isSwitchingToDifferentLocation = Boolean(previousLocationId) &&
+            rawLocationId != null && rawLocationId !== previousLocationId;
 
         if (isSwitchingToDifferentLocation) {
             await admin.from("reviews").delete().eq("business_id", platform.business_id).eq("platform", "google");
@@ -192,6 +189,8 @@ export async function postGoogleLocationSelector(request: Request) {
                     total_reviews: 0,
                     average_rating: 0,
                     last_synced_at: null,
+                    // Drop the old location's high-water mark, cursor and Q&A state (else its sync skips reviews).
+                    last_review_update_time: null, sync_state: null, google_qa_synced_at: null, google_qa_unavailable: false,
                     sync_status: "active",
                     updated_at: new Date().toISOString(),
                 })
