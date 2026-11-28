@@ -27,14 +27,14 @@ export function NotificationFormEmailFields({ form }: { form: UseFormReturn<Noti
                                 <FormLabel className="text-base">Email alerts</FormLabel>
                                 <NotificationFormFieldHelpTip label="What email alerts do">
                                     <p>
-                                        Sends an email to you <strong>right away</strong> when there is a new public
-                                        review or a private feedback alert for <strong>this business</strong>. Your
-                                        dashboard always has the full details; this is only the instant heads-up.
-                                        Separate from the weekly digest.
+                                        Emails you <strong>right away</strong> about new reviews that need attention
+                                        for <strong>this business</strong>: 1- and 2-star reviews, reviews our AI marks
+                                        as urgent, and private feedback. Other reviews appear on your dashboard and in
+                                        the weekly digest.
                                     </p>
                                 </NotificationFormFieldHelpTip>
                             </div>
-                            <FormDescription>Receive emails for new reviews.</FormDescription>
+                            <FormDescription>Get an email for low-rated, urgent reviews and private feedback.</FormDescription>
                         </div>
                         <FormControl>
                             <Switch checked={field.value} onCheckedChange={field.onChange} />
