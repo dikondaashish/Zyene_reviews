@@ -87,6 +87,8 @@ export interface DashboardViewProps {
   brokenPlaceLinksCount: number;
   hasEngagementData: boolean;
   maxRequestsPerMonth: number;
+  /** Org-wide use of the allowance in maxRequestsPerMonth (not this location's sends). */
+  requestsUsedThisMonth: number;
   isPaidPlan: boolean;
   newReviews30d: number;
   recentReviews: RawReviewRow[];
