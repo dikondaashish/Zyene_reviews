@@ -3,6 +3,7 @@ import { createAdminClient } from "@/lib/db/supabase/admin";
 import { NextResponse } from "next/server";
 import twilio from "twilio";
 import { z } from "zod";
+import { inboundSmsKeyword } from "@/lib/sms/inbound-keyword";
 
 const inboundSchema = z.object({
     From: z.string().regex(/^\+[1-9]\d{7,14}$/),
@@ -35,29 +36,27 @@ export async function POST(request: Request) {
         const parsed = inboundSchema.safeParse(params);
         if (!parsed.success) return new NextResponse("Invalid message", { status: 400 });
         const { From, OptOutType } = parsed.data;
-        const command = OptOutType || parsed.data.Body.trim().toUpperCase();
+        const keyword = inboundSmsKeyword(parsed.data.Body, OptOutType);
 
+        // Any other text (a customer chatting back) gets no reply: an "Unknown command" SMS
+        // costs money and reads like a bot.
         let replyText = "";
-
-        if (["STOP", "STOPALL", "UNSUBSCRIBE", "CANCEL", "END", "QUIT", "REVOKE", "OPTOUT"].includes(command)) {
+        if (keyword === "opt_out") {
             const { error } = await createAdminClient().from("sms_opt_outs").upsert({ phone_number: From });
             if (error) throw error;
             replyText = "You have been unsubscribed from Zyene Reviews alerts. No further messages will be sent.";
-        } else if (["START", "YES", "UNSTOP"].includes(command)) {
+        } else if (keyword === "opt_in") {
             const { error } = await createAdminClient().from("sms_opt_outs").delete().eq("phone_number", From);
             if (error) throw error;
             replyText = "You have been re-subscribed to Zyene Reviews alerts.";
-        } else if (command === "HELP" || command === "INFO") {
+        } else if (keyword === "help") {
             replyText = "Zyene Reviews: For help, contact support@zyenereviews.com. Reply STOP to unsubscribe. Message and data rates may apply.";
-        } else {
-            // Unknown command
-            replyText = "Unknown command. Reply STOP to unsubscribe or START to resubscribe.";
         }
 
         // Send reply via TwiML XML
         // Advanced Opt-Out has already replied; acknowledge without another SMS.
         const response = new twilio.twiml.MessagingResponse();
-        if (!OptOutType) response.message(replyText);
+        if (!OptOutType && replyText) response.message(replyText);
         const xml = response.toString();
 
         return new NextResponse(xml, {
