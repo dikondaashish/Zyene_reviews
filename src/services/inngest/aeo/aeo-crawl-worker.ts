@@ -36,6 +36,15 @@ export const aeoCrawlWorker = inngest.createFunction(
         id: "aeo-crawl-worker",
         concurrency: { key: "event.data.businessId", limit: 1 },
         retries: 1,
+        // The run id is created inside the function; on a final failure (e.g. a timeout mid-crawl)
+        // close whatever run this business still has open, so audits are not blocked.
+        onFailure: async ({ event, error }) => {
+            const businessId = (event.data.event.data as { businessId?: string }).businessId;
+            if (!businessId) return;
+            await createAdminClient().from("crawl_runs")
+                .update({ status: "failed", error_message: (error?.message ?? "Crawl failed").slice(0, 500), completed_at: new Date().toISOString() })
+                .eq("business_id", businessId).eq("status", "running");
+        },
     },
     { event: "aeo/crawl.requested" },
     async ({ event, step }) => {
