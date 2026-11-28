@@ -4,6 +4,7 @@ import { logger } from "@/lib/logger";
 import { inngest } from "@/services/inngest/client";
 import { createAdminClient } from "@/lib/db/supabase/admin";
 import { userCanAccessBusiness } from "@/lib/db/supabase/verify-business-access";
+import { listDigestRecipients } from "@/lib/digest/digest-recipients";
 import { syncGoogleReviewsForPlatform } from "@/services/google/sync-service";
 import { isGoogleSyncConflictError } from "@/services/google/sync-lock-utils";
 import { syncYelpReviewsForPlatform } from "@/services/yelp/sync-service";
@@ -53,23 +54,27 @@ export const weeklyDigestWorker = inngest.createFunction(
 
       if (!business) return null;
 
-      const { data: reviews } = await admin
+      // Reviews written this week (not imported history), newest first; the count is exact.
+      const { data: reviews, count: newCount } = await admin
         .from("reviews")
-        .select("rating, text, author_name, sentiment")
+        .select("rating, text, author_name, sentiment", { count: "exact" })
         .eq("business_id", businessId)
-        .gte("created_at", weekAgo.toISOString());
+        .eq("is_visible", true)
+        .gte("review_date", weekAgo.toISOString())
+        .order("review_date", { ascending: false });
 
       if (!reviews || reviews.length === 0) return null;
 
-      // 2. Status & Stats
+      // 2. Status & Stats: same "needs reply" as the inbox (ignored and hidden reviews excluded).
       const { count: pendingCount } = await admin
         .from("reviews")
         .select("*", { count: "exact", head: true })
         .eq("business_id", businessId)
-        .is("response_text", null);
+        .eq("is_visible", true)
+        .eq("response_status", "pending");
 
-      const totalNew = reviews.length;
-      const avgRating = reviews.reduce((sum, r) => sum + (r.rating || 0), 0) / totalNew;
+      const totalNew = newCount ?? reviews.length;
+      const avgRating = reviews.reduce((sum, r) => sum + (r.rating || 0), 0) / reviews.length;
       const digestItems = reviews.slice(0, 5).map((r) => ({
         rating: r.rating,
         authorName: r.author_name || "Anonymous",
@@ -77,33 +82,8 @@ export const weeklyDigestWorker = inngest.createFunction(
         sentiment: r.sentiment as "positive" | "negative" | "neutral"
       }));
 
-      // 3. Get Recipients
-      const { data: members } = await admin
-        .from("organization_members")
-        .select("user_id")
-        .eq("organization_id", business.organization_id)
-        .eq("status", "active");
-
-      if (!members || members.length === 0) return null;
-
-      const authorized = (await Promise.all(members.map(async member =>
-        await userCanAccessBusiness(admin, member.user_id, businessId) ? member.user_id : null
-      ))).filter(userId => userId !== null);
-      if (authorized.length === 0) return null;
-      const { data: prefs } = await admin
-        .from("notification_preferences")
-        .select("*, users(email)")
-        .eq("business_id", businessId)
-        .in("user_id", authorized);
-
-      const recipients = (prefs ?? [])
-        .map(p => p as { user_id: string; digest_enabled?: boolean; users: { email?: string } | null })
-        .filter(p => authorized.includes(p.user_id) && p.digest_enabled !== false && p.users?.email)
-        .map(p => ({ userId: p.user_id, email: p.users?.email as string }))
-        // Sorted so the per-recipient step ids below are stable across retries;
-        // Postgres does not promise row order without an ORDER BY, and an
-        // unstable id would defeat the memoisation this split exists for.
-        .sort((a, b) => a.userId.localeCompare(b.userId));
+      // 3. Recipients: every active member with access, unless they turned the digest off.
+      const recipients = await listDigestRecipients(admin, business.organization_id, businessId);
 
       if (recipients.length === 0) return null;
 

@@ -3,6 +3,8 @@ import type { ReviewAlertPayload } from "@/types/notifications";
 const mocks = vi.hoisted(() => ({ admin: vi.fn(), access: vi.fn(), email: vi.fn(), sms: vi.fn(), update: vi.fn() }));
 vi.mock("@/lib/db/supabase/admin", () => ({ createAdminClient: mocks.admin }));
 vi.mock("@/lib/db/supabase/verify-business-access", () => ({ userCanAccessBusiness: mocks.access }));
+// Digest recipients use the throwing variant: a lookup failure must retry, never read as "nobody".
+vi.mock("@/lib/db/supabase/verify-business-access-strict", () => ({ userCanAccessBusinessOrThrow: mocks.access }));
 vi.mock("@/services/resend/send-email", () => ({ sendEmail: mocks.email }));
 vi.mock("@/services/twilio/send-sms", () => ({ sendSMS: mocks.sms }));
 vi.mock("@/lib/logger", () => ({ logger: { error: vi.fn() } }));
@@ -27,7 +29,7 @@ beforeEach(() => {
         let head = false;
         const query = {
             select: (_columns: string, options?: { head?: boolean }) => { head = !!options?.head; return query; },
-            eq: () => query, in: () => query, gte: () => query, is: () => query,
+            eq: () => query, in: () => query, gte: () => query, is: () => query, order: () => query,
             update: mocks.update.mockImplementation(() => query),
             single: async () => result(),
             then: (resolve: (value: unknown) => unknown) => Promise.resolve(result()).then(resolve),
