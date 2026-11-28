@@ -2,10 +2,14 @@ import type { BusinessContextReviewPlatform } from "@/types/business-context";
 
 export type GoogleConnectionStatus = "connected" | "not_connected" | "needs_reconnect";
 
-/** Only these states prove that the saved Google authorization cannot be used. */
+/**
+ * Only these states prove the saved connection cannot be used: the authorization is gone, or
+ * Google no longer finds the connected location (reconnecting lets the owner reselect it).
+ */
 export function googleAuthNeedsReconnect(syncStatus?: string | null): boolean {
     const status = String(syncStatus ?? "").toLowerCase();
-    return status === "error_no_refresh_token" || status === "error_token_revoked";
+    return status === "error_no_refresh_token" || status === "error_token_revoked" ||
+        status === "error_location_not_found";
 }
 
 export function getGoogleConnectionStatus(

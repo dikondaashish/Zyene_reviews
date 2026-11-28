@@ -1,4 +1,5 @@
 import { logger } from "@/lib/logger";
+import { googleSyncFailureUpdate } from "@/services/google/sync-service/sync-failure-update";
 import { NonRetriableError } from "inngest";
 import { inngest } from "../client";
 import { isExpectedGoogleSyncSetupError } from "@/services/google/sync-service/expected-setup-errors";
@@ -148,18 +149,10 @@ export const syncGoogleReviews = inngest.createFunction(
                 const { clearGoogleSyncBootstrapHandoff } = await import(
                     "@/services/google/sync-run-state"
                 );
-                const updates: {
-                    locked_until: null;
-                    updated_at: string;
-                    sync_status?: string;
-                } = {
-                    locked_until: null,
-                    updated_at: new Date().toISOString(),
-                };
-                if (!permanentAuthFailure) {
-                    updates.sync_status = "error";
-                }
-                await supabase.from("review_platforms").update(updates).eq("id", platformId);
+                const update = googleSyncFailureUpdate(message);
+                if (!update) return; // another run owns the lock; leave its row alone
+                await supabase.from("review_platforms")
+                    .update({ ...update, updated_at: new Date().toISOString() }).eq("id", platformId);
                 await clearGoogleSyncBootstrapHandoff(supabase, platformId);
             });
 
