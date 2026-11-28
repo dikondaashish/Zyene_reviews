@@ -37,9 +37,21 @@ export async function sendSyncedReviewAlert(
     }
     if (!data) return false;
 
-    await sendReviewAlert({
+    const result = await sendReviewAlert({
         ...data,
         urgency_score: args.urgency ?? data.urgency_score,
     });
+    if (result.emailsAttempted > 0 && result.emailsFailed === result.emailsAttempted) {
+        // Nobody got the email (provider outage, missing key): hand the alert back so the next
+        // sync tries again while the review is still recent. Not released on a partial failure,
+        // so people who already got it (and any SMS) are not alerted twice.
+        const { error: releaseError } = await admin
+            .from("reviews")
+            .update({ alert_sent: false, alert_sent_at: null })
+            .eq("id", args.reviewId)
+            .eq("business_id", args.businessId);
+        if (releaseError) logger.error({ err: releaseError, reviewId: args.reviewId }, "[Review alert] release failed");
+        return false;
+    }
     return true;
 }

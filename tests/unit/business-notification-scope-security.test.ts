@@ -65,6 +65,12 @@ describe.each([["review alerts", () => sendReviewAlert(review)], ["weekly digest
     });
 });
 
+it("reports review alert emails the provider refused, keyed so a retry does not re-send", async () => {
+    mocks.email.mockResolvedValue({ sent: false, error: "rate limited" });
+    await expect(sendReviewAlert(review)).resolves.toEqual({ emailsAttempted: 1, emailsFailed: 1 });
+    expect(mocks.email).toHaveBeenCalledWith(expect.objectContaining({ idempotencyKey: "review-alert/review-a/owner" }));
+});
+
 it("revalidates cached digest recipients immediately before each provider call", async () => {
     mocks.access.mockResolvedValue(false);
     await digestHandler({ event: { data: { businessId: "business-a" } }, step: {
