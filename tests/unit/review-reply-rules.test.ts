@@ -135,6 +135,14 @@ describe("reply approvals", () => {
         expect(db.tables.review_reply_drafts[0].status).toBe("superseded");
     });
 
+    it("lets a draft stuck in posting be retried once it is stale, but not while it may still be posting", async () => {
+        Object.assign(db.tables.review_reply_drafts[0], { status: "posting", updated_at: new Date().toISOString() });
+        expect((await decide({ action: "approve" })).status).toBe(409);
+        db.tables.review_reply_drafts[0].updated_at = new Date(Date.now() - 11 * 60 * 1000).toISOString();
+        expect((await decide({ action: "approve" })).status).toBe(200);
+        expect(db.tables.review_reply_drafts[0].status).toBe("posted");
+    });
+
     it("marks a Google failure as retryable", async () => {
         mocks.post.mockRejectedValue(new Error("Google 500"));
         expect((await decide({ action: "approve" })).status).toBe(502);
