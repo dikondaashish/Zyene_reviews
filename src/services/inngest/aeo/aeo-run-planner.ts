@@ -1,4 +1,5 @@
 import { inngest } from "@/services/inngest/client";
+import { SCHEDULED_ENGINES } from "@/services/aeo/orchestration/scheduled-engines";
 import { engineRegistry } from "@/services/aeo/engines/engine-registry";
 import { registerAeoAdapters } from "@/services/aeo/engines/register-adapters";
 import type { AnswerEngineId } from "@/services/aeo/engines/engine-types";
@@ -19,7 +20,7 @@ import { logger } from "@/lib/logger";
  * failure cannot half-charge anyone.
  */
 
-const DEFAULT_ENGINES: AnswerEngineId[] = ["gemini"];
+const DEFAULT_ENGINES: AnswerEngineId[] = SCHEDULED_ENGINES;
 
 export const aeoRunPlanner = inngest.createFunction(
     {
