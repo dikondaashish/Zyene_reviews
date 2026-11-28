@@ -1,4 +1,5 @@
 import { logger } from "@/lib/logger";
+import { squarePaymentSkipReason } from "@/lib/review-requests/pos-payment-state";
 import { createAdminClient } from "@/lib/db/supabase/admin";
 import { fetchSquarePayment } from "@/services/square/api-client";
 import { getSquareEnvironment } from "@/services/square/config";
@@ -76,6 +77,14 @@ export async function processSquarePaymentEvent(event: ParsedSquarePaymentEvent)
             paymentId: event.paymentId,
             accessToken,
         });
+
+        const notSendable = squarePaymentSkipReason(payment);
+        if (notSendable) {
+            // Not completed yet: leave the row so a later payment.updated can finish it.
+            if (notSendable.final) await patchSquarePaymentEvent(admin, event, { status: "skipped_guard", error_message: notSendable.reason });
+            logger.info({ paymentId: event.paymentId, reason: notSendable.reason }, "[square] payment not sendable");
+            return;
+        }
 
         let contact = resolveContactFromSquarePayment(payment);
         if (!contact.email && !contact.phone) {

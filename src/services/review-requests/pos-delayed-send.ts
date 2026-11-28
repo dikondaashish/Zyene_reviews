@@ -1,4 +1,5 @@
 import * as z from "zod";
+import { delayedPosPaymentSkipReason, POS_TOKEN_COLUMNS } from "@/services/review-requests/pos-payment-recheck";
 import { logger } from "@/lib/logger";
 import { createAdminClient } from "@/lib/db/supabase/admin";
 import { sendOutboundReviewRequest } from "@/lib/review-requests/send-outbound";
@@ -78,7 +79,7 @@ export async function runPosDelayedSend(
 
     const { data: connection } = await admin
         .from("square_connections")
-        .select("business_id, auto_send_enabled, environment")
+        .select(`business_id, auto_send_enabled, environment, ${POS_TOKEN_COLUMNS}`)
         .eq("merchant_id", data.merchantId)
         .eq("business_id", data.businessId)
         .eq("environment", getSquareEnvironment())
@@ -91,6 +92,12 @@ export async function runPosDelayedSend(
             error_message: "Square was disconnected before the delayed send.",
         });
         return "skipped_disabled";
+    }
+
+    const refunded = await delayedPosPaymentSkipReason(admin, "square", connection, ref);
+    if (refunded) {
+        await patchSquarePaymentEvent(admin, ref, { status: "skipped_guard", error_message: refunded });
+        return "skipped_guard";
     }
 
     return sendAndRecordSquarePayment({

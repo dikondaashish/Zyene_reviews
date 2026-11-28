@@ -1,4 +1,5 @@
 import { logger } from "@/lib/logger";
+import { cloverPaymentSkipReason } from "@/lib/review-requests/pos-payment-state";
 import { createAdminClient } from "@/lib/db/supabase/admin";
 import { fetchCloverPayment } from "@/services/clover/api-client";
 import { getCloverEnvironment } from "@/services/clover/config";
@@ -72,6 +73,13 @@ export async function processCloverPaymentEvent(event: ParsedPaymentEvent): Prom
             paymentId: event.paymentId,
             accessToken,
         });
+
+        const notSendable = cloverPaymentSkipReason(payment);
+        if (notSendable) {
+            await patchCloverPaymentEvent(admin, event, { status: "skipped_guard", error_message: notSendable });
+            logger.info({ paymentId: event.paymentId, reason: notSendable }, "[clover] payment not sendable");
+            return;
+        }
 
         let contact = resolveContactFromCloverPayment(payment);
         if (!contact.email && !contact.phone) {

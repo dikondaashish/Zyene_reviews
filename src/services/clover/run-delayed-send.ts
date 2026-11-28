@@ -1,4 +1,5 @@
 import { logger } from "@/lib/logger";
+import { delayedPosPaymentSkipReason, POS_TOKEN_COLUMNS } from "@/services/review-requests/pos-payment-recheck";
 import type { createAdminClient } from "@/lib/db/supabase/admin";
 import { getCloverEnvironment } from "@/services/clover/config";
 import { sendAndRecordCloverPayment } from "@/services/clover/dispatch-payment-send";
@@ -27,7 +28,7 @@ export async function runCloverDelayedSend(
 
     const { data: connection } = await admin
         .from("clover_connections")
-        .select("business_id, auto_send_enabled, environment")
+        .select(`business_id, auto_send_enabled, environment, ${POS_TOKEN_COLUMNS}`)
         .eq("merchant_id", data.merchantId)
         .eq("business_id", data.businessId)
         .eq("environment", getCloverEnvironment())
@@ -40,6 +41,12 @@ export async function runCloverDelayedSend(
             error_message: "Clover was disconnected before the delayed send.",
         });
         return "skipped_disabled";
+    }
+
+    const refunded = await delayedPosPaymentSkipReason(admin, "clover", connection, ref);
+    if (refunded) {
+        await patchCloverPaymentEvent(admin, ref, { status: "skipped_guard", error_message: refunded });
+        return "skipped_guard";
     }
 
     return sendAndRecordCloverPayment({
