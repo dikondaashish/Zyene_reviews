@@ -1,7 +1,7 @@
 import { logger } from "@/lib/logger";
 import { createAdminClient } from "@/lib/db/supabase/admin";
 import { sendReviewRequest } from "@/lib/notifications/review-request";
-import { isStaleReminder, pickDripChannel, reminderDelayHours, shouldSkipDripSend } from "@/lib/campaigns/drip-phase1";
+import { campaignAllowsDripChannel, isStaleReminder, pickDripChannel, reminderDelayHours, shouldSkipDripSend } from "@/lib/campaigns/drip-phase1";
 import type { DripCampaignRow, DripRequestRow } from "@/lib/campaigns/drip-phase1-types";
 import { loadDripSendContext } from "@/lib/campaigns/drip-send-context";
 import { terminateReviewRequestDrip } from "@/lib/campaigns/terminate-drip";
@@ -41,8 +41,8 @@ export async function sendDripStep(args: {
             request.last_drip_channel === "sms" || request.last_drip_channel === "email"
                 ? request.last_drip_channel
                 : null,
-        hasEmail: Boolean(request.customer_email),
-        hasPhone: Boolean(request.customer_phone),
+        hasEmail: Boolean(request.customer_email) && campaignAllowsDripChannel(live.campaign.channel, "email"),
+        hasPhone: Boolean(request.customer_phone) && campaignAllowsDripChannel(live.campaign.channel, "sms"),
     });
     if (!channel) {
         logger.warn({ requestId: req.id, step }, "[drip] skip: no contact for channel");

@@ -35,3 +35,12 @@ export async function resolveOAuthInviteParam(
         return "";
     }
 }
+
+/** Drops the signup-time invite token from metadata once that invitation has been accepted. */
+export async function forgetAcceptedInviteToken(admin: SupabaseClient, user: User): Promise<void> {
+    if (typeof user.user_metadata?.invite_token !== "string") return;
+    const { error } = await admin.auth.admin.updateUserById(user.id, {
+        user_metadata: { ...user.user_metadata, invite_token: null },
+    });
+    if (error) logger.warn({ err: error, userId: user.id }, "[Auth Callback] Could not clear accepted invite token");
+}

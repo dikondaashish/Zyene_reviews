@@ -9,6 +9,7 @@ import type { BillingClientProps } from "@/components/settings/billing-client-ty
 import { computeBillingDerivedState } from "@/components/settings/billing-client-derived";
 import { useBillingInterval } from "@/components/settings/use-billing-interval";
 import { useBillingSearchParamToasts } from "@/components/settings/use-billing-search-param-toasts";
+import { useBillingPlanFromSearchParam } from "@/components/settings/use-billing-plan-from-search-param";
 import { useBillingProfessionalScrollEffect } from "@/components/settings/use-billing-professional-scroll-effect";
 import { useBillingCheckout } from "@/components/settings/use-billing-checkout";
 import { useBillingPortal } from "@/components/settings/use-billing-portal";
@@ -82,6 +83,7 @@ export function BillingClient({
     });
 
     useBillingSearchParamToasts(searchParams, router);
+    useBillingPlanFromSearchParam(searchParams, plans, requestPlanChange, router);
     useBillingProfessionalScrollEffect(searchParams, interval, plans);
 
     const permissionTooltip = !canManageBilling ? b.no_billing_permission : undefined;

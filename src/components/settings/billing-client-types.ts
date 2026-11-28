@@ -28,4 +28,9 @@ export interface BillingClientProps {
     plans: Plan[];
 }
 
-export type ProrationPreviewState = "idle" | "loading" | "fallback" | { amountFormatted: string };
+export type ProrationPreviewState =
+    | "idle"
+    | "loading"
+    | "fallback"
+    /** effectiveAt (unix seconds) is set when a paid downgrade waits for the period end. */
+    | { amountFormatted: string; effectiveAt?: number };

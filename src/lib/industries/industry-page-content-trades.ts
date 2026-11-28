@@ -59,7 +59,7 @@ export const TRADES_PAGE_CONTENT: Record<string, IndustryPageContent> = {
             painLede: "When the heat breaks, homeowners call whoever looks most trusted on Google.",
             solve: "Every closed job sends the ask.",
             useCase: "Off-season prep for the rush.",
-            pricing: "Starter from $29.99/month (as of November 2026).",
+            pricing: "HVAC pricing: Starter from $29.99/month (as of November 2026).",
             faq: "HVAC review questions",
         },
         lead: {
@@ -146,7 +146,7 @@ export const TRADES_PAGE_CONTENT: Record<string, IndustryPageContent> = {
             painLede: "Emergency calls go to whoever looks reliable right now.",
             solve: "Ask before you leave the driveway.",
             useCase: "A weekly routine for a busy office.",
-            pricing: "Starter from $29.99/month (as of November 2026).",
+            pricing: "Plumbing pricing: Starter from $29.99/month (as of November 2026).",
             faq: "Plumbing review questions",
         },
         lead: {

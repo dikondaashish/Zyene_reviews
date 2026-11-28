@@ -171,6 +171,7 @@
     "confirm_plan_change_continue": "Continuer",
     "confirm_plan_change_cancel": "Annuler",
     "proration_notice": "{{amount_due_today}} seront facturés aujourd’hui pour le reste de votre période, puis {{recurring}}.",
+    "downgrade_scheduled_notice": "Rien n’est facturé aujourd’hui. Vous gardez votre forfait actuel jusqu’au {{date}}, puis passez à {{plan}} pour {{recurring}}.",
     "proration_notice_fallback": "Un montant au prorata sera facturé aujourd’hui pour le reste de votre période, puis {{recurring}}.",
     "proration_preview_loading": "Calcul de votre facturation…",
     "trial_ends_on_upgrade_notice": "Une mise à niveau met fin à votre essai gratuit et la facturation commence immédiatement.",

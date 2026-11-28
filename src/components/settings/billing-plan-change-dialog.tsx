@@ -69,7 +69,15 @@ export function BillingPlanChangeDialog(props: {
                                     )}
                                 </p>
                             )}
-                            {typeof prorationPreview === "object" && confirmPlanChange && (
+                            {typeof prorationPreview === "object" && confirmPlanChange && prorationPreview.effectiveAt && (
+                                <p>
+                                    {b.downgrade_scheduled_notice
+                                        .replace("{{date}}", new Date(prorationPreview.effectiveAt * 1000).toLocaleDateString())
+                                        .replace("{{plan}}", confirmPlanChange.plan.name)
+                                        .replace("{{recurring}}", formatRecurringLabel(confirmPlanChange.plan))}
+                                </p>
+                            )}
+                            {typeof prorationPreview === "object" && confirmPlanChange && !prorationPreview.effectiveAt && (
                                 <p>
                                     {b.proration_notice
                                         .replace("{{amount_due_today}}", prorationPreview.amountFormatted)

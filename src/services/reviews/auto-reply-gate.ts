@@ -56,6 +56,13 @@ export async function evaluateAutoReplyGate(admin: SupabaseClient, reviewId: str
     // Posting without a person (auto or saved template) needs the auto-reply plan.
     if ((rule.action === "auto" || rule.action === "template") && !aiAllowed) return { ok: false, reason: "plan_not_eligible" };
     if (rule.action === "approval" && !aiAllowed && !rule.templateBody) return { ok: false, reason: "plan_not_eligible" };
+    if (rule.action === "approval") {
+        // One draft per review: a waiting or rejected draft must not be re-written (and re-billed) on every sync.
+        const { data: draft, error: draftError } = await admin.from("review_reply_drafts")
+            .select("id").eq("review_id", reviewId).maybeSingle();
+        if (draftError) throw draftError;
+        if (draft) return { ok: false, reason: "draft_exists" };
+    }
 
     const tone = (AUTO_REPLY_TONES.includes(biz.auto_reply_tone as ReplyTone) ? biz.auto_reply_tone : "professional") as ReplyTone;
     return {

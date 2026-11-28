@@ -6,7 +6,9 @@ vi.mock("@/lib/db/supabase/admin", () => ({ createAdminClient: m.admin }));
 vi.mock("@/lib/auth/business-context", () => ({ getActiveBusinessId: m.context }));
 vi.mock("@/lib/db/supabase/verify-business-access", () => ({ userCanAccessBusiness: m.access }));
 vi.mock("@/lib/auth/manage-business-integration", () => ({ canManageBusinessIntegration: m.manage }));
-import { requirePhase2Context } from "@/app/(dashboard)/google-seo-aeo/phase-2/action-context";
+vi.mock("@/services/inngest/client", () => ({ inngest: { send: vi.fn() } }));
+import { requireOrgAdminContext, requirePhase2Context } from "@/app/(dashboard)/google-seo-aeo/phase-2/action-context";
+import { runSamplingNow } from "@/app/(dashboard)/google-seo-aeo/prompts/run-sampling-action";
 import { GET } from "@/app/api/aeo/reports/[reportId]/route";
 import { POST } from "@/app/api/aeo/crawler-log-sources/route";
 const ID = "11111111-1111-4111-8111-111111111111";
@@ -44,5 +46,22 @@ describe("AEO privileged access", () => {
             businessId: ID, name: "Log source", source: "manual",
         }) }));
         expect(result.status).toBe(403); expect(m.admin).not.toHaveBeenCalled();
+    });
+    it("keeps organization-wide branding to org owners and admins, not location managers", async () => {
+        m.access.mockResolvedValue(true); m.manage.mockResolvedValue(true);
+        const orgRole = (role: string) => {
+            const q = { select: () => q, eq: () => q, maybeSingle: async () => ({ data: { role }, error: null }) };
+            return { from: () => q };
+        };
+        m.admin.mockReturnValue(orgRole("ORG_MANAGER"));
+        await expect(requireOrgAdminContext()).rejects.toThrow("Only organization owners and admins");
+        m.admin.mockReturnValue(orgRole("ORG_ADMIN"));
+        expect((await requireOrgAdminContext()).organizationId).toBe("o");
+    });
+    it("refuses paid AI visibility tests to anyone who is not a manager", async () => {
+        m.access.mockResolvedValue(true); m.manage.mockResolvedValue(false);
+        const result = await runSamplingNow({ businessId: ID, attempts: 5 });
+        expect(result).toMatchObject({ ok: false });
+        expect(m.manage).toHaveBeenCalledWith(expect.anything(), "u", ID);
     });
 });

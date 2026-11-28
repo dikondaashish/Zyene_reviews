@@ -47,7 +47,9 @@ export const processAutoReplyReview = inngest.createFunction(
             const draftId = await step.run("queue-for-approval", () => queueReplyDraft(createAdminClient(), {
                 businessId: gate.businessId, reviewId, rating: gate.rating, text, source: usesTemplate ? "template" : "ai",
             }));
-            if (draftId) await step.run("notify-approvers", () => notifyReplyApprovers(createAdminClient(), gate.businessId, draftId));
+            // Another run queued this review's draft first; that run is the one that is billed.
+            if (!draftId) return { status: "skipped", reason: "draft_exists" };
+            await step.run("notify-approvers", () => notifyReplyApprovers(createAdminClient(), gate.businessId, draftId));
         } else {
             // postGoogleReplySystem re-checks the review is still unanswered right before posting.
             const posted = await step.run("post-to-google", () => postGoogleReplySystem(reviewId, text));

@@ -3,7 +3,7 @@ import { createAdminClient } from "@/lib/db/supabase/admin";
 import { getReviews, getPageDetails } from "./adapter";
 import { upsertOlderFacebookReviews } from "./upsert-older-reviews";
 import { analyzeReview } from "@/domains/ai/services/ai-analysis-service";
-import { isAlertWorthyReview, sendReviewAlert } from "@/lib/notifications/review-alert";
+import { sendSyncedReviewAlert } from "@/lib/notifications/synced-review-alert";
 import { invalidateDashboardStatsCache } from "@/lib/dashboard/invalidate-dashboard-stats-cache";
 
 export interface FacebookSyncResult {
@@ -115,16 +115,16 @@ export async function syncFacebookReviewsForPlatform(
                     return { analyzed: false, alerted: false };
                 }
 
-                if (upserted && !upserted.sentiment && upserted.text) {
-                    const analysisResult = await analyzeReview(upserted);
-                    if (!isAlertWorthyReview(upserted.rating, analysisResult?.urgency)) {
-                        return { analyzed: true, alerted: false };
-                    }
-                    await sendReviewAlert({ ...upserted, ...(analysisResult || {}) });
-                    return { analyzed: true, alerted: true };
-                }
-
-                return { analyzed: false, alerted: false };
+                if (!upserted) return { analyzed: false, alerted: false };
+                const analysisResult = !upserted.sentiment && upserted.text ? await analyzeReview(upserted) : null;
+                // Claimed once per review and only while recent, so repeat syncs never re-alert.
+                const alerted = await sendSyncedReviewAlert(admin, {
+                    reviewId: upserted.id,
+                    businessId: upserted.business_id,
+                    rating: upserted.rating,
+                    urgency: analysisResult?.urgency ?? upserted.urgency_score,
+                });
+                return { analyzed: Boolean(analysisResult), alerted };
             })
         );
         analyzedCount = syncOutcomes.filter((o) => o.analyzed).length;

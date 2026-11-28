@@ -4,7 +4,7 @@ import { logger } from "@/lib/logger";
 import { getAuthSiteOrigin, getMarketingSiteOrigin } from "@/lib/routing/platform-routes";
 import { safeNextPath } from "@/lib/routing/safe-next-path";
 
-import { isRscRequest, readOnboardingRow, type ProxyContext } from "./proxy-context";
+import { isOnboardingGateExempt, isRscRequest, needsOnboarding, readOnboardingRow, type ProxyContext } from "./proxy-context";
 
 /** Redirects unauthenticated visitors to the auth subdomain's login page. */
 function redirectToLogin(ctx: ProxyContext): NextResponse {
@@ -37,7 +37,9 @@ async function enforceOnboardingGate(
         const data = await readOnboardingRow(ctx, userId);
 
         // First-time users must complete onboarding before visiting app pages.
-        if (!pathname.startsWith("/onboarding") && data && !data.onboarding_completed) {
+        // A missing profile row means signup setup never finished (e.g. the email link was opened
+        // in another browser); onboarding repairs the workspace, so send them there too.
+        if (!isOnboardingGateExempt(pathname) && needsOnboarding(data)) {
             return ctx.withSessionCookies(
                 NextResponse.redirect(new URL("/onboarding", request.url)),
             );

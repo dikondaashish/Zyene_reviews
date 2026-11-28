@@ -28,7 +28,7 @@ export function useBillingProrationPreviewEffect(
                 }
                 const root = json as {
                     success?: boolean;
-                    data?: { previewAvailable?: boolean; amountDueTodayFormatted?: string };
+                    data?: { previewAvailable?: boolean; amountDueTodayFormatted?: string; effectiveAt?: number };
                 };
                 if (!res.ok || root.success !== true || !root.data) {
                     setProrationPreview("fallback");
@@ -36,7 +36,10 @@ export function useBillingProrationPreviewEffect(
                 }
                 const d = root.data;
                 if (d.previewAvailable === true && typeof d.amountDueTodayFormatted === "string") {
-                    setProrationPreview({ amountFormatted: d.amountDueTodayFormatted });
+                    setProrationPreview({
+                        amountFormatted: d.amountDueTodayFormatted,
+                        ...(typeof d.effectiveAt === "number" ? { effectiveAt: d.effectiveAt } : {}),
+                    });
                 } else {
                     setProrationPreview("fallback");
                 }

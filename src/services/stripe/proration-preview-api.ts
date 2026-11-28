@@ -5,6 +5,7 @@
 import { createClient } from "@/lib/db/supabase/server";
 import { stripe } from "@/services/stripe/client";
 import { getPlanByPriceId, isPaidPlanTierDowngrade, isPaidPlanTierUpgrade, PLANS } from "@/services/stripe/plans";
+import { paidDowngradeEffectiveAt } from "@/services/stripe/schedule-plan-downgrade";
 import * as Sentry from "@sentry/nextjs";
 import { z } from "zod";
 import { createRequestLogger } from "@/lib/logger";
@@ -22,6 +23,8 @@ export type ProrationPreviewPayload =
       amountDueTodayCents: number;
       amountDueTodayFormatted: string;
       currency: string;
+      /** Set for a paid downgrade: nothing is charged now and the plan changes at this time (unix seconds). */
+      effectiveAt?: number;
     }
   | { previewAvailable: false };
 
@@ -147,6 +150,14 @@ export async function handleProrationPreview(request: Request) {
       isPaidPlanTierUpgrade(currentPlan.id, targetPlan.id);
 
     const tierDowngrade = currentPlan && targetPlan && isPaidPlanTierDowngrade(currentPlan.id, targetPlan.id);
+
+    const downgradeAt = paidDowngradeEffectiveAt(subscription, priceId);
+    if (downgradeAt) {
+      const currency = subscription.currency || "usd";
+      const scheduled: ProrationPreviewPayload = { previewAvailable: true, amountDueTodayCents: 0,
+        amountDueTodayFormatted: formatMoney(0, currency), currency, effectiveAt: downgradeAt };
+      return apiOk(scheduled);
+    }
 
     const preview = await stripe.invoices.createPreview({
       customer: org.stripe_customer_id,

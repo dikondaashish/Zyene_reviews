@@ -7,7 +7,7 @@ import {
     isAuthPageRoute,
 } from "@/lib/routing/platform-routes";
 
-import { readOnboardingRow, type ProxyContext } from "./proxy-context";
+import { isOnboardingGateExempt, needsOnboarding, readOnboardingRow, type ProxyContext } from "./proxy-context";
 
 /**
  * Local development routes by path rather than subdomain, since subdomains are
@@ -46,7 +46,7 @@ async function handleLocalhostRouting(ctx: ProxyContext): Promise<NextResponse> 
 
         try {
             const data = await readOnboardingRow(ctx, user.id);
-            if (data && !data.onboarding_completed) {
+            if (!isOnboardingGateExempt(pathname) && needsOnboarding(data)) {
                 return ctx.withSessionCookies(
                     NextResponse.redirect(new URL("/onboarding", request.url)),
                 );

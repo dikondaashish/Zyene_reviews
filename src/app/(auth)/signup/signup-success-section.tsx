@@ -11,7 +11,10 @@ export function SignupSuccessSection({ email }: { email: string }) {
         if (resendState === "sending" || resendState === "sent") return;
         setResendState("sending");
         try {
-            const { error } = await createClient().auth.resend({ type: "signup", email });
+            // Without the callback URL the link skips account setup (the invite is read from metadata there).
+            const { error } = await createClient().auth.resend({
+                type: "signup", email, options: { emailRedirectTo: `${window.location.origin}/api/auth/callback` },
+            });
             setResendState(error ? "error" : "sent");
         } catch {
             setResendState("error");

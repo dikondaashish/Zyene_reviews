@@ -13,7 +13,13 @@ export function useBillingSearchParamToasts(
         const canceled = searchParams.get("canceled");
         const status = searchParams.get("status");
 
-        if (success === "true") {
+        const downgradeAt = Number(searchParams.get("downgrade_scheduled"));
+        if (Number.isFinite(downgradeAt) && downgradeAt > 0) {
+            toast.success("Plan change scheduled", {
+                description: `You keep your current plan until ${new Date(downgradeAt * 1000).toLocaleDateString()}. Nothing was charged today.`,
+            });
+            router.replace("/settings/billing");
+        } else if (success === "true") {
             toast.success("Subscription updated", {
                 description: "Your plan and billing are up to date.",
             });

@@ -171,6 +171,7 @@
     "confirm_plan_change_continue": "Doorgaan",
     "confirm_plan_change_cancel": "Annuleren",
     "proration_notice": "Vandaag betaalt u {{amount_due_today}} voor de rest van uw factureringsperiode, daarna {{recurring}}.",
+    "downgrade_scheduled_notice": "Vandaag wordt niets in rekening gebracht. U houdt uw huidige abonnement tot {{date}} en stapt daarna over op {{plan}} voor {{recurring}}.",
     "proration_notice_fallback": "Vandaag betaalt u een pro rata-bedrag voor de rest van uw factureringsperiode, daarna {{recurring}}.",
     "proration_preview_loading": "Uw bedrag wordt berekend…",
     "trial_ends_on_upgrade_notice": "Upgraden beëindigt uw gratis proefperiode en de facturering start direct.",

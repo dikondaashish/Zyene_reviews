@@ -2,6 +2,7 @@
 
 import { z } from "zod";
 import { createClient } from "@/lib/db/supabase/server";
+import { canManageBusinessIntegration } from "@/lib/auth/manage-business-integration";
 import { userCanAccessBusiness } from "@/lib/db/supabase/verify-business-access";
 import { inngest } from "@/services/inngest/client";
 import { engineRegistry } from "@/services/aeo/engines/engine-registry";
@@ -14,6 +15,8 @@ export async function runSamplingNow(input: unknown) {
     const parsed = schema.safeParse(input); if (!parsed.success) return { ok: false as const, error: "Invalid sampling request" };
     const db = await createClient(); const { data: { user } } = await db.auth.getUser();
     if (!user || !(await userCanAccessBusiness(db, user.id, parsed.data.businessId))) return { ok: false as const, error: "Unauthorized" };
+    // Each answer is billed to the AI visibility balance: managers only.
+    if (!(await canManageBusinessIntegration(db, user.id, parsed.data.businessId))) return { ok: false as const, error: "Only owners, admins and managers can run tests." };
     const business = await db.from("businesses").select("organization_id").eq("id", parsed.data.businessId).single();
     if (business.error) return { ok: false as const, error: "Business not found" };
     if ((await loadAffordableTests(db, business.data.organization_id)) === 0) return { ok: false as const, error: "Your AI visibility balance is empty. Add balance to run tests." };

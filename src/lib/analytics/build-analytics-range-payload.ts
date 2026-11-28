@@ -257,7 +257,7 @@ export async function buildAnalyticsRangePayload(
   return {
     range: normalizedRange,
     platform,
-    isDemo: !isGoogleConnected,
+    isDemo: connectedPlatforms.length === 0 && allReviews.length === 0, // real data otherwise (e.g. Yelp-only)
     rangeLabel: analyticsRangeLabel(normalizedRange),
     connectedPlatforms,
     stats: {

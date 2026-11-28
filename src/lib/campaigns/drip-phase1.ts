@@ -27,6 +27,12 @@ export function primaryChannelFromMethods(methods: DripChannel[]): DripChannel |
     return null;
 }
 
+/** Reminders stay on the channels the campaign was set up for; older rows without a channel allow both. */
+export function campaignAllowsDripChannel(campaignChannel: string | null | undefined, channel: DripChannel): boolean {
+    if (campaignChannel === "sms" || campaignChannel === "email") return campaignChannel === channel;
+    return true;
+}
+
 /**
  * Pick a single channel for Step 2 / Step 3.
  * When alternate is on, prefer the opposite of lastChannel if that contact exists.

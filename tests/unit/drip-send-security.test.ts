@@ -10,7 +10,7 @@ import type { createAdminClient } from "@/lib/db/supabase/admin";
 
 const hoursAgo = (h: number) => new Date(Date.now() - h * 3_600_000).toISOString();
 const campaign = { id: "campaign-a", business_id: "business-a", status: "active", follow_up_enabled: true,
-    follow_up_template: null, drip_step3_template: null, drip_channel_alternate: true, channel: "email",
+    follow_up_template: null, drip_step3_template: null, drip_channel_alternate: true, channel: "both",
     follow_up_delay_hours: 48, stop_on_click: true,
     businesses: { id: "business-a", organization_id: "org-a", name: "Business A", slug: "business-a", sender_name: null } };
 const request = { id: "request-a", business_id: "business-a", campaign_id: "campaign-a", customer_name: "Customer",

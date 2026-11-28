@@ -4,7 +4,7 @@ import { createAdminClient } from "@/lib/db/supabase/admin";
 import { sendReviewRequest } from "@/lib/notifications/review-request";
 import { generateContentWithFallback } from "@/domains/ai/adapters/vertex-adapter";
 import { BATCH_REVIEWS_PROMPT } from "@/domains/ai/prompts";
-import { isAlertWorthyReview, sendReviewAlert } from "@/lib/notifications/review-alert";
+import { sendSyncedReviewAlert } from "@/lib/notifications/synced-review-alert";
 import { batchAnalysisSchema } from "@/domains/ai/schemas/response-schemas";
 import {
     syncGoogleReviewsForPlatform,
@@ -73,6 +73,12 @@ export const processReviewAnalysisBatch = inngest.createFunction(
         if (businessError || !business ||
             !planAllowsAiReviewFeatures(business.organizations?.plan ?? null,
                 business.organizations?.plan_status ?? null)) {
+            // No AI analysis on this plan, but a new 1-2 star review still alerts on its rating.
+            await step.run("alert-without-analysis", async () => {
+                for (const review of pendingReviews as Array<{ id: string; rating: number | null }>) {
+                    await sendSyncedReviewAlert(supabase, { reviewId: review.id, businessId, rating: review.rating });
+                }
+            });
             return { status: "plan_unavailable" };
         }
 
@@ -143,8 +149,13 @@ export const processReviewAnalysisBatch = inngest.createFunction(
                     }
 
                     const reviewObj = reviews.find((r: { id: string; rating?: number | null }) => r.id === reviewRowId);
-                    if (reviewObj && isAlertWorthyReview(reviewObj.rating, result.urgency)) {
-                        await sendReviewAlert({ ...reviewObj, ...result });
+                    if (reviewObj) {
+                        await sendSyncedReviewAlert(supabase, {
+                            reviewId: reviewRowId,
+                            businessId,
+                            rating: reviewObj.rating,
+                            urgency: normalizeUrgencyForDb(result.urgency),
+                        });
                     }
                 })
             );

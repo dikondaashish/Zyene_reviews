@@ -2,6 +2,8 @@ import { logger } from "@/lib/logger";
 import { z } from "zod";
 import { deleteDeveloper } from "@/services/team/delete-developer";
 import { createClient } from "@/lib/db/supabase/server";
+import { createAdminClient } from "@/lib/db/supabase/admin";
+import { releaseOrgMembershipIfNoLocationsLeft } from "@/services/team/release-org-membership";
 import { apiOk, apiError } from "@/app/api/_shared/responses";
 import { getActiveBusinessId } from "@/lib/auth/business-context";
 import { canManageBusinessTeam, isElevatedBusinessRole } from "@/lib/team/business-team";
@@ -118,6 +120,10 @@ async function deleteAuthorizedTeamMember(
             .eq("business_id", requester.business_id);
 
         if (error) return apiError("Internal Server Error", { status: 500 });
+        if (organization?.id) {
+            await releaseOrgMembershipIfNoLocationsLeft(createAdminClient(), organization.id as string, targetMember.user_id as string)
+                .catch((e: unknown) => logger.error({ err: e }, "[team/delete member] Org membership cleanup failed"));
+        }
 
         try {
             const requesterName =

@@ -65,6 +65,7 @@ export const syncGoogleReviews = inngest.createFunction(
             let lastResp: { total: number; avgRating: number } | null = null;
             let pageCount = resumePageToken ? 1 : 0;
             const seenGoogleExternalIds: string[] = [];
+            let stoppedAtWatermark = false;
 
             // 2. Paginated Sync (Each page is a Step)
             do {
@@ -76,10 +77,13 @@ export const syncGoogleReviews = inngest.createFunction(
                 totalSynced += result.synced;
                 lastResp = { total: result.total, avgRating: result.avgRating };
                 seenGoogleExternalIds.push(...result.externalIdsOnPage);
+                if (result.earlyExit) stoppedAtWatermark = true;
                 pageCount++;
             } while (pageToken && pageCount < MAX_REVIEW_PAGES);
 
-            const fullListFetched = !pageToken;
+            // Only a run that read every page from the first one has seen every live review.
+            // A resumed run (cursor) or one that stopped at the watermark must not hide anything.
+            const fullListFetched = !resumePageToken && !pageToken && !stoppedAtWatermark;
 
             await step.run("reconcile-removed-google-reviews", async () => {
                 const admin = createAdminClient();

@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const m = vi.hoisted(() => ({
     getUser: vi.fn(), member: vi.fn(), retrieve: vi.fn(), update: vi.fn(), cancel: vi.fn(), createSession: vi.fn(),
+    schedCreate: vi.fn(), schedRetrieve: vi.fn(), schedUpdate: vi.fn(), schedRelease: vi.fn(), priceRetrieve: vi.fn(),
     captureException: vi.fn(), error: vi.fn(), warn: vi.fn(), info: vi.fn(),
 }));
 vi.mock("@/lib/db/supabase/server", () => ({ createClient: async () => ({ auth: { getUser: m.getUser } }) }));
@@ -9,6 +10,8 @@ vi.mock("@/lib/billing/active-billing-member", () => ({ loadActiveBillingMember:
 vi.mock("@/services/stripe/client", () => ({ stripe: {
     subscriptions: { retrieve: m.retrieve, update: m.update, cancel: m.cancel },
     checkout: { sessions: { create: m.createSession } },
+    subscriptionSchedules: { create: m.schedCreate, retrieve: m.schedRetrieve, update: m.schedUpdate, release: m.schedRelease },
+    prices: { retrieve: m.priceRetrieve },
     customers: { create: vi.fn() },
 } }));
 vi.mock("@/services/stripe/plans", () => ({
@@ -28,12 +31,15 @@ vi.mock("@/lib/logger", () => ({
 
 import { handleBillingCheckout } from "@/services/stripe/checkout-api";
 
-const request = () => new Request("https://app.example.test/api/billing/checkout", {
-    method: "POST", body: JSON.stringify({ priceId: "price_pro", source: "billing" }),
+const request = (priceId = "price_pro") => new Request("https://app.example.test/api/billing/checkout", {
+    method: "POST", body: JSON.stringify({ priceId, source: "billing" }),
 });
 const stripeError = (type: string, code?: string, statusCode = 500) =>
     Object.assign(new Error(`${type} ${code ?? ""}`), { type, code, statusCode });
-const sub = (status: string) => ({ id: "sub_old", status, items: { data: [{ id: "si_1", price: { id: "price_starter" } }] } });
+const sub = (status: string, price = "price_starter", schedule: string | null = null) => ({
+    id: "sub_old", status, schedule,
+    items: { data: [{ id: "si_1", price: { id: price }, quantity: 1, current_period_end: 1_900_000_000 }] },
+});
 
 beforeEach(() => {
     vi.resetAllMocks();
@@ -47,6 +53,47 @@ beforeEach(() => {
 });
 
 describe("POST /api/billing/checkout with an existing subscription", () => {
+    it("schedules a paid downgrade for the end of the paid period instead of switching now", async () => {
+        m.retrieve.mockResolvedValue(sub("active", "price_pro"));
+        m.priceRetrieve.mockResolvedValue({ recurring: { interval: "month", interval_count: 1 } });
+        m.schedCreate.mockResolvedValue({ id: "sched_1" });
+        m.schedRetrieve.mockResolvedValue({ id: "sched_1", current_phase: { start_date: 1_897_000_000 }, phases: [] });
+        const res = await handleBillingCheckout(request("price_starter"));
+        expect(res.status).toBe(200);
+        expect((await res.json()).data).toMatchObject({ scheduled: true, effectiveAt: 1_900_000_000 });
+        expect(m.update).not.toHaveBeenCalled();
+        expect(m.schedUpdate).toHaveBeenCalledWith("sched_1", expect.objectContaining({
+            end_behavior: "release",
+            phases: [
+                expect.objectContaining({ items: [{ price: "price_pro", quantity: 1 }], end_date: 1_900_000_000 }),
+                expect.objectContaining({ items: [{ price: "price_starter", quantity: 1 }] }),
+            ],
+        }));
+        expect(m.createSession).not.toHaveBeenCalled();
+    });
+
+    it("switches a trial downgrade at once (nothing has been paid yet)", async () => {
+        m.retrieve.mockResolvedValue(sub("trialing", "price_pro"));
+        const res = await handleBillingCheckout(request("price_starter"));
+        expect(res.status).toBe(200);
+        expect(m.schedUpdate).not.toHaveBeenCalled();
+        expect(m.update).toHaveBeenCalledWith("sub_old", expect.objectContaining({ items: [{ id: "si_1", price: "price_starter" }] }));
+    });
+
+    it("drops a pending downgrade before an upgrade, and choosing the current plan just cancels it", async () => {
+        m.retrieve.mockResolvedValue(sub("active", "price_starter", "sched_1"));
+        await handleBillingCheckout(request("price_pro"));
+        expect(m.schedRelease).toHaveBeenCalledWith("sched_1");
+        expect(m.update).toHaveBeenCalled();
+
+        vi.clearAllMocks();
+        m.retrieve.mockResolvedValue(sub("active", "price_pro", "sched_1"));
+        const res = await handleBillingCheckout(request("price_pro"));
+        expect((await res.json()).data).toMatchObject({ switched: true });
+        expect(m.schedRelease).toHaveBeenCalledWith("sched_1");
+        expect(m.update).not.toHaveBeenCalled();
+    });
+
     it("switches the live subscription in place without a new checkout", async () => {
         const res = await handleBillingCheckout(request());
         expect(res.status).toBe(200);
