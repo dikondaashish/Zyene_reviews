@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 
 import { createAdminClient } from "@/lib/db/supabase/admin";
+import { intParam } from "@/app/api/v1/_lib/int-param";
 import {
     authenticateApiKey,
     corsPreflight,
@@ -21,10 +22,7 @@ export async function GET(req: NextRequest) {
     const auth = await authenticateApiKey(req, "analytics:read");
     if (!auth.ok) return auth.response;
 
-    const days = Math.min(
-        365,
-        Math.max(1, Number(req.nextUrl.searchParams.get("days") || 30)),
-    );
+    const days = intParam(req.nextUrl.searchParams.get("days"), 30, 1, 365);
     const start = new Date();
     start.setDate(start.getDate() - days);
 

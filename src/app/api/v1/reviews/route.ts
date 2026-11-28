@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 
 import { createAdminClient } from "@/lib/db/supabase/admin";
+import { intParam } from "@/app/api/v1/_lib/int-param";
 import { authenticateApiKey, corsPreflight, withCors } from "@/app/api/v1/_lib/auth";
 
 export async function OPTIONS() {
@@ -12,12 +13,12 @@ export async function GET(req: NextRequest) {
     if (!auth.ok) return auth.response;
 
     const sp = req.nextUrl.searchParams;
-    const page = Math.max(1, Number(sp.get("page") || 1));
-    const limit = Math.min(100, Math.max(1, Number(sp.get("limit") || 20)));
+    const page = intParam(sp.get("page"), 1, 1, 100_000);
+    const limit = intParam(sp.get("limit"), 20, 1, 100);
     const from = (page - 1) * limit;
     const to = from + limit - 1;
     const status = sp.get("status"); // pending/responded/ignored
-    const minRating = Number(sp.get("minRating") || 0);
+    const minRating = intParam(sp.get("minRating"), 0, 0, 5);
 
     const admin = createAdminClient();
     let query = admin
@@ -32,7 +33,7 @@ export async function GET(req: NextRequest) {
     if (status && ["pending", "responded", "ignored"].includes(status)) {
         query = query.eq("response_status", status);
     }
-    if (Number.isFinite(minRating) && minRating >= 1 && minRating <= 5) {
+    if (minRating >= 1) {
         query = query.gte("rating", minRating);
     }
 
