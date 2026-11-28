@@ -8,12 +8,14 @@ import { MARKETING_SITE_ORIGIN } from "@/lib/seo/marketing-site-url";
 import { useSignupForm } from "@/app/(auth)/signup/use-signup-form";
 import { SignupSuccessSection } from "@/app/(auth)/signup/signup-success-section";
 import { SignupFormFields } from "@/app/(auth)/signup/signup-form-fields";
+import { SignupInviteConflict } from "@/app/(auth)/signup/signup-invite-conflict";
 
 export function SignupForm({ googleClientId }: { googleClientId: string }) {
     const signup = useSignupForm();
     const { inviteToken, isSuccess, email, checkingExistingSession } = signup;
     if (isSuccess) return <SignupSuccessSection email={email} />;
     if (checkingExistingSession) return <AuthFormSkeleton fields={3} />;
+    if (signup.inviteConflict) return <SignupInviteConflict conflict={signup.inviteConflict} onSignOut={signup.signOutForInvite} />;
     return (
         <div className="auth-form-stack">
             <AuthHeading title={inviteToken ? "Join your team" : "Create your account"}>
