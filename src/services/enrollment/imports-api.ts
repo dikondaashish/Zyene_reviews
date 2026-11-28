@@ -91,9 +91,11 @@ export async function handleUpdateImport(request: Request, campaignId: string, i
         if (!z.uuid().safeParse(importId).success) throw new ApiRouteError("Import not found", { status: 404 });
         const parsed = updateSchema.safeParse(await request.json());
         if (!parsed.success) throw new ApiRouteError("Invalid update", { status: 400 });
-        const { admin, campaign } = await authorizedCampaign(campaignId, true);
+        const { admin, user, campaign } = await authorizedCampaign(campaignId, true);
         const patch: Record<string, unknown> = { updated_at: new Date().toISOString() };
         if (parsed.data.status) patch.status = parsed.data.status;
+        // Whoever resumes an import sends it from now on (the uploader may have lost access).
+        if (parsed.data.status === "active") patch.created_by = user.id;
         if (parsed.data.dailyLimit) patch.daily_limit = parsed.data.dailyLimit;
         const { data, error } = await admin.from("enrollment_imports").update(patch)
             .eq("id", importId).eq("campaign_id", campaign.id).eq("business_id", campaign.business_id)
