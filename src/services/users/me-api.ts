@@ -31,6 +31,16 @@ export async function handleUserMePatch(request: Request) {
         return apiError("Internal Server Error", { status: 500 });
     }
 
+    // Teammates, invite emails and activity read the profile row, not auth metadata.
+    const { error: profileError } = await supabase
+        .from("users")
+        .update({ full_name: body.full_name })
+        .eq("id", user.id);
+    if (profileError) {
+        logger.error({ err: profileError }, "[PATCH /api/users/me] Profile name update failed");
+        return apiError("Your name could not be saved. Please try again.", { status: 500 });
+    }
+
     return apiOk(data.user);
 }
 
