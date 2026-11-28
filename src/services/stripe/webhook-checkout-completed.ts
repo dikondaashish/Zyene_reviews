@@ -38,6 +38,13 @@ async function runPostCheckoutGrowth(
     // Paid checkouts get the plan welcome email only; there is no post-purchase drip.
 }
 
+/** Delayed payment methods (e.g. bank debit): one-off orders are fulfilled once the money arrives. */
+export async function handleCheckoutAsyncPaymentSucceeded(event: Stripe.Event, supabase: WebhookAdminClient) {
+    const session = event.data.object as Stripe.Checkout.Session;
+    if (isNfcCheckoutSession(session)) await fulfillNfcCheckout(session, supabase);
+    else if (isAeoTopupCheckoutSession(session)) await fulfillAeoTopupCheckout(session, supabase);
+}
+
 export async function handleCheckoutSessionCompleted(
     event: Stripe.Event,
     supabase: WebhookAdminClient,
