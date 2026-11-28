@@ -12,6 +12,13 @@ export function reportPeriod(cadence: "weekly" | "monthly", now = new Date()) {
 export function nextReportSend(cadence: "weekly" | "monthly", from = new Date()): string {
     const next = new Date(from);
     if (cadence === "weekly") next.setUTCDate(next.getUTCDate() + 7);
-    else next.setUTCMonth(next.getUTCMonth() + 1);
+    else {
+        // Same day next month, clamped to its last day (31 Jan -> 28/29 Feb, not 3 Mar).
+        const day = next.getUTCDate();
+        next.setUTCDate(1);
+        next.setUTCMonth(next.getUTCMonth() + 1);
+        const lastDay = new Date(Date.UTC(next.getUTCFullYear(), next.getUTCMonth() + 1, 0)).getUTCDate();
+        next.setUTCDate(Math.min(day, lastDay));
+    }
     return next.toISOString();
 }
