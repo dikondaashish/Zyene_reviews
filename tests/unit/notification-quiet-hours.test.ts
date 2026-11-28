@@ -12,3 +12,7 @@ it("requires a phone for SMS but permits email-only alerts", () => {
     expect(notificationFormSchema.safeParse({ ...input, sms_enabled: false }).success).toBe(true);
     expect(notificationFormSchema.safeParse({ ...input, phone_number: "+1 (212) 555-0123" }).success).toBe(true);
 });
+it("treats an empty window (start = end) as no quiet hours", () => {
+    expect(isInQuietHours(new Date("2026-07-01T03:00:00Z"), "00:00", "00:00", "UTC")).toBe(false);
+    expect(isInQuietHours(new Date("2026-07-01T12:00:00Z"), "09:00:00", "09:00:00", "UTC")).toBe(false);
+});
