@@ -7,6 +7,7 @@ import { createRequestLogger } from "@/lib/logger";
 import { customerMatchesSearch } from "@/lib/customers/search-match";
 import { dedupeCustomersByIdentity } from "@/lib/customers/dedupe-by-identity";
 import { enrichCustomersWithReviewLinkage } from "@/lib/customers/review-linkage";
+import { fetchAllCustomerRows } from "@/lib/customers/fetch-all-customers";
 import { upsertCustomerByIdentity } from "@/services/customers/customer-identity-store";
 import { patchCustomerRecord } from "@/services/customers/patch-customer-record";
 
@@ -136,48 +137,15 @@ export async function listCustomers(request: NextRequest) {
             return apiError("You don't have access to this business", { status: 403 });
         }
 
-        let query = supabase
-            .from("customers")
-            .select("*", { count: "exact" })
-            .eq("business_id", businessId);
-
-        // Tag Filtering
-        if (tags && tags.length > 0) {
-            query = query.contains("tags", tags);
-        }
-
         const from = (page - 1) * limit;
         const to = from + limit - 1;
 
-        if (searchRaw) {
-            const { data: candidates, error } = await query.order("created_at", { ascending: false });
-            if (error) throw error;
-            const filtered = (candidates || []).filter((row) => customerMatchesSearch(row, searchRaw));
-            const enrichedFiltered = await enrichCustomersWithReviewLinkage(supabase, businessId, filtered);
-            const deduped = dedupeCustomersByIdentity(enrichedFiltered);
-            const total = deduped.length;
-            const pageRows = deduped.slice(from, Math.min(to + 1, deduped.length));
-            return apiOk(
-                {
-                    customers: pageRows,
-                    total,
-                    page,
-                    limit,
-                },
-                {
-                    headers: {
-                        "Cache-Control": "private, no-store, max-age=0",
-                    },
-                }
-            );
-        }
-
-        const { data, error } = await query.order("created_at", { ascending: false });
-
-        if (error) throw error;
-
+        // Read every row (paged) before searching and deduping, so totals, search and
+        // later pages stay correct past PostgREST's 1,000-row cap.
+        const rows = await fetchAllCustomerRows(supabase, businessId, { tags });
+        const candidates = searchRaw ? rows.filter((row) => customerMatchesSearch(row, searchRaw)) : rows;
         const enriched = dedupeCustomersByIdentity(
-            await enrichCustomersWithReviewLinkage(supabase, businessId, data || []),
+            await enrichCustomersWithReviewLinkage(supabase, businessId, candidates),
         );
         const total = enriched.length;
         const pageRows = enriched.slice(from, Math.min(to + 1, total));
