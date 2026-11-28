@@ -1,4 +1,5 @@
 import { logger } from "@/lib/logger";
+import { cloverTokenCanReadMerchant } from "@/services/clover/verify-merchant";
 import { NextResponse, type NextRequest } from "next/server";
 import { createClient } from "@/lib/db/supabase/server";
 import { createAdminClient } from "@/lib/db/supabase/admin";
@@ -68,7 +69,7 @@ export async function GET(request: NextRequest) {
     try {
         const tokens = await exchangeCloverCodeForTokens(code);
         const merchantId = tokens.merchant_id || merchantIdParam;
-        if (!merchantId) {
+        if (!merchantId || !(await cloverTokenCanReadMerchant(merchantId, tokens.access_token))) {
             return redirect("?clover_error=no_merchant");
         }
 
