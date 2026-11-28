@@ -32,7 +32,7 @@ export function resolveTimezone(timezone: string | null | undefined): string {
     }
 }
 
-function wallClock(date: Date, timeZone: string): WallClock {
+export function wallClock(date: Date, timeZone: string): WallClock {
     const parts = new Intl.DateTimeFormat("en-US", {
         timeZone, hourCycle: "h23", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit",
     }).formatToParts(date);

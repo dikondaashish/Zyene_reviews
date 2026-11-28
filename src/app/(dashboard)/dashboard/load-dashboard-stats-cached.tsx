@@ -25,8 +25,8 @@ export async function loadDashboardStatsFromCache(
     stats.unhappyUnansweredCount = stats.attentionReviews.length;
     stats.trendData = parsed.trendData || [];
     stats.ratingData = parsed.ratingData || [];
-    stats.totalReviewsTrend = parsed.totalReviewsTrend || 0;
-    stats.averageRatingTrend = parsed.averageRatingTrend || 0;
+    stats.totalReviewsTrend = typeof parsed.totalReviewsTrend === "number" ? parsed.totalReviewsTrend : null;
+    stats.averageRatingTrend = typeof parsed.averageRatingTrend === "number" ? parsed.averageRatingTrend : null;
     stats.positivePercent = parsed.positivePercent || 0;
     stats.negativePercent = parsed.negativePercent || 0;
     stats.hasSentimentData = parsed.hasSentimentData || false;

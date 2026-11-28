@@ -2,12 +2,12 @@ import { fetchAllReviewRowsPaginated } from "@/lib/reviews/fetch-reviews-paginat
 import { loadReviewRequestMetrics } from "@/lib/metrics/load-review-request-metrics";
 import { NEEDS_REPLY_STATUS, UNHAPPY_MAX_RATING } from "@/lib/reviews/unanswered-reviews";
 import type { DashboardAuthContext } from "./load-dashboard-auth";
+import { businessPeriods } from "@/lib/dates/business-periods";
 
 export async function runDashboardStatsQueries(auth: DashboardAuthContext) {
     const { supabase, user, business } = auth;
-    const now = new Date();
-    const startOfThisMonth = new Date(now.getFullYear(), now.getMonth(), 1);
-    const startOfLastYear = new Date(now.getFullYear() - 1, 0, 1);
+    // Month and year start at local midnight for the business, not the server's UTC.
+    const { startOfThisMonth, startOfLastYear } = businessPeriods(new Date(), business.timezone);
     const thirtyDaysAgo = new Date();
     thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
 

@@ -113,6 +113,7 @@
     "reviews_trend_up": "{pct}% meer reviews dan vorig jaar rond deze tijd",
     "reviews_trend_down": "{pct}% minder reviews dan vorig jaar rond deze tijd",
     "reviews_trend_flat": "Zelfde tempo als vorig jaar",
+    "trend_no_prior_year": "Geen reviews van vorig jaar om mee te vergelijken",
     "replied_title": "Beantwoord",
     "still_need_reply_one": "1 review wacht nog op een antwoord",
     "still_need_reply_many": "{count} reviews wachten nog op een antwoord",
