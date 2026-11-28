@@ -1,4 +1,5 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { selectAllIn, selectAllPaged } from "@/lib/db/select-all-in";
 import type { Database } from "@/lib/db/supabase/database.types";
 import { PLAN_CREDIT_GRANTS_MICRO_USD } from "./billing-constants";
 import { isDueForMonthlyReset } from "./yearly-credit-reset-eligibility";
@@ -25,25 +26,19 @@ export async function loadYearlyResetCandidates(
 ): Promise<YearlyResetCandidate[]> {
     if (YEARLY_PLAN_IDS.length === 0) return [];
 
-    const { data: orgs, error: orgsError } = await db
-        .from("organizations")
-        .select("id, plan")
-        .in("plan", YEARLY_PLAN_IDS)
-        .in("plan_status", ["active", "trialing"]);
+    // Paged (and chunked): one select stops at 1,000 rows and later orgs would never reset.
+    const orgs = await selectAllPaged<{ id: string; plan: string | null }>("loadYearlyResetCandidates orgs", (from, to) => db
+        .from("organizations").select("id, plan")
+        .in("plan", YEARLY_PLAN_IDS).in("plan_status", ["active", "trialing"])
+        .order("id").range(from, to));
+    if (orgs.length === 0) return [];
 
-    if (orgsError) throw new Error(`loadYearlyResetCandidates orgs query failed: ${orgsError.message}`);
-    if (!orgs || orgs.length === 0) return [];
+    const balances = await selectAllIn<{ organization_id: string; cycle_reset_at: string | null }>(orgs.map((o) => o.id),
+        "loadYearlyResetCandidates balances", (chunk, from, to) => db
+            .from("aeo_credit_balances").select("organization_id, cycle_reset_at")
+            .in("organization_id", chunk).order("organization_id").range(from, to));
 
-    const { data: balances, error: balancesError } = await db
-        .from("aeo_credit_balances")
-        .select("organization_id, cycle_reset_at")
-        .in("organization_id", orgs.map((o) => o.id));
-
-    if (balancesError) {
-        throw new Error(`loadYearlyResetCandidates balances query failed: ${balancesError.message}`);
-    }
-
-    const cycleResetAtByOrg = new Map((balances ?? []).map((b) => [b.organization_id, b.cycle_reset_at]));
+    const cycleResetAtByOrg = new Map(balances.map((b) => [b.organization_id, b.cycle_reset_at]));
 
     const candidates: YearlyResetCandidate[] = [];
     for (const org of orgs) {
