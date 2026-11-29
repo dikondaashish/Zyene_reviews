@@ -32,7 +32,10 @@ describe("POS OAuth state", () => {
             businessId: "44444444-4444-4444-8444-444444444444",
         })).toString("base64url");
         expect(verifyPosOAuthState("clover", state.nonce, `${swapped}.${sig}`, USER_ID, SECRET)).toBeNull();
-        expect(verifyPosOAuthState("clover", state.nonce, `${payload}.${sig.slice(0, -2)}aa`, USER_ID, SECRET))
+        // Flip the first character: it always maps to signature bits. Editing the last ones can
+        // land on base64url padding bits and leave the decoded signature unchanged (flaky).
+        const flipped = `${sig[0] === "A" ? "B" : "A"}${sig.slice(1)}`;
+        expect(verifyPosOAuthState("clover", state.nonce, `${payload}.${flipped}`, USER_ID, SECRET))
             .toBeNull();
         expect(verifyPosOAuthState("clover", state.nonce, `${state.cookieValue}.extra`, USER_ID, SECRET))
             .toBeNull();
