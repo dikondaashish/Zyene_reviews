@@ -1,5 +1,5 @@
--- apply-plan: after-code — data-only; apply once the code that stops latching the flag on
--- "zero questions" is deployed (applying it earlier just re-latches until the deploy).
+-- apply-plan: with-code — data-only; apply in the same release as the code that stops latching
+-- the flag on "zero questions" (applying it before that deploy just re-latches until then).
 --
 -- google_qa_unavailable was set whenever a location had no Q&A questions, so the location's
 -- first question was never synced. Clear the flag everywhere; locations where Google really
