@@ -10,7 +10,8 @@ import { invalidateDashboardStatsCache } from "@/lib/dashboard/invalidate-dashbo
 const bulkUpdateSchema = z.object({
     ids: z.array(z.string().uuid()).min(1).max(500),
     businessId: z.string().uuid(),
-    status: z.enum(["pending", "responded", "ignored"]),
+    // "responded" is set only by actually posting a reply, never by hand.
+    status: z.enum(["pending", "ignored"]),
 });
 
 export async function POST(request: NextRequest) {
