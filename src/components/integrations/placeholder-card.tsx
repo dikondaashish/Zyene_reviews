@@ -8,6 +8,7 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Bell, Clock } from "lucide-react";
+import { useState } from "react";
 import { toast } from "sonner";
 import { BrandLogoTile } from "@/components/integrations/brand-logo-tile";
 
@@ -25,13 +26,23 @@ export function PlaceholderCard({
     logoDomain,
     accentColor = "bg-muted-foreground",
 }: PlaceholderCardProps) {
-    const handleNotify = () => {
-        toast.success(
-            `We'll notify you when ${name} integration is available!`,
-            {
-                icon: <Bell className="size-4" />,
-            }
-        );
+    const [requested, setRequested] = useState(false);
+    const [saving, setSaving] = useState(false);
+    // Recorded server-side (integration.interest event); the toast used to be all it did.
+    const handleNotify = async () => {
+        setSaving(true);
+        try {
+            const res = await fetch("/api/integrations/interest", {
+                method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ integration: name }),
+            });
+            if (!res.ok) throw new Error();
+            setRequested(true);
+            toast.success(`Thanks, we'll email you when ${name} is available.`, { icon: <Bell className="size-4" /> });
+        } catch {
+            toast.error("We couldn't save that. Please try again.");
+        } finally {
+            setSaving(false);
+        }
     };
 
     return (
@@ -65,10 +76,11 @@ export function PlaceholderCard({
                     variant="outline"
                     size="sm"
                     className="w-full text-xs h-8"
-                    onClick={handleNotify}
+                    onClick={() => void handleNotify()}
+                    disabled={requested || saving}
                 >
                     <Bell className="mr-1.5 size-3" />
-                    Notify Me When Available
+                    {requested ? "We'll let you know" : "Notify Me When Available"}
                 </Button>
             </CardContent>
         </Card>

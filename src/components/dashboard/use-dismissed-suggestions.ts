@@ -33,7 +33,8 @@ export function useDismissedSuggestions(suggestions: ReadonlyArray<{ title: stri
         return indices;
     }, [suggestions, dismissedTitles]);
 
-    const handleDismiss = (e: React.MouseEvent, index: number) => {
+    /** `done`: the owner acted on it (same effect as dismissing, different confirmation). */
+    const handleDismiss = (e: React.MouseEvent, index: number, done = false) => {
         e.stopPropagation();
         const title = suggestions?.[index]?.title;
         if (!title) return;
@@ -43,7 +44,7 @@ export function useDismissedSuggestions(suggestions: ReadonlyArray<{ title: stri
             safeLocalStorageSet(DISMISSED_KEY, JSON.stringify([...next].slice(-MAX_DISMISSED)));
             return next;
         });
-        toast.success("Suggestion dismissed", { description: "It won't show again on this device." });
+        toast.success(done ? "Marked as done" : "Suggestion dismissed", { description: "It won't show again on this device." });
     };
 
     return { dismissedIndices, handleDismiss };

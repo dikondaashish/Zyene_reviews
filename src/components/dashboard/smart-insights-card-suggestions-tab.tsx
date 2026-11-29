@@ -9,7 +9,7 @@ interface SmartInsightsCardSuggestionsTabProps {
     dismissedIndices: Set<number>;
     expandedSuggestion: number | null;
     onSuggestionHeaderClick: (index: number) => void;
-    onTakeAction: (e: React.MouseEvent, title: string) => void;
+    onMarkDone: (e: React.MouseEvent, index: number) => void;
     onSeeExamples: (e: React.MouseEvent, suggestion: SmartInsightsSuggestion) => void;
     onDismiss: (e: React.MouseEvent, index: number) => void;
 }
@@ -19,7 +19,7 @@ export function SmartInsightsCardSuggestionsTab({
     dismissedIndices,
     expandedSuggestion,
     onSuggestionHeaderClick,
-    onTakeAction,
+    onMarkDone,
     onSeeExamples,
     onDismiss,
 }: SmartInsightsCardSuggestionsTabProps) {
@@ -77,10 +77,10 @@ export function SmartInsightsCardSuggestionsTab({
                                     <div className="flex flex-wrap items-center gap-2 sm:pl-11 mt-4">
                                         <button
                                             type="button"
-                                            onClick={(e) => onTakeAction(e, suggestion.title)}
+                                            onClick={(e) => onMarkDone(e, i)}
                                             className="bg-primary hover:shadow-sm text-primary-foreground min-h-11 text-xs font-semibold px-4 py-2 focus-visible:outline-2 focus-visible:outline-ring focus-visible:outline-offset-2 rounded-lg transition-colors active:scale-95"
                                         >
-                                            Take action
+                                            Mark done
                                         </button>
                                         <button
                                             type="button"
