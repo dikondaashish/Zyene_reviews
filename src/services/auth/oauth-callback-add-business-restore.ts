@@ -10,8 +10,13 @@ export async function restoreOriginalUserAfterAddBusiness(params: {
     originalUserId: string;
     oauthUserId: string;
     appUrl: string;
+    /** Where the restored owner lands (default: the businesses list). */
+    successPath?: string;
+    /** `message=` for the login page when the session can't be restored. */
+    loginMessage?: string;
 }): Promise<NextResponse | null> {
     const { admin, supabase, originalUserId, oauthUserId, appUrl } = params;
+    const successPath = params.successPath ?? "/businesses";
 
     if (originalUserId === oauthUserId) {
         return null;
@@ -34,7 +39,7 @@ export async function restoreOriginalUserAfterAddBusiness(params: {
             });
 
             if (!verifyError) {
-                return NextResponse.redirect(`${appUrl}/businesses`);
+                return NextResponse.redirect(`${String(appUrl).replace(/\/+$/, "")}${successPath}`);
             }
 
             logger.error({ err: verifyError }, "Failed to verify magic link:");
@@ -46,5 +51,5 @@ export async function restoreOriginalUserAfterAddBusiness(params: {
         process.env.NEXT_PUBLIC_ROOT_DOMAIN || "zyenereviews.com",
         "/login"
     );
-    return NextResponse.redirect(`${loginUrl}?message=business_added`);
+    return NextResponse.redirect(`${loginUrl}?message=${encodeURIComponent(params.loginMessage ?? "business_added")}`);
 }

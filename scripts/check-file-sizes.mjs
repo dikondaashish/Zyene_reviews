@@ -107,7 +107,6 @@ const BASELINE = {
     max: 326,
     why: "TODO: split",
   },
-  "src/app/actions/onboarding/flow.ts": { max: 317, why: "TODO: split" },
   "src/services/customers/customers-api.ts": { max: 309, why: "TODO: split" },
   "src/app/actions/competitor.ts": { max: 301, why: "TODO: split" },
   "src/services/google/location-selector-api.ts": {

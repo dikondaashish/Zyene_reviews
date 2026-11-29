@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback } from "react";
+import { useCallback, useState } from "react";
 import { ensureCompleteReviewText } from "@/lib/review-flow/ensure-complete-review";
 import { buildTagsSelected, fallbackHighlights } from "@/lib/review-flow/tags-for-ai";
 import type { FlowStep } from "./types";
@@ -34,9 +34,12 @@ export function useReviewFlowGenerate(options: {
         setStep,
         setReviewText,
     } = options;
+    // True when the text is the generic template (drafting failed), so the page can say so.
+    const [draftIsTemplate, setDraftIsTemplate] = useState(false);
 
     const handleGenerateReview = useCallback(async () => {
         setStep("generating");
+        setDraftIsTemplate(false);
 
         if (isPreview) {
             setTimeout(() => {
@@ -71,11 +74,13 @@ export function useReviewFlowGenerate(options: {
             if (!res.ok) throw new Error(data.error || "Failed to generate");
 
             setReviewText(ensureCompleteReviewText(data.reviewText ?? "", businessName));
+            setDraftIsTemplate(data.fallback === true);
             setStep("review");
         } catch {
             // Same rating-aware template as the server's fallback, so a 3-star review never reads as gushing.
             const highlights = fallbackHighlights(buildTagsSelected(selectedTags, addedCustomTags));
             setReviewText(ensureCompleteReviewText(fallbackReviewText(businessName, highlights, rating ?? DEFAULT_MIN_STARS_FOR_GOOGLE), businessName));
+            setDraftIsTemplate(true);
             setStep("review");
         }
     }, [
@@ -97,5 +102,5 @@ export function useReviewFlowGenerate(options: {
         void handleGenerateReview();
     }, [handleGenerateReview]);
 
-    return { handleGenerateReview, handleTagsContinue };
+    return { handleGenerateReview, handleTagsContinue, draftIsTemplate };
 }

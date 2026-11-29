@@ -101,6 +101,13 @@ export const globalApiRateLimit = new Ratelimit({
     prefix: '@upstash/ratelimit/global',
 });
 
+/** Public review widget (/w/*): embedded on customer sites, so generous per IP. */
+export const widgetRateLimit = new Ratelimit({
+    redis: redis,
+    limiter: Ratelimit.slidingWindow(120, '1 m'),
+    prefix: '@upstash/ratelimit/widget',
+});
+
 // 6. Public, unauthenticated form submissions (contact, demo request, waitlist,
 // private feedback). These reach real inboxes and burn Resend quota, and there
 // is no account behind them to attribute abuse to.

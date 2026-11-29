@@ -43,7 +43,7 @@ export function SmartInsightsCard({ businessName }: { businessName?: string }) {
                         onSuggestionHeaderClick={(i) =>
                             s.setExpandedSuggestion(s.expandedSuggestion === i ? null : i)
                         }
-                        onTakeAction={s.handleTakeAction}
+                        onMarkDone={s.handleMarkDone}
                         onSeeExamples={s.handleSeeExamples}
                         onDismiss={s.handleDismiss}
                     />

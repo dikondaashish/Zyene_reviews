@@ -16,13 +16,6 @@ export function useSmartInsightsCard(businessName?: string) {
     const [examplesOpen, setExamplesOpen] = useState(false);
     const [examplesSuggestion, setExamplesSuggestion] = useState<SmartInsightsSuggestion | null>(null);
 
-    const handleTakeAction = (e: React.MouseEvent, title: string) => {
-        e.stopPropagation();
-        toast.success("Taking action...", {
-            description: `Preparing a plan for: ${title}`,
-        });
-    };
-
     const handleSeeExamples = (e: React.MouseEvent, suggestion: SmartInsightsSuggestion) => {
         e.stopPropagation();
         if (!data?.themes?.length) {
@@ -34,6 +27,9 @@ export function useSmartInsightsCard(businessName?: string) {
     };
 
     const { dismissedIndices, handleDismiss } = useDismissedSuggestions(data?.suggestions);
+    // "Take action" only showed a "Preparing a plan" toast with nothing behind it. Owners act
+    // on a suggestion themselves; this records that they did and hides it.
+    const handleMarkDone = (e: React.MouseEvent, index: number) => handleDismiss(e, index, true);
 
     const exampleThemes = useMemo(() => {
         if (!examplesSuggestion || !data?.themes) return [];
@@ -105,7 +101,7 @@ export function useSmartInsightsCard(businessName?: string) {
         setExamplesSuggestion,
         exampleThemes,
         handleDismiss,
-        handleTakeAction,
+        handleMarkDone,
         handleSeeExamples,
         firstPart,
         secondPart,
