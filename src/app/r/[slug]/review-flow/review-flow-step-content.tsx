@@ -123,6 +123,7 @@ export function ReviewFlowStepContent({ flow }: { flow: ReviewFlowState }) {
                     googleHeading={props.googleHeading}
                     googleSubheading={props.googleSubheading}
                     reviewText={flow.reviewText}
+                    draftIsTemplate={actions.draftIsTemplate}
                     isRedirecting={flow.isRedirecting}
                     isSubmitting={flow.isSubmitting}
                     progress={flow.progress}

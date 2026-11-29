@@ -13,6 +13,8 @@ export interface AiReviewStepProps {
     googleHeading?: string;
     googleSubheading?: string;
     reviewText: string;
+    /** Drafting failed and this is the generic template: ask the customer to make it theirs. */
+    draftIsTemplate?: boolean;
     isRedirecting: boolean;
     isSubmitting: boolean;
     progress: number;
@@ -27,6 +29,7 @@ export function AiReviewStep({
     googleHeading,
     googleSubheading,
     reviewText,
+    draftIsTemplate = false,
     isRedirecting,
     isSubmitting,
     progress,
@@ -55,7 +58,7 @@ export function AiReviewStep({
                 <div className="absolute -top-3 left-4 bg-background px-2">
                     <div className="flex items-center gap-1 text-xs font-semibold text-primary">
                         <PenLine className="size-3.5" aria-hidden="true" />
-                        AI draft · edit freely
+                        {draftIsTemplate ? "Starter text · make it yours" : "AI draft · edit freely"}
                     </div>
                 </div>
                 <textarea
@@ -64,6 +67,11 @@ export function AiReviewStep({
                     onChange={(e) => onReviewTextChange(e.target.value)}
                     className="w-full min-h-[140px] text-base p-4 pt-5 rounded-2xl border-2 border-primary/20 focus:border-primary focus:ring-0 outline-none resize-none transition-colors bg-primary/10 leading-relaxed dark:bg-primary/15 dark:text-foreground"
                 />
+                {draftIsTemplate && (
+                    <p role="status" className="mt-2 text-xs text-muted-foreground">
+                        We couldn&apos;t write a personal draft just now, so this is general starter text. Add a detail or two in your own words.
+                    </p>
+                )}
             </div>
 
             <button
