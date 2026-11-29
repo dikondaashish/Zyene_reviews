@@ -15,7 +15,7 @@ export async function createOAuthAddBusinessRecord(params: {
     gbp: OAuthAddBusinessGbpDetails;
     finalAccessToken: string | undefined;
     finalRefreshToken: string | undefined;
-}): Promise<void> {
+}): Promise<boolean> {
     const { admin, addBusinessOrgId, ownerUserId, user, gbp, finalAccessToken, finalRefreshToken } = params;
 
     const newBizName = gbp.locationName || `${user.user_metadata?.full_name || "New"}'s Business`;
@@ -47,10 +47,10 @@ export async function createOAuthAddBusinessRecord(params: {
     if (newBizError) {
         logger.error({ err: newBizError }, "Failed to create new business:");
         Sentry.captureException(newBizError, { tags: { route: "auth-callback", step: "create_new_business" } });
-        return;
+        return false;
     }
 
-    if (!newBusiness) return;
+    if (!newBusiness) return false;
 
     const [{ data: encAccess }, { data: encRefresh }, grantedScopes] = await Promise.all([
         admin.rpc("encrypt_token", { plaintext: finalAccessToken || "" }),
@@ -91,4 +91,5 @@ export async function createOAuthAddBusinessRecord(params: {
     } catch (e) {
         logger.error({ err: e }, "[Auth Callback] Failed to queue Google SEO/AEO sync:");
     }
+    return true;
 }
