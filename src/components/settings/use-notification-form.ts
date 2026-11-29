@@ -18,6 +18,7 @@ export function useNotificationForm(
 ) {
     const router = useRouter();
     const [isSaving, setIsSaving] = useState(false);
+    const quietOff = initialPrefs?.quiet_hours_start?.slice(0, 5) === initialPrefs?.quiet_hours_end?.slice(0, 5);
 
     const form = useForm<NotificationFormValues>({
         resolver: zodResolver(notificationFormSchema),
@@ -32,8 +33,9 @@ export function useNotificationForm(
             min_urgency_score: (
                 initialPrefs?.min_urgency_score ?? initialPrefs?.min_urgency_for_sms ?? 7
             ).toString(),
-            quiet_hours_start: initialPrefs?.quiet_hours_start?.slice(0, 5) || "",
-            quiet_hours_end: initialPrefs?.quiet_hours_end?.slice(0, 5) || "",
+            // An empty window (start = end) is "off": show blank boxes.
+            quiet_hours_start: quietOff ? "" : initialPrefs?.quiet_hours_start?.slice(0, 5) || "",
+            quiet_hours_end: quietOff ? "" : initialPrefs?.quiet_hours_end?.slice(0, 5) || "",
         },
     });
 

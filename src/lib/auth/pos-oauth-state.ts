@@ -1,5 +1,6 @@
 import { createHmac, randomBytes, timingSafeEqual } from "node:crypto";
 import { z } from "zod";
+import { sharedRootCookieDomain } from "@/lib/auth/after-onboarding-intent";
 
 /**
  * CSRF-safe OAuth state for the Square and Clover connect flows.
@@ -72,10 +73,8 @@ export function verifyPosOAuthState(
 
 /** Same cookie scoping as the Facebook flow: shared across app subdomains, callback path only. */
 export function posOAuthCookieOptions(provider: PosOAuthProvider, maxAge: number) {
-    const root = (process.env.NEXT_PUBLIC_ROOT_DOMAIN || "localhost:3000")
-        .replace(/^https?:\/\//, "").split(":")[0].replace(/^(?:www\.|app\.|auth\.)/, "");
     return {
-        domain: root === "localhost" || root === "127.0.0.1" ? undefined : `.${root}`,
+        domain: sharedRootCookieDomain(),
         httpOnly: true,
         secure: process.env.NODE_ENV === "production",
         sameSite: "lax" as const,

@@ -3,6 +3,8 @@
 import { logger } from "@/lib/logger";
 import { createAdminClient } from "@/lib/db/supabase/admin";
 import type { AdminClient } from "./helpers";
+import { selectAllPaged } from "@/lib/db/select-all-in";
+import { googleRatingRollup } from "./rating-rollup";
 
 /**
  * After a full Google review list fetch, soft-hide rows that GBP no longer returns (e.g. customer deleted the review).
@@ -21,20 +23,19 @@ export async function hideGoogleReviewsRemovedFromSource(
         return { hidden: 0 };
     }
 
-    const { data: rows, error } = await admin
-        .from("reviews")
-        .select("id, external_id")
-        .eq("business_id", params.businessId)
-        .eq("platform", "google")
-        .eq("platform_id", params.platformId)
-        .eq("is_visible", true);
-
-    if (error) {
+    let rows: Array<{ id: string; external_id: string | null }>;
+    try {
+        rows = await selectAllPaged("google reconciliation", (from, to) => admin.from("reviews")
+            .select("id, external_id")
+            .eq("business_id", params.businessId).eq("platform", "google")
+            .eq("platform_id", params.platformId).eq("is_visible", true)
+            .order("id", { ascending: true }).range(from, to));
+    } catch (error) {
         logger.error({ err: error }, "[Sync] Reconciliation select failed:");
         return { hidden: 0 };
     }
 
-    const toHide = (rows || []).filter(
+    const toHide = rows.filter(
         (r: { id: string; external_id: string | null }) =>
             r.external_id && !params.googleExternalIdsSeen.has(r.external_id)
     );
@@ -96,22 +97,14 @@ export async function refreshGoogleReviewRollupsFromDb(
     businessId: string,
     platformId: string
 ): Promise<void> {
-    const { data: ratingRows, error } = await admin
-        .from("reviews")
-        .select("rating")
-        .eq("business_id", businessId)
-        .eq("platform", "google")
-        .eq("is_visible", true);
-
-    if (error) {
+    let total: number;
+    let avgRounded: number;
+    try {
+        ({ total, average: avgRounded } = await googleRatingRollup(admin, businessId));
+    } catch (error) {
         logger.error({ err: error }, "[Google] Rollup select failed:");
         return;
     }
-
-    const list = ratingRows || [];
-    const total = list.length;
-    const avg = total > 0 ? list.reduce((s, r) => s + Number(r.rating ?? 0), 0) / total : 0;
-    const avgRounded = parseFloat(avg.toFixed(1));
 
     await admin
         .from("review_platforms")

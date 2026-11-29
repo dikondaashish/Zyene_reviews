@@ -8,12 +8,13 @@ vi.mock("@/lib/auth/rate-limit", () => ({
 }));
 vi.mock("@/lib/enterprise/capture-marketing-lead", () => ({ captureMarketingLead: async () => ({ ok: true }) }));
 vi.mock("@/services/resend/send-email", () => ({ sendEmail: m.send }));
+vi.mock("botid/server", () => ({ checkBotId: async () => ({ isBot: false }) }));
 
 import { POST } from "@/app/api/marketing/demo-request/route";
 
-const req = () => new Request("https://zyene.test/api/marketing/demo-request", {
+const req = (extra: Record<string, unknown> = { elapsedMs: 8000 }) => new Request("https://zyene.test/api/marketing/demo-request", {
     method: "POST", headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ email: "someone@example.test", name: "Sam", company: "Acme" }),
+    body: JSON.stringify({ email: "someone@example.test", name: "Sam", company: "Acme", ...extra }),
 });
 
 describe("demo request receipt", () => {
@@ -25,5 +26,17 @@ describe("demo request receipt", () => {
         await POST(req());
         const toCaller = m.send.mock.calls.filter(([arg]) => arg.to === "someone@example.test");
         expect(toCaller).toHaveLength(1);
+    });
+
+    it("sends nothing for a filled honeypot or an instant submit, but still answers ok", async () => {
+        for (const extra of [{ website: "spam.example", elapsedMs: 8000 }, { elapsedMs: 200 }]) {
+            expect((await POST(req(extra))).status).toBe(200);
+        }
+        expect(m.send).not.toHaveBeenCalled();
+    });
+
+    it("asks a request with no timing (a direct script post) to refresh", async () => {
+        expect((await POST(req({}))).status).toBe(400);
+        expect(m.send).not.toHaveBeenCalled();
     });
 });

@@ -171,6 +171,7 @@ type Events = {
     "google-seo-aeo/sync.run": GoogleSeoAeoSyncRunEvent;
     "review-request/scheduled.send": ScheduledReviewRequestSendEvent;
     "review-request/pos.delayed-send": PosDelayedSendEvent;
+    "clover/payment.retry": { data: { merchantId: string; paymentId: string } };
     "growth/trial-nurture.start": TrialNurtureStartEvent;
     "growth/onboarding-drip.start": OnboardingDripStartEvent;
     "growth/winback.start": WinbackStartEvent;

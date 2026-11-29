@@ -45,6 +45,7 @@ export interface BusinessExtended {
   brand_color?: string | null;
   review_page_background_color?: string | null;
   review_platforms?: ReviewPlatformRow[];
+  timezone?: string | null;
 }
 
 export interface DashboardCachedStats {
@@ -54,8 +55,8 @@ export interface DashboardCachedStats {
   attentionReviews: RawReviewRow[];
   trendData: Array<{ day: string; count: number }>;
   ratingData: Array<{ rating: number; count: number }>;
-  totalReviewsTrend: number;
-  averageRatingTrend: number;
+  totalReviewsTrend: number | null;
+  averageRatingTrend: number | null;
   positivePercent: number;
   negativePercent: number;
   hasSentimentData: boolean;
@@ -82,8 +83,8 @@ export interface DashboardViewProps {
   displayAverageRating: number;
   responseRate: number;
   pendingCount: number;
-  totalReviewsTrend: number;
-  averageRatingTrend: number;
+  totalReviewsTrend: number | null;
+  averageRatingTrend: number | null;
   brokenPlaceLinksCount: number;
   hasEngagementData: boolean;
   maxRequestsPerMonth: number;

@@ -23,7 +23,7 @@ export function useSignupForm() {
     const [isLoading, setIsLoading] = useState(false);
     const [isSuccess, setIsSuccess] = useState(false);
     const [formError, setFormError] = useState<string | null>(null);
-    const { checkingExistingSession } = useSignupSession(inviteToken);
+    const { checkingExistingSession, inviteConflict, signOutForInvite } = useSignupSession(inviteToken);
     // New owners give a mobile number; team members joining by invite don't have to.
     const phoneRequired = !inviteToken;
 
@@ -108,6 +108,8 @@ export function useSignupForm() {
         isLoading,
         isSuccess,
         checkingExistingSession,
+        inviteConflict,
+        signOutForInvite,
         handleSubmit,
         trackStart: () => { if (!inviteToken) trackSignupEvent("signup_started", "email"); },
     };

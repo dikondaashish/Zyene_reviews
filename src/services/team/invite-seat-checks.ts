@@ -49,7 +49,9 @@ export async function assertTeamInviteSeatAvailable(
             .from("invitations")
             .select("*", { count: "exact", head: true })
             .eq("business_id", params.businessId)
-            .is("accepted_at", null),
+            .is("accepted_at", null)
+            // An expired invite can't be accepted, so it doesn't hold a seat (resending re-checks).
+            .or(`expires_at.is.null,expires_at.gt.${new Date().toISOString()}`),
     ]);
 
     const totalSeats = Number(currentMemberCount || 0) + Number(pendingInviteCount || 0);

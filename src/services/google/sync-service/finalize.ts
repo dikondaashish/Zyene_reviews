@@ -5,6 +5,7 @@ import { createAdminClient } from "@/lib/db/supabase/admin";
 import { inngest } from "@/services/inngest/client";
 import { AI_ANALYSIS_BATCH_SIZE } from "@/services/google/constants";
 import { invalidateDashboardStatsCache } from "@/lib/dashboard/invalidate-dashboard-stats-cache";
+import { googleRatingRollup } from "./rating-rollup";
 
 /**
  * Step 3: Finalize sync (Update stats, clear lock).
@@ -18,40 +19,28 @@ export async function finalizeGoogleSync(
     const admin = createAdminClient();
 
     /** Roll up from DB only - Google API `totalReviewCount` can be 0 for wrong listing while rows exist here, and `0 ?? dbCount` would incorrectly keep 0. */
-    const { data: ratingRows, error: rollupErr } = await admin
-        .from("reviews")
-        .select("rating")
-        .eq("business_id", businessId)
-        .eq("platform", "google")
-        .eq("is_visible", true);
-
-    if (rollupErr) {
+    // A failed read must not overwrite the stored totals with zero.
+    let rollup: { total: number; average: number } | null = null;
+    try {
+        rollup = await googleRatingRollup(admin, businessId);
+    } catch (rollupErr) {
         logger.error({ err: rollupErr }, "[Sync] Finalize rollup select failed:");
     }
+    const totals = rollup ? { total_reviews: rollup.total, average_rating: rollup.average } : {};
 
-    const list = ratingRows || [];
-    const total = list.length;
-    const avg = total > 0 ? list.reduce((s, r) => s + Number(r.rating ?? 0), 0) / total : 0;
-    const avgRounded = parseFloat(avg.toFixed(1));
-
-    const updateData = {
-        total_reviews: total,
-        average_rating: avgRounded,
-        sync_status: 'idle',
+    await admin.from("review_platforms").update({
+        ...totals,
+        sync_status: "idle",
         last_synced_at: new Date().toISOString(),
-        locked_until: null
-    };
+        locked_until: null,
+    }).eq("id", platformId);
 
-    await admin.from("review_platforms").update(updateData).eq("id", platformId);
-    
-    // Update business summary
-    try {
-        await admin.from("businesses").update({
-            total_reviews: total,
-            average_rating: avgRounded
-        }).eq("id", businessId);
-    } catch (e) {
-        logger.error({ err: e }, "[Sync] Finalize failed for business summary update:");
+    if (rollup) {
+        try {
+            await admin.from("businesses").update(totals).eq("id", businessId);
+        } catch (e) {
+            logger.error({ err: e }, "[Sync] Finalize failed for business summary update:");
+        }
     }
     // New reviews and reply states change the dashboard's attention list and counts.
     await invalidateDashboardStatsCache(businessId);
