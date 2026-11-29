@@ -21,6 +21,7 @@ import {
 } from "@/lib/routing/proxy-review-domains";
 import { handleRootDomain } from "@/lib/routing/proxy-root-domain";
 import { withPrivacyJurisdiction } from "@/lib/routing/proxy-privacy-jurisdiction";
+import { widgetRateLimitResponse } from "@/lib/routing/proxy-widget-guard";
 
 export async function proxy(request: NextRequest) {
     return withPrivacyJurisdiction(request, await routeRequest(request));
@@ -37,9 +38,9 @@ async function routeRequest(request: NextRequest): Promise<NextResponse> {
         request: { headers: request.headers },
     });
 
-    // Public embed widgets: skip auth, subdomain routing, and rate limits.
+    // Public embed widgets: skip auth and subdomain routing, but limit per IP.
     if (pathname.startsWith("/w/")) {
-        return supabaseResponse;
+        return (await widgetRateLimitResponse(request)) ?? supabaseResponse;
     }
 
     // Sentry tunnel must bypass middleware (auth/cookies) or client reporting breaks.

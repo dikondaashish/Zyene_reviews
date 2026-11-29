@@ -1,7 +1,7 @@
 import { buildPlgMarketingUrl } from "@/lib/growth/plg-attribution";
 import { notFound } from "next/navigation";
 import { AccessError } from "@/components/public/access-error";
-import { loadWidgetPageData } from "@/app/w/[slug]/load-widget-page-data";
+import { loadWidgetPageDataCached } from "@/app/w/[slug]/load-widget-page-data-cached";
 import { WidgetPageContentSection } from "@/app/w/[slug]/widget-page-content-section";
 import { parseWidgetConfig } from "@/lib/widgets/config";
 import { ConfigurableReviewWidget } from "@/components/widgets/configurable-review-widget";
@@ -21,7 +21,7 @@ export default async function WidgetPage({
     const resolvedSearch = searchParams ? await searchParams : undefined;
     const widgetType = (typeof resolvedSearch?.type === "string" ? resolvedSearch.type : "carousel").toLowerCase();
     const configured = resolvedSearch?.config !== undefined;
-    const data = await loadWidgetPageData(slug, widgetType, configured);
+    const data = await loadWidgetPageDataCached(slug, widgetType, configured);
 
     if (data.kind === "not-found") {
         notFound();
