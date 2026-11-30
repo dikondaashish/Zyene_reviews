@@ -1,5 +1,5 @@
 import type { BlogPostSource } from "@/lib/content/blog-types";
-import { EMBED_REVIEWS_BODY_PART_2 } from "./how-to-embed-google-reviews-on-website-sections";
+import { EMBED_REVIEWS_BODY_PART_2 } from "@/lib/content/blog-embed-google-reviews-sections";
 
 export const howToEmbedGoogleReviewsOnWebsitePost: BlogPostSource = {
     slug: "how-to-embed-google-reviews-on-website",
