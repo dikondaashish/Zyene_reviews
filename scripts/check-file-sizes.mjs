@@ -63,10 +63,6 @@ const BASELINE = {
     max: 299,
     why: "content dataset — industry-specific guide with trade-specific sections",
   },
-  "src/lib/content/blog-posts/how-to-embed-google-reviews-on-website.ts": {
-    max: 305,
-    why: "content dataset — expanded SEO guide on embedding Google reviews",
-  },
   "src/lib/content/blog-posts/how-to-get-a-google-review-link.ts": {
     max: 220,
     why: "content dataset — expanded Google review link and QR code guide",
