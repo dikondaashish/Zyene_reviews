@@ -17,7 +17,7 @@ export function PricingClientHeroSection({
         <div className={styles.introCopy}>
           <p className="marketing-eyebrow">Pricing</p>
           <h1 className={styles.heroTitle}>
-            <span>A better reputation.</span> <span>At a sensible price.</span>
+            Review management pricing, from $29.99 a month
           </h1>
           <p className={styles.heroLede}>Try Starter or Professional free for 7 days. No contract, cancel anytime.</p>
           <p className="mt-3 max-w-[60ch] text-sm leading-relaxed text-muted-foreground">{TRIAL_SUMMARY}</p>

@@ -11,7 +11,8 @@ export const AI_REPLIES_CONTENT: FeatureLandingContent = {
   slug: "ai-replies",
   hero: {
     kicker: "AI review replies",
-    headline: "A thoughtful reply to every review.",
+    separateKicker: true,
+    headline: "AI review replies for Google, written in your brand tone",
     lede: "AI drafts a reply from the rating and what the customer wrote. Pick a tone, edit any word, then post it to Google.",
     visual: <AiRepliesHeroVisual />,
     visualLabel: "4-star review with a Friendly AI draft on top of Professional and Concise versions",

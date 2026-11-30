@@ -33,6 +33,7 @@ export function FeatureLandingView({ pillar, content }: { pillar: FeaturePillarP
       />
       <FeatureLandingHero
         kicker={hero.kicker}
+        separateKicker={hero.separateKicker}
         headline={hero.headline}
         lede={hero.lede}
         crumbs={[

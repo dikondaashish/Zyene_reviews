@@ -5,7 +5,7 @@ export function PartnersHeroSection() {
     return (
         <LandingHero
             eyebrow="Better, together"
-            title="Help local businesses put their best foot forward."
+            title="Partner with Zyene Reviews"
             description="Partner with Zyene to bring practical, affordable review management to the businesses you serve."
             media={{
                 kind: "product",

@@ -20,7 +20,7 @@ export default function ResourcesHubPage() {
 
             <LandingHero
                 eyebrow="The resource library"
-                title="Small steps. A stronger local presence."
+                title="Free guides for local business owners on reviews and local SEO"
                 description="Go deeper with practical guides to Google reviews, local SEO, and customer feedback. Free to read, ready to use."
                 media={{ kind: "product", label: "Review request templates in Zyene", node: <div className="mi-visual"><CampaignsTemplatesVisual /></div> }}
             />

@@ -7,7 +7,7 @@ export function HowItWorksHeroSection() {
     return (
         <LandingHero
             eyebrow="From first request to next improvement"
-            title="A review routine your team can keep."
+            title="How review management works, in four steps"
             description="Connect your profile, invite feedback fairly, respond with care, and use the signals to improve the next customer experience."
             variant="product"
             media={{

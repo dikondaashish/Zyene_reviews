@@ -23,7 +23,7 @@ export default function FreeToolsHubPage() {
                     { name: "Free Tools", url: "https://www.zyenereviews.com/tools" },
                 ]}
             />
-            <LandingHero image={{ src: "/marketing/home/cafe-conversation.webp", alt: "A barista talking with a customer at work" }} eyebrow="Free tools for local business" title="A useful next step. On us." description="Create a Google review link, check your reputation, or find the words for your next reply. No signup needed to try." />
+            <LandingHero image={{ src: "/marketing/home/cafe-conversation.webp", alt: "A barista talking with a customer at work" }} eyebrow="Free tools for local business" title="Free review tools for local businesses" description="Create a Google review link, check your reputation, or find the words for your next reply. No signup needed to try." />
 
             <section className="marketing-section" aria-labelledby="tools-list-heading">
                 <div className="marketing-container">

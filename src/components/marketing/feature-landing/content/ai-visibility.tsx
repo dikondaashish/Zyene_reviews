@@ -8,7 +8,8 @@ export const AI_VISIBILITY_CONTENT: FeatureLandingContent = {
   slug: "ai-visibility",
   hero: {
     kicker: "AI search visibility (AEO)",
-    headline: "Show up when customers ask AI.",
+    separateKicker: true,
+    headline: "Track whether AI search mentions your business",
     lede: "Track the questions people ask ChatGPT, Perplexity and Gemini, and see whether the answers mention you or a competitor.",
     visual: <AiVisibilityHeroVisual />,
     visualLabel: "Tracked prompt with answers from three AI engines, showing who was mentioned",

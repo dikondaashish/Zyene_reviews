@@ -4,7 +4,7 @@ export function SecurityHeroSection() {
     return (
         <LandingHero
             eyebrow="Security & trust"
-            title="Your reputation is in good hands."
+            title="Security and trust at Zyene Reviews"
             description="Learn how Zyene Reviews protects business data, manages access, and connects securely to your review platforms."
             variant="reading"
             media={{ kind: "none" }}

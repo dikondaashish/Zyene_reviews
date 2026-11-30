@@ -10,7 +10,8 @@ export const REVIEW_WIDGETS_CONTENT: FeatureLandingContent = {
   slug: "review-widgets",
   hero: {
     kicker: "Review widgets",
-    headline: "Show your best reviews where people book.",
+    separateKicker: true,
+    headline: "Google review widgets for your website",
     lede: "Pick one of 20 ready-made widgets, choose which reviews appear, match your brand, and paste one snippet into your site.",
     visual: <ReviewWidgetsHeroVisual />,
     visualLabel: "Salon website with an embedded Google review carousel and a floating rating badge",

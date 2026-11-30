@@ -4,7 +4,7 @@ export function BlogHeroSection() {
     return (
         <LandingHero
             eyebrow="The local business journal"
-            title="The Zyene Reviews Blog"
+            title="Review management and local SEO guides for local businesses"
             description="Practical guides for earning trust, responding with care, and growing a local business."
             variant="directory"
             media={{ kind: "none" }}

@@ -11,7 +11,8 @@ export const REVIEW_MONITORING_CONTENT: FeatureLandingContent = {
   slug: "review-monitoring",
   hero: {
     kicker: "Review inbox & alerts",
-    headline: "Every review in one inbox.",
+    separateKicker: true,
+    headline: "Review monitoring software with one inbox for every review",
     lede: "Google, Facebook and Yelp reviews in one list, with alerts when new ones arrive and private feedback in its own tab.",
     visual: <MonitoringHeroVisual />,
     visualLabel: "Review inbox with Google, Facebook and Yelp reviews and a text alert for a 2-star review",

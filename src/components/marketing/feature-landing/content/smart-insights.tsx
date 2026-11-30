@@ -11,7 +11,8 @@ export const SMART_INSIGHTS_CONTENT: FeatureLandingContent = {
   slug: "smart-insights",
   hero: {
     kicker: "Smart Insights",
-    headline: "Know what customers keep saying.",
+    separateKicker: true,
+    headline: "AI review insights that surface the themes in your reviews",
     lede: "Smart Insights reads recent reviews and sums them up: the top themes, real customer quotes, and two or three things to do next.",
     visual: <SmartInsightsHeroVisual />,
     visualLabel: "Smart Insights card with a headline, key themes and customer quotes",

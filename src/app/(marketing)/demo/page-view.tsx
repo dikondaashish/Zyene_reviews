@@ -20,7 +20,7 @@ export default function DemoPage() {
 
             <LandingHero
                 eyebrow="See Zyene in action"
-                title="See your review routine in action."
+                title="Book a walkthrough of Zyene Reviews"
                 description="Walk through fair SMS, email, link, and QR-code requests, AI drafts and automatic Google replies, private feedback follow-up, and reporting with our team."
                 variant="conversion"
                 media={{

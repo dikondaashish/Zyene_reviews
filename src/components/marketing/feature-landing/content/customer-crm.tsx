@@ -11,7 +11,8 @@ export const CUSTOMER_CRM_CONTENT: FeatureLandingContent = {
   slug: "customer-crm",
   hero: {
     kicker: "Customer list",
-    headline: "Know who to ask next.",
+    separateKicker: true,
+    headline: "A customer list built for review requests",
     lede: "Names, contact details, notes and tags in one list. Import a CSV, see who finished a request, and ask the right people.",
     visual: <CrmHeroVisual />,
     visualLabel: "Customers page with segment tabs, three selected customers and the bulk action bar",

@@ -37,8 +37,10 @@ export type Fact = { value: string; label: string };
 export type FeatureLandingContent = {
   slug: FeaturePillarSlug;
   hero: {
-    /** SEO phrase shown as a quiet kicker inside the H1. */
+    /** SEO phrase shown as a quiet kicker inside the H1 (or above it when separateKicker is true). */
     kicker: string;
+    /** Render kicker as a separate <p> above the H1 rather than inside it. */
+    separateKicker?: boolean;
     /** Eight words or fewer where possible. */
     headline: string;
     /** 25 words or fewer. */

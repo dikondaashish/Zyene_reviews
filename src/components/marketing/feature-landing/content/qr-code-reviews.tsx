@@ -11,7 +11,8 @@ export const QR_CODE_REVIEWS_CONTENT: FeatureLandingContent = {
   slug: "qr-code-reviews",
   hero: {
     kicker: "Review QR codes",
-    headline: "Print it once. Let every table ask.",
+    separateKicker: true,
+    headline: "Create a Google review QR code for your business",
     lede: "Every location gets a QR code and short link. Print the ready-made poster, put it where customers wait, and each scan opens your page.",
     visual: <QrCodeHeroVisual />,
     visualLabel: "Printed QR poster next to a phone showing the review page it opens",

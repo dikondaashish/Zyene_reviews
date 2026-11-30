@@ -11,7 +11,8 @@ export const AUTOMATIC_REVIEW_REPLIES_CONTENT: FeatureLandingContent = {
   slug: "automatic-review-replies",
   hero: {
     kicker: "Automatic Google replies",
-    headline: "Replies that post themselves, even on busy days.",
+    separateKicker: true,
+    headline: "Automatically reply to new Google reviews",
     lede: "Choose which star ratings to answer and the tone. Zyene writes and posts the reply. The rest wait in your inbox.",
     visual: <AutoRepliesHeroVisual />,
     visualLabel: "Of a new 5-star Google review passing the automatic reply checks and getting a posted reply",

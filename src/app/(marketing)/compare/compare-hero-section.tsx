@@ -16,7 +16,7 @@ export function CompareHeroSection() {
         <>
             <LandingHero
                 eyebrow="Find your fit"
-                title="The right review platform for your business."
+                title="Compare Zyene Reviews with other review platforms"
                 description="Compare Zyene Reviews with Birdeye, Podium, NiceJob, GatherUp, and Prosperly. See pricing, workflows, and tradeoffs in one place."
                 media={{
                     kind: "product",
