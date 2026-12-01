@@ -3,17 +3,17 @@ import { SIGNUP_URL } from "@/config/env";
 
 export const electricianReputationManagementLocalSeoPost: BlogPostSource = {
     slug: "electrician-reputation-management-local-seo",
-    title: "Electrician Reputation Management: The Local SEO Guide",
+    title: "Local SEO for Electricians: 2026 Guide",
     excerpt:
-        "Master electrician reputation management in 2026. Discover automated POS triggers, panel NFC stands, private feedback loops, and Google Map Pack SEO tactics.",
+        "A practical guide to local SEO for electricians in 2026. Learn how automated SMS triggers, panel NFC stands, private feedback loops, and Google Map Pack tactics support local visibility.",
     pillar: "industry-specific",
     pillarLabel: "Industry Specific",
     publishedAt: "2026-11-11",
-    dateModified: "2026-11-11",
+    dateModified: "2026-12-01",
     author: { name: "Wyatt Sterling", role: "Master Electrician & Trades Local SEO Consultant" },
-    metaTitle: "Electrician Reputation Management: The Local SEO Guide",
+    metaTitle: "Local SEO for Electricians: 2026 Guide",
     metaDescription:
-        "Dominate local search with electrician reputation management. Automate SMS triggers, deploy panel NFC tags, resolve private feedback, and win the Map Pack.",
+        "Practical local SEO for electricians in 2026: strengthen Google Map Pack visibility, automate SMS review triggers, and deploy panel NFC tags.",
     keywords: [
         "electrician reputation management",
         "local seo for electricians",
@@ -60,11 +60,11 @@ export const electricianReputationManagementLocalSeoPost: BlogPostSource = {
     body: [
         {
             type: "summary",
-            text: "Direct Answer: Electrician reputation management centers on automated SMS review triggers sent at the moment of peak relief (when power is restored or a fire hazard neutralized), physical NFC and QR panel touchpoints, and a private feedback loop that intercepts dissatisfied clients before they leave public 1-star ratings. Prioritizing Google Business Profile over secondary directories consistently drives top-three Google Map Pack rankings.",
+            text: "Direct Answer: Local SEO for electricians centers on automated SMS review triggers sent at the moment of peak relief (when power is restored or a fire hazard neutralized), physical NFC and QR panel touchpoints, and a private feedback loop that intercepts dissatisfied clients before they leave public 1-star ratings. Prioritizing Google Business Profile over secondary directories consistently drives top-three Google Map Pack rankings.",
         },
         {
             type: "p",
-            text: "Electrical contracting involves high-voltage hazards, private residences, and critical safety concerns. Homeowners experiencing sudden electrical failure feel intense anxiety about cost, competence, and fire risk. Systematically collecting, monitoring, and responding to Google reviews reduces that psychological friction while signaling local authority to Google's ranking algorithms.",
+            text: "Local SEO for electricians starts with trust: electrical contracting involves high-voltage hazards, private residences, and critical safety concerns. Homeowners experiencing sudden electrical failure feel intense anxiety about cost, competence, and fire risk. Systematically collecting, monitoring, and responding to Google reviews reduces that friction while signaling local authority to Google's Map Pack algorithms. For the full service overview, including review requests and replies, see our [electrician reputation management](/industries/electricians) page.",
         },
         {
             type: "h2",

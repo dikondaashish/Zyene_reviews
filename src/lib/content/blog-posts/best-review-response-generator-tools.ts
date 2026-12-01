@@ -9,9 +9,9 @@ export const bestReviewResponseGeneratorToolsPost: BlogPostSource = {
     pillar: "responding-to-reviews",
     pillarLabel: "Responding to Reviews",
     publishedAt: "2026-10-26",
-    dateModified: "2026-11-27",
+    dateModified: "2026-12-01",
     author: { name: "Marcus Vance", role: "Local SEO & Reputation" },
-    metaTitle: "Best AI Review Response Software for Local Business 2026",
+    metaTitle: "Best AI Review Response Software (2026)",
     metaDescription:
         "Compare top AI review response software for local business in 2026. Explore features, Google API sync, sentiment safety, pricing, and approval workflows.",
     keywords: [
