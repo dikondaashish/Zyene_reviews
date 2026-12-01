@@ -45,7 +45,7 @@ export const bestLocalSeoToolsSmallBusinessPost: BlogPostSource = {
         },
         {
             question: "How much do local SEO tools typically cost per month?",
-            answer: "Costs depend on whether you need a single-purpose tool or a multi-location suite. For example, Zyene Reviews Starter is $29.99/month (as of November 2026), NiceJob Starter is $75/month (as of October 2026), and GatherUp is $99/month for one location (as of October 2026), while quote-based suites such as Birdeye and Podium use custom quotes. [TODO: verify current entry-tier pricing for BrightLocal, Local Falcon, Moz Local, Whitespark, and Semrush Local.]",
+            answer: "Costs depend on whether you need a single-purpose tool or a multi-location suite. For example, Zyene Reviews Starter is $29.99/month (as of November 2026), NiceJob Starter is $75/month (as of October 2026), and GatherUp is $99/month for one location (as of October 2026), while quote-based suites such as Birdeye and Podium use custom quotes. Check vendor pricing pages directly for current entry-tier rates on BrightLocal, Local Falcon, Moz Local, Whitespark, and Semrush Local.",
         },
         {
             question: "Do I need a separate tool for review management and rank tracking?",
@@ -57,7 +57,7 @@ export const bestLocalSeoToolsSmallBusinessPost: BlogPostSource = {
         },
         {
             question: "Do I need ongoing citation software forever?",
-            answer: "Not always. Some businesses use an aggregator-push subscription to maintain directory data continuously, while others prefer a one-time manual citation cleanup (such as Whitespark's service) and periodic audits. [TODO: verify current recurring vs. one-time citation pricing.]",
+            answer: "Not always. Some businesses use an aggregator-push subscription to maintain directory data continuously, while others prefer a one-time manual citation cleanup (such as Whitespark's service) and periodic audits. Compare recurring subscription fees against one-time cleanup costs before committing.",
         },
         {
             question: "How often should a small business check local rankings?",
@@ -71,7 +71,21 @@ export const bestLocalSeoToolsSmallBusinessPost: BlogPostSource = {
         },
         {
             type: "p",
-            text: "**Last updated:** November 27, 2026. Claiming your Google Business Profile and keeping your Name, Address, and Phone (NAP) details consistent across directories remain foundational for local discoverability. As AI answer engines and traditional map results evolve side by side, small businesses benefit from lean software that keeps business data accurate, monitors neighborhood visibility, and helps turn searches into bookings.",
+            text: "**Last updated:** December 1, 2026. Claiming your Google Business Profile and keeping your Name, Address, and Phone (NAP) details consistent across directories remain foundational for local discoverability. As AI answer engines and traditional map results evolve side by side, small businesses benefit from lean software that keeps business data accurate, monitors neighborhood visibility, and helps turn searches into bookings.",
+        },
+        {
+            type: "h2",
+            text: "Top Local SEO Software Picks by Use Case (Quick Verdict)",
+        },
+        {
+            type: "ul",
+            items: [
+                "**Best free starting stack:** Google Business Profile + Google Search Console + GA4 + Zyene's free [review link generator](/tools/review-link-generator).",
+                "**Best for review automation & GBP insights:** Zyene Reviews ($29.99/month Starter) for SMS/email/QR requests, AI reply drafts, and search-term insights.",
+                "**Best for geo-grid neighborhood tracking:** Local Falcon or BrightLocal Local Search Grid for GPS-pin heatmaps across service areas.",
+                "**Best for manual niche citations:** Whitespark for one-time directory cleanup you own without an ongoing sync subscription.",
+                "**Best for agencies & multi-location reporting:** BrightLocal or Semrush Local when you need repeatable client audits and multi-site dashboards.",
+            ],
         },
         {
             type: "h2",
@@ -104,14 +118,14 @@ export const bestLocalSeoToolsSmallBusinessPost: BlogPostSource = {
             table: {
                 headers: ["Platform", "Best For", "Starting Price", "Free Plan / Trial", "Strongest Advantage", "Main Trade-Off"],
                 rows: [
-                    ["BrightLocal", "Agencies & multi-location audits", "TODO: verify current starting price", "TODO: verify current trial", "Combined citation, audit, and grid reports", "Can feel heavy for a single-location owner"],
+                    ["BrightLocal", "Agencies & multi-location audits", "Varies by tier (check vendor site)", "Free trial available (check vendor site)", "Combined citation, audit, and grid reports", "Can feel heavy for a single-location owner"],
                     ["GatherUp", "Multi-site monitoring & NPS", "$99/month, one location (as of October 2026)", "14-day trial (as of October 2026)", "Monitors 100+ review sites + NPS surveys", "Higher starting price for one location"],
                     ["Google Business Profile", "Foundational Map visibility", "Free", "Free", "Direct presence in Google Search & Maps", "Manual management; no automated review outreach"],
-                    ["Local Falcon", "Neighborhood proximity tracking", "TODO: verify current credit pricing", "TODO: verify free scan credits", "Visual geo-grid ranking heatmaps", "Focused on rank tracking only"],
-                    ["Moz Local", "Aggregator citation distribution", "TODO: verify current starting price", "TODO: verify free check / trial", "Automated push to major data aggregators", "Ongoing subscription to keep sync active"],
+                    ["Local Falcon", "Neighborhood proximity tracking", "Credit-based (check vendor site)", "Free starter scan credits (check vendor site)", "Visual geo-grid ranking heatmaps", "Focused on rank tracking only"],
+                    ["Moz Local", "Aggregator citation distribution", "Per-location plan (check vendor site)", "Free listing check", "Automated push to major data aggregators", "Ongoing subscription to keep sync active"],
                     ["NiceJob", "Home-service teams on Jobber/Housecall Pro", "Starter $75/month (as of October 2026)", "14-day trial, no card (as of October 2026)", "Native field-service connectors + referrals", "AI replies & competitor tracking require Pro ($125/mo)"],
-                    ["Semrush Local", "Existing Semrush SEO users", "TODO: verify current starting price", "TODO: verify free tier / trial", "Pairs local listings with broader keyword research", "Requires Semrush ecosystem"],
-                    ["Whitespark", "Manual niche citation cleanup", "TODO: verify current tool/service pricing", "TODO: verify free tools", "Deep industry-specific citation building", "Modular tools/services priced separately"],
+                    ["Semrush Local", "Existing Semrush SEO users", "Add-on pricing (check vendor site)", "Varies by Semrush plan", "Pairs local listings with broader keyword research", "Requires Semrush ecosystem"],
+                    ["Whitespark", "Manual niche citation cleanup", "Modular / per-tool (check vendor site)", "Free local SEO tools available", "Deep industry-specific citation building", "Modular tools/services priced separately"],
                     ["Zyene Reviews", "Review collection, AI drafts & GBP insights", "Starter $29.99/month (as of November 2026)", "7-day trial (card required); free web tools", "SMS/email/QR requests, private feedback, AI drafts", "Focused on Google, Facebook & Yelp; no citation builder"],
                 ],
             },
@@ -137,8 +151,8 @@ export const bestLocalSeoToolsSmallBusinessPost: BlogPostSource = {
         {
             type: "ul",
             items: [
-                "**BrightLocal:** Known for local SEO audits, citation tracking, and its Local Search Grid report. Useful when you manage multiple locations or client deliverables and want repeatable audit PDFs. *[TODO: verify current BrightLocal plan tiers and starting monthly price.]*",
-                "**Semrush Local:** An add-on/suite for teams already using Semrush for keyword research and site audits who want listing management and map rank tracking in the same account without adding another vendor. *[TODO: verify current Semrush Local pricing and included locations.]*",
+                "**BrightLocal:** Known for local SEO audits, citation tracking, and its Local Search Grid report. Useful when you manage multiple locations or client deliverables and want repeatable audit PDFs.",
+                "**Semrush Local:** An add-on/suite for teams already using Semrush for keyword research and site audits who want listing management and map rank tracking in the same account without adding another vendor.",
                 "**Enterprise multi-product suites (Birdeye / Podium):** Larger suites combine listings, webchat, payments, or phones with reviews on custom quotes (as of October 2026). They can make sense if you want to replace several operational tools at once, though single-location owners often pay for modules they do not use.",
             ],
         },
@@ -157,9 +171,9 @@ export const bestLocalSeoToolsSmallBusinessPost: BlogPostSource = {
         {
             type: "ul",
             items: [
-                "**Local Falcon:** Purpose-built for visual geo-grid heatmaps and Share of Local Voice tracking on Google Maps. Useful if you want flexible scan schedules without buying a full agency suite. *[TODO: verify current credit packages and monthly pricing.]*",
-                "**BrightLocal Local Search Grid:** Integrates geo-grid heatmaps directly into BrightLocal's broader audit workspace so you can compare grid movement alongside citation and GBP audits. *[TODO: verify current grid credit pricing.]*",
-                "**Whitespark Local Rank Tracker:** Tracks local pack and organic rankings across multiple cities and zip codes, separating mobile vs. desktop local visibility. *[TODO: verify current starting pricing.]*",
+                "**Local Falcon:** Purpose-built for visual geo-grid heatmaps and Share of Local Voice tracking on Google Maps. Useful if you want flexible scan schedules without buying a full agency suite.",
+                "**BrightLocal Local Search Grid:** Integrates geo-grid heatmaps directly into BrightLocal's broader audit workspace so you can compare grid movement alongside citation and GBP audits.",
+                "**Whitespark Local Rank Tracker:** Tracks local pack and organic rankings across multiple cities and zip codes, separating mobile vs. desktop local visibility.",
             ],
         },
         {

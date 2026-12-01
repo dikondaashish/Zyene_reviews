@@ -13,8 +13,8 @@ export const BEST_LOCAL_SEO_TOOLS_BODY_PART_2: BlogPostSource["body"] = [
     {
         type: "ul",
         items: [
-            "**Moz Local:** Distributes and syncs your business details to major data aggregators and directories automatically while an active subscription runs. Keep in mind that some aggregator networks can revert or stop pushing updates if you cancel an active sync subscription. *[TODO: verify current Moz Local plan pricing.]*",
-            "**Whitespark:** Known for manual citation discovery and cleanup services, especially for industry-specific directories (home services, legal, medical, hospitality) where automated aggregators don't reach. Because you own the claimed listings directly, one-time cleanups stay in place without an ongoing monthly lock-in. *[TODO: verify current Whitespark citation service and tool pricing.]*",
+            "**Moz Local:** Distributes and syncs your business details to major data aggregators and directories automatically while an active subscription runs. Keep in mind that some aggregator networks can revert or stop pushing updates if you cancel an active sync subscription.",
+            "**Whitespark:** Known for manual citation discovery and cleanup services, especially for industry-specific directories (home services, legal, medical, hospitality) where automated aggregators don't reach. Because you own the claimed listings directly, one-time cleanups stay in place without an ongoing monthly lock-in.",
         ],
     },
     {
@@ -42,6 +42,22 @@ export const BEST_LOCAL_SEO_TOOLS_BODY_PART_2: BlogPostSource["body"] = [
             height: 675,
             caption: "Automating review invitations after completed jobs keeps fresh feedback coming in consistently.",
         },
+    },
+    {
+        type: "h2",
+        text: "Local Keyword Research & On-Page Local SEO Tools",
+    },
+    {
+        type: "p",
+        text: "Even the best Google Business Profile setup needs service and city pages on your website that match how local buyers search. Use a mix of free search data and lightweight on-page tools to cover both:",
+    },
+    {
+        type: "ul",
+        items: [
+            "**Google Search Console + Google Autocomplete (Free):** Reveals the exact city, neighborhood, and \"near me\" service queries already triggering impressions for your site.",
+            "**Semrush or Ahrefs (Keyword & Competitor Research):** Shows local search volume, keyword difficulty, and which service pages local competitors rank for.",
+            "**Schema & Technical Audit Tools:** Validates `LocalBusiness` and `FAQPage` structured data, mobile speed, and click-to-call usability on location pages.",
+        ],
     },
     {
         type: "h2",
@@ -101,8 +117,8 @@ export const BEST_LOCAL_SEO_TOOLS_BODY_PART_2: BlogPostSource["body"] = [
         type: "ul",
         items: [
             "**$0 Starter Stack:** Google Business Profile + Google Search Console + GA4 + Zyene's free [review link generator](/tools/review-link-generator) and [reputation score checker](/tools/reputation-score-checker). Ideal for brand-new businesses learning the basics.",
-            "**Lean Single-Location Stack:** Free Google tools + a dedicated review platform such as Zyene Reviews Starter (**$29.99/month**, as of November 2026) + occasional geo-grid spot checks (*[TODO: add verified Local Falcon pay-as-you-go cost]*). This covers review generation, AI-assisted reply drafts, and neighborhood visibility without agency overhead.",
-            "**Multi-Location or Agency Stack:** An all-in-one reporting suite (such as BrightLocal) paired with dedicated citation cleanup and per-location review workflows (*[TODO: verify agency bundle pricing]*). Look for per-location pricing that stays predictable as you add locations.",
+            "**Lean Single-Location Stack:** Free Google tools + a dedicated review platform such as Zyene Reviews Starter (**$29.99/month**, as of November 2026) + occasional pay-as-you-go geo-grid spot checks. This covers review generation, AI-assisted reply drafts, and neighborhood visibility without agency overhead.",
+            "**Multi-Location or Agency Stack:** An all-in-one reporting suite (such as BrightLocal) paired with dedicated citation cleanup and per-location review workflows. Look for per-location pricing that stays predictable as you add locations.",
         ],
     },
     {
@@ -124,3 +140,4 @@ export const BEST_LOCAL_SEO_TOOLS_BODY_PART_2: BlogPostSource["body"] = [
         ctaHref: SIGNUP_URL,
     },
 ];
+
