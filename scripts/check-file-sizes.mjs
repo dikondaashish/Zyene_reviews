@@ -47,10 +47,6 @@ const BASELINE = {
   // ── Static content datasets ────────────────────────────────────────────────
   // Marketing copy, not logic. Blog posts live one per file in
   // src/lib/content/blog-posts/; only the two long-form guides exceed 200.
-  "src/lib/content/blog-posts/best-local-seo-tools-small-business.ts": {
-    max: 280,
-    why: "content dataset — expanded local SEO software comparison guide",
-  },
   "src/lib/content/blog-posts/best-review-response-generator-tools.ts": {
     max: 307,
     why: "content dataset — expanded AI review response software comparison guide",
