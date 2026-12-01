@@ -48,6 +48,7 @@ import { autoRepairShopSeoPlaybookPost } from "./auto-repair-shop-seo-playbook";
 import { isSmsOrEmailBetterForReviewRequestsPost } from "./is-sms-or-email-better-for-review-requests";
 import { bestGoogleReviewManagementToolsPost } from "./best-google-review-management-tools";
 import { googleBusinessProfileAppealToolGuidePost } from "./google-business-profile-appeal-tool-guide";
+import { birdeyeVsPodiumPost } from "./birdeye-vs-podium";
 
 export const BLOG_POST_SOURCES: BlogPostSource[] = [
     howToGet50GoogleReviewsIn30DaysPost,
@@ -94,4 +95,5 @@ export const BLOG_POST_SOURCES: BlogPostSource[] = [
     isSmsOrEmailBetterForReviewRequestsPost,
     bestGoogleReviewManagementToolsPost,
     googleBusinessProfileAppealToolGuidePost,
+    birdeyeVsPodiumPost,
 ];
