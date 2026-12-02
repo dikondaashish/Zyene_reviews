@@ -3,10 +3,12 @@ import {
     buildTagsPromptFragment,
     buildTagsSelected,
     EVERYTHING_TAG,
+    MAX_SELECTED_TAGS,
     normalizeCustomTagInput,
     tagsForAi,
     toCustomTagStored,
 } from "../../src/lib/review-flow/tags-for-ai";
+import { selectedTagsSchema } from "@/lib/review-flow/selected-tags-schema";
 
 describe("tagsForAi", () => {
     it("detects everything mode", () => {
@@ -41,5 +43,17 @@ describe("normalizeCustomTagInput", () => {
     it("trims and caps length", () => {
         expect(normalizeCustomTagInput("  hello   world  ")).toBe("hello world");
         expect(normalizeCustomTagInput("a".repeat(100)).length).toBe(80);
+    });
+});
+
+describe("selected tag limits match what the review page sends", () => {
+    it("keeps a long custom tag and a full selection within the API schema", () => {
+        const presets = Array.from({ length: 30 }, (_, i) => `😊 Preset tag ${i}`);
+        const custom = ["x".repeat(80), "y".repeat(120), "z", "w", "extra"];
+        const tags = buildTagsSelected(presets, custom);
+        expect(tags.length).toBe(MAX_SELECTED_TAGS);
+        expect(tags.filter((t) => t.startsWith("custom:"))).toHaveLength(4);
+        expect(tags).toContain(`custom:${"x".repeat(80)}`);
+        expect(selectedTagsSchema.safeParse(tags).success).toBe(true);
     });
 });

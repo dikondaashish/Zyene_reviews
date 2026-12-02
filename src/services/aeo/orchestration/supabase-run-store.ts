@@ -2,6 +2,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "@/lib/db/supabase/database.types";
 import type { AnswerEngineId } from "../engines/engine-types";
 import { resolveRegionName } from "../locale/region-names";
+import { orderPromptsBySamplingAge } from "./fair-dispatch-order";
 import type { RunStatus, RunStore } from "./ports";
 
 type Admin = SupabaseClient<Database>;
@@ -38,7 +39,7 @@ export class SupabaseRunStore implements RunStore {
             .eq("id", businessId)
             .single();
 
-        return (data ?? []).map((row) => {
+        const prompts = (data ?? []).map((row) => {
             const region = resolveRegionName(row.locale_country, business?.state);
             return {
                 promptId: row.id,
@@ -51,6 +52,32 @@ export class SupabaseRunStore implements RunStore {
                 },
             };
         });
+
+        // Least-recently-sampled first, so a balance that cannot pay for every
+        // prompt funds the ones that have waited longest instead of the oldest.
+        return orderPromptsBySamplingAge(prompts, await this.lastSampledAt(businessId, prompts));
+    }
+
+    private async lastSampledAt(
+        businessId: string,
+        prompts: readonly { promptId: string }[]
+    ): Promise<Map<string, string>> {
+        const since = new Date(Date.now() - 90 * 86_400_000).toISOString();
+        const { data, error } = await this.db
+            .from("aeo_samples")
+            .select("prompt_id, sampled_at")
+            .eq("business_id", businessId)
+            .in("prompt_id", prompts.map((p) => p.promptId))
+            .gte("sampled_at", since)
+            .order("sampled_at", { ascending: false })
+            .limit(5000);
+        // Ordering is best-effort: an unreadable history means "never sampled".
+        const latest = new Map<string, string>();
+        if (error) return latest;
+        for (const row of data ?? []) {
+            if (row.prompt_id && !latest.has(row.prompt_id)) latest.set(row.prompt_id, row.sampled_at);
+        }
+        return latest;
     }
 
     async consumedTodayByEngine(

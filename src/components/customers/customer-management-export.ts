@@ -23,7 +23,9 @@ export async function fetchAllCustomersForExport(businessId: string): Promise<Cu
         const payload = json.data;
         const batch = (payload.customers ?? []) as Customer[];
         all.push(...batch);
-        if (batch.length < limit) break;
+        // The server reports the true total; stop on it rather than guessing from batch size.
+        const total = typeof payload.total === "number" ? payload.total : 0;
+        if (batch.length === 0 || all.length >= total) break;
         page += 1;
         if (page > 500) break;
     }

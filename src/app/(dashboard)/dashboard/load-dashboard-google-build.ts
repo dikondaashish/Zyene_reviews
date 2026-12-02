@@ -30,6 +30,7 @@ export function buildDashboardPageDataResult(
             brokenPlaceLinksCount: google.brokenPlaceLinksCount,
             hasEngagementData: stats.hasEngagementData,
             maxRequestsPerMonth: auth.maxRequestsPerMonth,
+            requestsUsedThisMonth: auth.requestsUsedThisMonth,
             isPaidPlan: auth.isPaidPlan,
             newReviews30d: stats.newReviews30d,
             recentReviews: stats.recentReviews,

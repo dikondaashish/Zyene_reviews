@@ -10,13 +10,9 @@ import {
 } from "@/services/cron/newsletter-subscribers";
 import { sendEmail } from "@/services/resend/send-email";
 import { monthlyNewsletterEmail } from "@/services/resend/templates/growth-marketing-emails";
+import { claimNewsletterDelivery, updateNewsletterDelivery } from "@/services/cron/newsletter-delivery-store";
 
 type Subscriber = NewsletterSubscriber;
-type Delivery = {
-  id: string;
-  status: "pending" | "sending" | "sent" | "failed";
-  attempt_count: number;
-};
 type DeliveryDb = SupabaseClient;
 
 /** Resend allows 10 requests per second per team; stay under it with one batch per second. */
@@ -25,13 +21,20 @@ const SEND_BATCH_INTERVAL_MS = 1000;
 
 const pause = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
-/** Runs `deliver` over `items` in rate-limited batches instead of all at once. */
+/** Days of the month the edition goes out on; later days only finish what earlier runs left. */
+export const NEWSLETTER_SEND_DAYS = 7;
+/** Stop starting new batches well before the function's time limit; the next daily run resumes. */
+const RUN_TIME_BUDGET_MS = 240_000;
+
+/** Runs `deliver` over `items` in rate-limited batches, stopping once the time budget is spent. */
 async function inRateLimitedBatches<T, R>(
   items: T[],
   deliver: (item: T) => Promise<R>,
+  deadline: number,
 ): Promise<R[]> {
   const results: R[] = [];
   for (let start = 0; start < items.length; start += SEND_BATCH_SIZE) {
+    if (Date.now() > deadline) break;
     if (start > 0) await pause(SEND_BATCH_INTERVAL_MS);
     const batch = items.slice(start, start + SEND_BATCH_SIZE);
     results.push(...(await Promise.all(batch.map(deliver))));
@@ -45,9 +48,14 @@ async function inRateLimitedBatches<T, R>(
  * recording the provider's message ID.
  */
 export async function runMonthlyNewsletter(now = new Date()) {
+  // Runs daily during the first week: each run skips subscribers who already got this month's
+  // edition (delivery rows), so a run cut short by the time limit or a failed send is finished
+  // the next day instead of being lost for the month.
+  if (now.getUTCDate() > NEWSLETTER_SEND_DAYS) return { sent: 0, failed: 0, total: 0, remaining: 0 };
+  const deadline = Date.now() + RUN_TIME_BUDGET_MS;
   const admin = createAdminClient();
   const subscribers = await loadActiveNewsletterSubscribers(admin);
-  if (subscribers.length === 0) return { sent: 0, failed: 0, total: 0 };
+  if (subscribers.length === 0) return { sent: 0, failed: 0, total: 0, remaining: 0 };
 
   const editionKey = now.toISOString().slice(0, 7);
   const edition = getMonthlyNewsletterEdition();
@@ -68,12 +76,13 @@ export async function runMonthlyNewsletter(now = new Date()) {
       caseStudyLink,
       caseStudyTitle: edition.caseStudyTitle,
     }),
+    deadline,
   );
 
   const sent = outcomes.filter((outcome) => outcome === "sent").length;
   const failed = outcomes.filter((outcome) => outcome === "failed").length;
-  if (failed > 0) throw new Error("One or more newsletter deliveries failed");
-  return { sent, failed, total: subscribers.length };
+  // Failed and not-yet-reached subscribers are picked up by the next daily run.
+  return { sent, failed, total: subscribers.length, remaining: subscribers.length - outcomes.length };
 }
 
 type NewsletterContent = {
@@ -131,62 +140,4 @@ async function deliverMonthlyNewsletter(
     ...(result.id ? { resend_email_id: result.id } : {}),
   });
   return "sent";
-}
-
-async function claimNewsletterDelivery(
-  admin: DeliveryDb,
-  editionKey: string,
-  subscriberId: string,
-): Promise<Delivery | null> {
-  const insert = (await admin
-    .from("marketing_newsletter_deliveries" as never)
-    .upsert(
-      { edition_key: editionKey, subscriber_id: subscriberId },
-      { onConflict: "edition_key,subscriber_id", ignoreDuplicates: true },
-    )) as unknown as { error: { message?: string } | null };
-  if (insert.error) throw new Error("Unable to create newsletter delivery");
-
-  const selected = (await admin
-    .from("marketing_newsletter_deliveries" as never)
-    .select("id, status, attempt_count" as never)
-    .eq("edition_key" as never, editionKey as never)
-    .eq("subscriber_id" as never, subscriberId as never)
-    .maybeSingle()) as unknown as {
-    data: Delivery | null;
-    error: { message?: string } | null;
-  };
-  if (selected.error || !selected.data)
-    throw new Error("Unable to load newsletter delivery");
-  if (selected.data.status === "sent") return null;
-
-  const claimed = (await admin
-    .from("marketing_newsletter_deliveries" as never)
-    .update({
-      status: "sending",
-      attempt_count: selected.data.attempt_count + 1,
-      updated_at: new Date().toISOString(),
-    } as never)
-    .eq("id" as never, selected.data.id as never)
-    .neq("status" as never, "sent" as never)
-    .select("id, status, attempt_count" as never)
-    .maybeSingle()) as unknown as {
-    data: Delivery | null;
-    error: { message?: string } | null;
-  };
-  if (claimed.error) throw new Error("Unable to claim newsletter delivery");
-  return claimed.data;
-}
-
-async function updateNewsletterDelivery(
-  admin: DeliveryDb,
-  deliveryId: string,
-  updates: { status: "sent" | "failed"; resend_email_id?: string },
-): Promise<void> {
-  const result = (await admin
-    .from("marketing_newsletter_deliveries" as never)
-    .update({ ...updates, updated_at: new Date().toISOString() } as never)
-    .eq("id" as never, deliveryId as never)) as unknown as {
-    error: { message?: string } | null;
-  };
-  if (result.error) throw new Error("Unable to update newsletter delivery");
 }

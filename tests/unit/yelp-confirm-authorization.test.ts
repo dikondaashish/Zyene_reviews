@@ -18,6 +18,7 @@ vi.mock("@/services/yelp/adapter", () => ({
     getBusiness: async () => ({ yelpUrl: "https://yelp.com/biz/x", reviewCount: 8, rating: 4.9, name: "Vindu" }),
 }));
 vi.mock("@/services/yelp/sync-service", () => ({ syncYelpReviewsForPlatform: mocks.sync }));
+vi.mock("@/services/reviews/drop-replaced-listing-reviews", () => ({ dropReplacedListingReviews: async () => 0 }));
 vi.mock("@/lib/db/supabase/server", () => ({
     createClient: async () => ({
         auth: { getUser: async () => ({ data: { user: { id: "user-1" } } }) },

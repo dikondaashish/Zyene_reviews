@@ -58,15 +58,29 @@ export async function submitSendRequest(
         }
 
         let partialNote: string | null = null;
+        let deferredUntil: string | null = null;
+        let deferredReason: string | null = null;
         try {
-            const j = JSON.parse(raw) as { data?: { error_message?: string | null } };
+            const j = JSON.parse(raw) as {
+                data?: { error_message?: string | null; status?: string; scheduled_for?: string | null; deferred_reason?: string | null };
+            };
             const em = j.data?.error_message;
             if (typeof em === "string" && em.trim()) partialNote = em.trim();
+            // Quiet hours (or a send delay) queued it instead of sending now.
+            if (j.data?.status === "queued") {
+                deferredUntil = j.data.scheduled_for ?? null;
+                deferredReason = j.data.deferred_reason ?? null;
+            }
         } catch {
             /* ignore */
         }
 
-        if (values.scheduleEnabled) {
+        if (!values.scheduleEnabled && (deferredUntil || deferredReason)) {
+            const when = deferredUntil ? new Date(deferredUntil).toLocaleString([], { weekday: "short", hour: "numeric", minute: "2-digit" }) : null;
+            toast.success(when ? `Request queued until ${when}` : "Request queued", {
+                description: deferredReason || "It will be sent automatically outside quiet hours.",
+            });
+        } else if (values.scheduleEnabled) {
             toast.success("Request scheduled", {
                 description:
                     "It stays queued until your send time, then a background job sends it within a few minutes after that.",

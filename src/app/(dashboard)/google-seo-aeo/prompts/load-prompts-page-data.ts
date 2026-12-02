@@ -1,4 +1,5 @@
 import { redirect } from "next/navigation";
+import { SCHEDULED_ENGINES } from "@/services/aeo/orchestration/scheduled-engines";
 
 import { createClient } from "@/lib/db/supabase/server";
 import { getActiveBusinessId } from "@/lib/auth/business-context";
@@ -93,7 +94,9 @@ export async function loadPromptsPageData(): Promise<PromptsPageData> {
         state: availability.state,
         reason: availability.reason,
     }));
-    const runnableEngineCount = engines.filter((engine) => engine.state === "available").length;
+    // Scheduled runs use only SCHEDULED_ENGINES; projecting with every configured engine overstated cost.
+    const runnableEngineCount = engines.filter((engine) =>
+        engine.state === "available" && (SCHEDULED_ENGINES as string[]).includes(engine.id)).length;
     const activeCount = prompts.filter((row) => row.is_active).length;
 
     const quotaMeter = organization

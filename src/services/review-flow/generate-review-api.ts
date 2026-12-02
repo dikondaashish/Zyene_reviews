@@ -16,6 +16,7 @@ import {
     isCompleteReviewText,
 } from "@/lib/review-flow/ensure-complete-review";
 import { buildTagsPromptFragment, fallbackHighlights, tagsForAi } from "@/lib/review-flow/tags-for-ai";
+import { selectedTagsSchema } from "@/lib/review-flow/selected-tags-schema";
 
 import { checkAiReviewDraftQuota, PLAN_REQUIRED } from "./generate-review-quota";
 import {
@@ -36,7 +37,7 @@ const requestSchema = z.object({
     // Any star rating the business sends to Google (min_stars_for_google is 1-5);
     // checked against the business's own threshold below.
     rating: z.number().int().min(1).max(5),
-    selectedTags: z.array(z.string().min(1).max(200)).min(1).max(20),
+    selectedTags: selectedTagsSchema.min(1),
     selectedStaff: z.array(z.string().max(120)).max(50).optional(),
 });
 

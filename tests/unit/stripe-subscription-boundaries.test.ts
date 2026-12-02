@@ -161,11 +161,24 @@ describe("Stripe billing projection boundaries", () => {
         await expect(handleCheckoutSessionCompleted(event({ id: "cs_a", customer: "cus_a", subscription: "sub_a",
             metadata: { organization_id: "org_a" } }), client)).rejects.toMatchObject({ message: "Subscription organization not found" });
     });
-    it("keeps trial-conversion referral failures retryable", async () => {
-        const { client } = db(); m.referral.mockRejectedValue(new Error("referral credit failed"));
+    it("pays no referral reward when a trial merely turns active (nothing has been paid yet)", async () => {
+        const { client } = db();
         const converted = event({ id: "sub_a" });
         converted.data.previous_attributes = { status: "trialing" };
-        await expect(handleSubscriptionUpdated(converted, client)).rejects.toThrow("referral credit failed");
-        expect(m.customer).not.toHaveBeenCalled();
+        await handleSubscriptionUpdated(converted, client);
+        expect(m.referral).not.toHaveBeenCalled();
+    });
+    it("pays the referral reward on a paid renewal, and keeps its failure retryable", async () => {
+        const { client } = db({ id: "org_a", plan: "starter_monthly" }); m.referral.mockRejectedValue(new Error("referral credit failed"));
+        await expect(handleInvoicePaymentSucceeded(event({ id: "in_first", billing_reason: "subscription_cycle", customer: "cus_a",
+            status: "paid", amount_paid: 2999, parent: { subscription_details: { subscription: "sub_a" } }, lines: { data: [] } }), client))
+            .rejects.toThrow("referral credit failed");
+        expect(m.referral).toHaveBeenCalledWith("org_a");
+    });
+    it("pays no referral reward for a zero-amount invoice", async () => {
+        const { client } = db({ id: "org_a", plan: "starter_monthly" });
+        await handleInvoicePaymentSucceeded(event({ id: "in_zero", billing_reason: "subscription_cycle", customer: "cus_a",
+            status: "paid", amount_paid: 0, parent: { subscription_details: { subscription: "sub_a" } }, lines: { data: [] } }), client);
+        expect(m.referral).not.toHaveBeenCalled();
     });
 });

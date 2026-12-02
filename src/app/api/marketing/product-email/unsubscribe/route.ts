@@ -23,8 +23,9 @@ export async function GET(request: Request) {
 
 export async function POST(request: Request) {
     try {
-        const form = await request.formData();
-        const oneClick = form.get("List-Unsubscribe") === "One-Click";
+        // An empty or non-form body (some providers' one-click POST) is still a one-click unsubscribe.
+        const form = await request.formData().catch(() => null);
+        const oneClick = !form || form.get("List-Unsubscribe") === "One-Click";
         const id = token.safeParse(oneClick ? new URL(request.url).searchParams.get("id") : form.get("id"));
         if (!id.success) return NextResponse.json({ error: "Invalid unsubscribe link" }, { status: 400 });
         const admin = createAdminClient();

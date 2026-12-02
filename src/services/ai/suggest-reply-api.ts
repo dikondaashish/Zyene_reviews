@@ -2,7 +2,6 @@ import { createClient } from "@/lib/db/supabase/server";
 import { nextResponseForVertexAiError } from "@/domains/ai/adapters/vertex-adapter";
 import { generateReplyDraftText } from "@/domains/ai/services/generate-reply-draft";
 import { aiRateLimit } from "@/lib/auth/rate-limit";
-import { checkLimit } from "@/lib/stripe/check-limits";
 import { z } from "zod";
 import { createRequestLogger } from "@/lib/logger";
 import { apiError, apiOk } from "@/app/api/_shared/responses";
@@ -85,13 +84,8 @@ export async function handleSuggestReply(request: Request) {
         });
     }
 
-    const aiLimitCheck = await checkLimit(orgId, "smart_replies");
-    if (!aiLimitCheck.allowed) {
-        return apiError("Monthly AI reply limit reached. Please upgrade your plan.", {
-            status: 403,
-            details: requestId,
-        });
-    }
+    // Owner reply suggestions are unlimited on paid plans (the daily budget below still applies);
+    // the monthly "smart replies" count is the customer review-draft allowance, not this.
 
     try {
         const businessName = reviewTyped.businesses?.name || "our business";

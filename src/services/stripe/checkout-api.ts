@@ -3,6 +3,7 @@ import { stripe } from "@/services/stripe/client";
 import { PLANS } from "@/services/stripe/plans";
 import { switchExistingSubscriptionPlan } from "@/services/stripe/checkout-plan-switch";
 import { planSwitchResponse } from "@/services/stripe/plan-switch-response";
+import { planLocationConflict } from "@/services/stripe/plan-location-guard";
 import { isEligibleForIntroTrial } from "@/lib/stripe/checkout-trial-eligibility";
 import { introTrialDaysForOrganization } from "@/lib/growth/referral";
 import * as Sentry from "@sentry/nextjs";
@@ -139,6 +140,8 @@ export async function handleBillingCheckout(request: Request) {
     // ── Guard: If already subscribed, update plan instead of creating a new subscription ──
     // A new Checkout is only safe once Stripe confirms the old subscription is gone;
     // otherwise paying it would leave the org with two live subscriptions.
+    const locationConflict = await planLocationConflict(member.organization_id, priceId);
+    if (locationConflict) return apiError(locationConflict, { status: 409, code: "too_many_locations", details: requestId });
     if (org.stripe_subscription_id) {
       const switched = planSwitchResponse(
         await switchExistingSubscriptionPlan(org.stripe_subscription_id, priceId, logger),

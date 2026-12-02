@@ -1,4 +1,6 @@
 import { createClient } from "@/lib/db/supabase/server";
+import { createAdminClient } from "@/lib/db/supabase/admin";
+import { userCanAccessBusiness } from "@/lib/db/supabase/verify-business-access";
 import { createRequestLogger } from "@/lib/logger";
 import { apiError, apiOk } from "@/app/api/_shared/responses";
 import { patchCampaignSchema } from "./campaign-schema";
@@ -127,6 +129,22 @@ export async function handleCampaignDelete(campaignId: string) {
     const campaign = await verifyCampaignOwnership(supabase, user.id, campaignId);
     if (!campaign) {
         return apiError("Campaign not found", { status: 404, details: requestId });
+    }
+
+    // Requests still waiting (quiet hours, send delay) would lose their campaign link on delete and
+    // then look like manual scheduled requests: the scheduler would send them the default message.
+    if (!(await userCanAccessBusiness(supabase, user.id, campaign.business_id, true))) {
+        return apiError("You don't have permission to delete this campaign", { status: 403, details: requestId });
+    }
+    const { error: closeError } = await createAdminClient()
+        .from("review_requests")
+        .update({ status: "skipped", scheduled_for: null })
+        .eq("campaign_id", campaignId)
+        .eq("business_id", campaign.business_id)
+        .eq("status", "queued");
+    if (closeError) {
+        logger.error({ err: closeError }, "Campaign delete: closing waiting requests failed");
+        return apiError("Failed to delete campaign", { status: 500, details: requestId });
     }
 
     const { error } = await supabase

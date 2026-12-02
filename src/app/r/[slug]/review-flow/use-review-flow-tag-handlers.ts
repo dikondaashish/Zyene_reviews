@@ -4,6 +4,7 @@ import { useCallback } from "react";
 import {
     EVERYTHING_TAG,
     MAX_CUSTOM_TAG_CHIPS,
+    MAX_PRESET_TAG_PICKS,
     normalizeCustomTagInput,
 } from "@/lib/review-flow/tags-for-ai";
 
@@ -64,9 +65,9 @@ export function useReviewFlowTagHandlers(options: {
             }
             setSelectedTags((prev) => {
                 const withoutEverything = prev.filter((t) => t !== EVERYTHING_TAG);
-                return withoutEverything.includes(tag)
-                    ? withoutEverything.filter((t) => t !== tag)
-                    : [...withoutEverything, tag];
+                if (withoutEverything.includes(tag)) return withoutEverything.filter((t) => t !== tag);
+                if (withoutEverything.length >= MAX_PRESET_TAG_PICKS) return withoutEverything;
+                return [...withoutEverything, tag];
             });
         },
         [handleToggleEverything, setSelectedTags]

@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { isActiveRun } from "@/lib/aeo/stale-run";
 import { createClient } from "@/lib/db/supabase/server";
 import { inngest } from "@/services/inngest/client";
 import { isLiveCrawlingEnabled } from "@/lib/features/aeo-surfaces";
@@ -61,7 +62,7 @@ export async function runTechnicalAuditNow(businessId: string): Promise<RunAudit
         .limit(1)
         .maybeSingle();
 
-    if (recent?.status === "running") {
+    if (isActiveRun(recent?.status, recent?.started_at)) {
         return { success: false, error: "An audit is already running for this business." };
     }
     if (recent) {

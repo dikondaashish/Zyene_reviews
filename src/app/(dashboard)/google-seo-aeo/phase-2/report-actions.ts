@@ -18,11 +18,29 @@ export async function createReportSchedule(formData: FormData) {
     // Schedules email reports to any address every period: managers only.
     const { admin, businessId, organizationId } = await requirePhase2Context(true);
     const now = new Date();
-    const result = await admin.from("aeo_report_schedules" as never).insert({
-        organization_id: organizationId, business_id: businessId, cadence: parsed.data.cadence,
-        recipients: parsed.data.recipients, next_send_at: nextReportSend(parsed.data.cadence, now),
-    } as never);
-    if (result.error) throw new Error("Unable to create report schedule");
+    // One schedule per cadence: saving again replaces its recipients instead of stacking a duplicate.
+    const { data: existing } = await admin.from("aeo_report_schedules" as never).select("id" as never)
+        .eq("business_id" as never, businessId as never).eq("cadence" as never, parsed.data.cadence as never)
+        .limit(1).maybeSingle() as unknown as { data: { id: string } | null };
+    const result = existing
+        ? await admin.from("aeo_report_schedules" as never).update({ recipients: parsed.data.recipients, enabled: true } as never)
+            .eq("id" as never, existing.id as never)
+        : await admin.from("aeo_report_schedules" as never).insert({
+            organization_id: organizationId, business_id: businessId, cadence: parsed.data.cadence,
+            recipients: parsed.data.recipients, next_send_at: nextReportSend(parsed.data.cadence, now),
+        } as never);
+    if (result.error) throw new Error("Unable to save report schedule");
+    revalidatePath("/google-seo-aeo/phase-2");
+}
+
+/** Stops a scheduled report (a mistyped recipient used to keep getting it forever). */
+export async function deleteReportSchedule(formData: FormData) {
+    const id = z.uuid().safeParse(formData.get("id"));
+    if (!id.success) throw new Error("Invalid report schedule");
+    const { admin, businessId } = await requirePhase2Context(true);
+    const result = await admin.from("aeo_report_schedules" as never).delete()
+        .eq("id" as never, id.data as never).eq("business_id" as never, businessId as never);
+    if (result.error) throw new Error("Unable to remove report schedule");
     revalidatePath("/google-seo-aeo/phase-2");
 }
 
