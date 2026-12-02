@@ -11,9 +11,9 @@ export const howToGetAGoogleReviewLinkPost: BlogPostSource = {
     publishedAt: "2026-09-08",
     dateModified: "2026-11-27",
     author: { name: "Karthik", role: "Founder" },
-    metaTitle: "How to Get a Google Review Link and QR Code (2026)",
+    metaTitle: "Google Review QR Code & Link Guide (2026)",
     metaDescription:
-        "Find and copy your Google review link, download a free QR code, and test both before sharing. Step-by-step instructions for businesses and agencies.",
+        "Create a Google review QR code and copy your direct review link in minutes. Includes print specs, placement ideas, and a testing checklist for 2026.",
     keywords: [
         "how to get a google review link",
         "google review link for business",
@@ -123,7 +123,7 @@ export const howToGetAGoogleReviewLinkPost: BlogPostSource = {
         { type: "h2", text: "Download a free Google review QR code" },
         {
             type: "p",
-            text: "Google currently provides a QR code in the Get more reviews panel on computer browsers. Right-click the code and save the image. You do not need a paid QR-code service for a basic static review link. If you need your review URL first, generate it with our [Google review link generator](/tools/review-link-generator). *(TODO: A dedicated free Google Review QR Code generator tool under `/tools/` would help capture QR-code queries directly.)*"
+            text: "Google currently provides a QR code in the Get more reviews panel on computer browsers. Right-click the code and save the image. You do not need a paid QR-code service for a basic static review link. If you need your review URL first, generate it with our [Google review link generator](/tools/review-link-generator), pair it with our [free review request templates](/resources/review-request-templates), and reply to incoming reviews with our [free review response generator](/tools/review-response-generator).",
         },
         {
             type: "ol",

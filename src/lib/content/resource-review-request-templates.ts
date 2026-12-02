@@ -16,7 +16,7 @@ export const reviewRequestTemplatesGuide: ResourceGuide = {
     readMinutes: 14,
     metaTitle: "20+ Review Request Templates (SMS & Email)",
     metaDescription:
-        "Free review request templates: SMS, email, restaurant, dental, HVAC, reminders, and compliant outreach - plus how Zyene Reviews automates campaigns.",
+        "Copy free SMS review requests, review request email templates, and professional thank-you messages. Built for local businesses and agencies in 2026.",
     keywords: [
         "review request templates",
         "review request email template",

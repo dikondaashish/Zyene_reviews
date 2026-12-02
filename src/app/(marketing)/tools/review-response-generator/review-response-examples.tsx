@@ -66,9 +66,10 @@ export function ReviewResponseExamples() {
                             Static review response templates work well when you get a handful of reviews each month and want a fast starting structure. An AI review response generator makes more sense when you manage multiple locations or high weekly volume and want drafts tailored to each customer&apos;s comment inside a single approval queue (always reviewed before posting).
                         </p>
                         <p>
-                            Compare platforms in our guide to the{" "}
-                            <Link href="/blog/best-review-response-generator-tools" className="mi-inline-link">best AI review response software</Link>, or grab outreach scripts from our{" "}
-                            <Link href="/resources/review-request-templates" className="mi-inline-link">review request templates</Link>.
+                            When you are ready to compare paid platforms with Google Business Profile sync and team approval workflows, read our guide to{" "}
+                            <Link href="/blog/best-review-response-generator-tools" className="mi-inline-link">AI review response software</Link>, grab outreach scripts from our{" "}
+                            <Link href="/resources/review-request-templates" className="mi-inline-link">review request templates</Link>, or learn how to share{" "}
+                            <Link href="/blog/how-to-get-a-google-review-link" className="mi-inline-link">your Google review link</Link>.
                         </p>
                     </div>
                 </div>

@@ -151,7 +151,7 @@ export const REVIEW_REQUEST_TEMPLATES_BODY: ContentSection[] = [
     },
     {
         type: "p",
-        text: "For public reply ideas you can post directly on your Google Business Profile, see our [positive review response examples](/blog/how-to-respond-to-a-positive-review).",
+        text: "Professional thank-you messages after a matter review or completed engagement should acknowledge the client's time without sharing confidential details. Zyene Reviews is a general local-business review platform—not a legal-specific tool—but professional-service teams can use it to send consistent follow-ups and manage replies while keeping final wording and compliance checks in-house. For public reply drafts, try our [free review response generator](/tools/review-response-generator), compare [AI review response software](/blog/best-review-response-generator-tools), or see our [positive review response examples](/blog/how-to-respond-to-a-positive-review).",
     },
     { type: "h3", text: "19. Negative feedback follow-up (private resolution)" },
     {
