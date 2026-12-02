@@ -49,6 +49,7 @@ import { isSmsOrEmailBetterForReviewRequestsPost } from "./is-sms-or-email-bette
 import { bestGoogleReviewManagementToolsPost } from "./best-google-review-management-tools";
 import { googleBusinessProfileAppealToolGuidePost } from "./google-business-profile-appeal-tool-guide";
 import { birdeyeVsPodiumPost } from "./birdeye-vs-podium";
+import { googleAskMapsAiOverviewsReviewSeoPost } from "./google-ask-maps-ai-overviews-review-seo";
 
 export const BLOG_POST_SOURCES: BlogPostSource[] = [
     howToGet50GoogleReviewsIn30DaysPost,
@@ -96,4 +97,5 @@ export const BLOG_POST_SOURCES: BlogPostSource[] = [
     bestGoogleReviewManagementToolsPost,
     googleBusinessProfileAppealToolGuidePost,
     birdeyeVsPodiumPost,
+    googleAskMapsAiOverviewsReviewSeoPost,
 ];
