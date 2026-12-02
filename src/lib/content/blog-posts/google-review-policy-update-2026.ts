@@ -8,8 +8,8 @@ export const googleReviewPolicyUpdate2026Post: BlogPostSource = {
         "Learn what changed in Google's 2026 review policy, which request habits to stop now (staff names, on-site pressure, incentives), and how to ask compliantly.",
     pillar: "google-reviews",
     pillarLabel: "Google Reviews",
-    publishedAt: "2026-12-03",
-    dateModified: "2026-12-03",
+    publishedAt: "2026-12-02",
+    dateModified: "2026-12-02",
     author: { name: "Karthik", role: "Founder" },
     metaTitle: "Google Review Policy Update 2026: Rules to Stop Breaking",
     metaDescription:
