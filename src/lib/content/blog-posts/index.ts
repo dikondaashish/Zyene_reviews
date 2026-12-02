@@ -50,6 +50,7 @@ import { bestGoogleReviewManagementToolsPost } from "./best-google-review-manage
 import { googleBusinessProfileAppealToolGuidePost } from "./google-business-profile-appeal-tool-guide";
 import { birdeyeVsPodiumPost } from "./birdeye-vs-podium";
 import { googleAskMapsAiOverviewsReviewSeoPost } from "./google-ask-maps-ai-overviews-review-seo";
+import { googleReviewPolicyUpdate2026Post } from "./google-review-policy-update-2026";
 
 export const BLOG_POST_SOURCES: BlogPostSource[] = [
     howToGet50GoogleReviewsIn30DaysPost,
@@ -98,4 +99,5 @@ export const BLOG_POST_SOURCES: BlogPostSource[] = [
     googleBusinessProfileAppealToolGuidePost,
     birdeyeVsPodiumPost,
     googleAskMapsAiOverviewsReviewSeoPost,
+    googleReviewPolicyUpdate2026Post,
 ];
