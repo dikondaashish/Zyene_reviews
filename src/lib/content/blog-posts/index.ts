@@ -52,6 +52,7 @@ import { birdeyeVsPodiumPost } from "./birdeye-vs-podium";
 import { googleAskMapsAiOverviewsReviewSeoPost } from "./google-ask-maps-ai-overviews-review-seo";
 import { googleReviewPolicyUpdate2026Post } from "./google-review-policy-update-2026";
 import { holidayReviewRequestsDecemberGoogleReviewsPost } from "./holiday-review-requests-december-google-reviews";
+import { negativeReviewResponseTemplatesPost } from "./negative-review-response-templates";
 
 export const BLOG_POST_SOURCES: BlogPostSource[] = [
     howToGet50GoogleReviewsIn30DaysPost,
@@ -102,4 +103,5 @@ export const BLOG_POST_SOURCES: BlogPostSource[] = [
     googleAskMapsAiOverviewsReviewSeoPost,
     googleReviewPolicyUpdate2026Post,
     holidayReviewRequestsDecemberGoogleReviewsPost,
+    negativeReviewResponseTemplatesPost,
 ];
