@@ -13,6 +13,7 @@ export const podiumPricingVsZyeneReviewsPost: BlogPostSource = {
   keywords: ["podium pricing", "podium vs zyene reviews", "podium cost per month", "podium alternatives"],
   relatedSlugs: ["birdeye-pricing-breakdown-2026", "birdeye-alternatives-for-local-businesses"],
   internalLinks: [
+    { label: "5 Podium alternatives compared", href: "/blog/podium-alternatives" },
     { label: "Zyene Reviews vs Podium", href: "/compare/podium" },
     { label: "Zyene pricing and trial terms", href: "/pricing" },
     { label: "Review collection workflows", href: "/features/review-collection" },
