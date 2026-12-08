@@ -33,7 +33,19 @@ export function IndustriesIndustryHowZyeneSolvesItSection({ data, content }: { d
                         {rest.map((solution) => (
                             <li key={solution.title}>
                                 <h3>{solution.title}</h3>
-                                <p>{solution.description}</p>
+                                <p>
+                                    {solution.description}
+                                    {solution.afterLink ? (
+                                        <>
+                                            {" "}
+                                            {solution.afterLink.prefix}
+                                            <Link href={solution.afterLink.href} className="underline underline-offset-4 hover:text-primary">
+                                                {solution.afterLink.label}
+                                            </Link>
+                                            {solution.afterLink.suffix ?? "."}
+                                        </>
+                                    ) : null}
+                                </p>
                             </li>
                         ))}
                     </ul>

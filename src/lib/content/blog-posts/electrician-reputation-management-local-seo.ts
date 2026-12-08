@@ -3,7 +3,7 @@ import { SIGNUP_URL } from "@/config/env";
 
 export const electricianReputationManagementLocalSeoPost: BlogPostSource = {
     slug: "electrician-reputation-management-local-seo",
-    title: "Local SEO for Electricians: 2026 Guide",
+    title: "Electrician Reputation Management: Local SEO Guide",
     excerpt:
         "A practical guide to local SEO for electricians in 2026. Learn how automated SMS triggers, panel NFC stands, private feedback loops, and Google Map Pack tactics support local visibility.",
     pillar: "industry-specific",
@@ -11,7 +11,7 @@ export const electricianReputationManagementLocalSeoPost: BlogPostSource = {
     publishedAt: "2026-11-11",
     dateModified: "2026-12-01",
     author: { name: "Wyatt Sterling", role: "Master Electrician & Trades Local SEO Consultant" },
-    metaTitle: "Local SEO for Electricians: 2026 Guide",
+    metaTitle: "Electrician Reputation Management: Local SEO Guide",
     metaDescription:
         "Practical local SEO for electricians in 2026: strengthen Google Map Pack visibility, automate SMS review triggers, and deploy panel NFC tags.",
     keywords: [
@@ -30,7 +30,7 @@ export const electricianReputationManagementLocalSeoPost: BlogPostSource = {
         "ranking-higher-on-google-maps-local-seo-playbook",
     ],
     internalLinks: [
-        { label: "Electrician Reputation Management", href: "/industries/electricians" },
+        { label: "Electrician Review Management", href: "/industries/electricians" },
         { label: "Home Services Reputation Playbook", href: "/blog/hvac-home-services-reputation-management" },
         { label: "Service Recovery Protocol", href: "/blog/restaurant-review-management-service-recovery" },
         { label: "Free Google Review Link Generator", href: "/tools/review-link-generator" },
@@ -64,7 +64,7 @@ export const electricianReputationManagementLocalSeoPost: BlogPostSource = {
         },
         {
             type: "p",
-            text: "Local SEO for electricians starts with trust: electrical contracting involves high-voltage hazards, private residences, and critical safety concerns. Homeowners experiencing sudden electrical failure feel intense anxiety about cost, competence, and fire risk. Systematically collecting, monitoring, and responding to Google reviews reduces that friction while signaling local authority to Google's Map Pack algorithms. For the full service overview, including review requests and replies, see our [electrician reputation management](/industries/electricians) page.",
+            text: "Local SEO for electricians starts with trust: electrical contracting involves high-voltage hazards, private residences, and critical safety concerns. Homeowners experiencing sudden electrical failure feel intense anxiety about cost, competence, and fire risk. Systematically collecting, monitoring, and responding to Google reviews reduces that friction while signaling local authority to Google's Map Pack algorithms. If you'd rather automate review requests and replies, see how Zyene handles [electrician review management](/industries/electricians).",
         },
         {
             type: "h2",

@@ -19,14 +19,14 @@ export async function generateMetadata(
         alternates: industryAlternates(slug),
         keywords: data.targetKeywords,
         openGraph: {
-            title: data.metaTitle,
+            title: data.socialTitle ?? data.metaTitle,
             description: data.metaDescription,
             url: `https://www.zyenereviews.com/industries/${slug}`,
             type: "website",
         },
         twitter: {
             card: "summary_large_image",
-            title: data.metaTitle,
+            title: data.socialTitle ?? data.metaTitle,
             description: data.metaDescription,
         },
     }, { ownShareImage: true });

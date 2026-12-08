@@ -11,7 +11,7 @@ export interface PainPoint {
 
 export interface Solution {
     title: string;
-    description: string;
+    description: string; afterLink?: { prefix: string; label: string; href: string; suffix?: string };
 }
 
 export interface UseCase {
@@ -33,7 +33,7 @@ export interface IndustryData {
      * and the Zyene orange `--primary` remains the dominant action color.
      */
     accentColor: "brand" | "chart1" | "chart2" | "chart3" | "chart4" | "chart5";
-    metaTitle: string;
+    metaTitle: string; socialTitle?: string;
     metaDescription: string;
     targetKeywords: string[];
     painPoints: PainPoint[];
@@ -520,10 +520,10 @@ export const INDUSTRIES: IndustryData[] = [
         name: "Electricians",
         nameSingular: "Electrician",
         ownerTitle: "electrical business owner",
-        heroHeadline: "Review & Reputation Management for Electricians",
+        heroHeadline: "Review Management Software for Electricians",
         heroSub: "Electricians use Zyene Reviews to automate review requests after each job, respond with AI, and keep a steady stream of recent reviews.",
         accentColor: "chart4",
-        metaTitle: "Electrician Review & Reputation Management",
+        metaTitle: "Electrician Review Management Software", socialTitle: "Electrician Review Management Software | Zyene Reviews",
         metaDescription:
             "Electrician reputation management: automate Google review requests after each job, AI-drafted replies, and an optional private feedback channel. From $29.99/mo.",
         targetKeywords: [
@@ -558,7 +558,7 @@ export const INDUSTRIES: IndustryData[] = [
             { title: "Ask after every finished job", description: "Send an SMS or email request after each closed job via a webhook from your booking or job software (for example a Zapier step) or the API." },
             { title: "AI replies while you're on site", description: "Auto-draft replies to eligible new Google reviews in your chosen tone. Handle a tricky concern yourself from a pre-written draft." },
             { title: "A private channel for unhappy customers", description: "Every customer gets the same public review link. The Negative Feedback Shield adds an optional private channel and alerts you so you can follow up." },
-            { title: "Know where you stand locally", description: "Track review volume and rating against other electricians in your service area so you stay the obvious, trusted choice." },
+            { title: "Know where you stand locally", description: "Track review volume and rating against other electricians in your service area so you stay the obvious, trusted choice.", afterLink: { prefix: "To see how your reviews shape your Google Maps rankings, read our guide to ", label: "electrician reputation management", href: "/blog/electrician-reputation-management-local-seo", suffix: "." } },
         ],
         useCase: {
             startingPoint: "An electrical contractor does high-quality work but has far fewer Google reviews than nearby competitors and no consistent reply process.",

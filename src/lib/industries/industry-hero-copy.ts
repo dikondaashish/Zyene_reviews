@@ -60,7 +60,7 @@ export const INDUSTRY_HERO_COPY: Record<string, IndustryHeroCopy> = {
     lede: "Turn finished jobs into Google reviews, reply in your shop's voice, and handle billing complaints privately.",
   },
   electricians: {
-    kicker: "Review and reputation management for electricians",
+    kicker: "Review management software for electricians",
     headline: "The electrician homeowners call first.",
     lede: "Ask after every panel, rewire or install, reply from the job site, and resolve concerns privately.",
   },
