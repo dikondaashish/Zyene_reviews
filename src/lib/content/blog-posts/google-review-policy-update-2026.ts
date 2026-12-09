@@ -102,7 +102,7 @@ export const googleReviewPolicyUpdate2026Post: BlogPostSource = {
         { type: "h3", text: "Pressuring customers on-site or using shared devices" },
         {
             type: "p",
-            text: "What it looks like: Standing beside a customer at checkout until they tap 5 stars, or handing over a shop iPad. Why it breaks policy: Google restricts pressuring customers to post while on the premises and flags multiple reviews from shared devices or IPs. Compliant alternative: Invite feedback after the customer leaves—for example, one neutral line at checkout: 'We'd welcome your honest feedback via the text we'll send later today.'",
+            text: "What it looks like: Standing beside a customer at checkout until they tap 5 stars, or handing over a shop iPad. Why it breaks policy: Google restricts pressuring customers to post while on the premises and flags multiple reviews from shared devices or IPs. Compliant alternative: Invite feedback after the customer leaves—see our 10 compliant scripts on how to ask for a Google review in person (/blog/how-to-ask-for-a-google-review-in-person).",
         },
         { type: "h3", text: "Offering incentives or filtering unhappy customers" },
         {

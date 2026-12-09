@@ -54,6 +54,7 @@ import { googleReviewPolicyUpdate2026Post } from "./google-review-policy-update-
 import { holidayReviewRequestsDecemberGoogleReviewsPost } from "./holiday-review-requests-december-google-reviews";
 import { negativeReviewResponseTemplatesPost } from "./negative-review-response-templates";
 import { podiumAlternativesPost } from "./podium-alternatives";
+import { howToAskForAGoogleReviewInPersonPost } from "./how-to-ask-for-a-google-review-in-person";
 
 export const BLOG_POST_SOURCES: BlogPostSource[] = [
     howToGet50GoogleReviewsIn30DaysPost,
@@ -106,4 +107,5 @@ export const BLOG_POST_SOURCES: BlogPostSource[] = [
     holidayReviewRequestsDecemberGoogleReviewsPost,
     negativeReviewResponseTemplatesPost,
     podiumAlternativesPost,
+    howToAskForAGoogleReviewInPersonPost,
 ];
