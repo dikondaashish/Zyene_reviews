@@ -13,8 +13,9 @@ export const howReviewsImpactLocalMapPackRankingPost: BlogPostSource = {
     metaTitle: "How Google Reviews Impact Local Map Pack Ranking",
     metaDescription: "Learn how Google reviews relate to local Map Pack visibility, which factors Google documents, and which common ranking claims remain unverified.",
     keywords: ["local map pack ranking", "google reviews ranking factor", "how reviews affect local seo", "google 3 pack ranking", "reviews local search ranking"],
-    relatedSlugs: ["ranking-higher-on-google-maps-local-seo-playbook", "google-business-profile-optimization-checklist", "how-to-get-50-google-reviews-in-30-days"],
+    relatedSlugs: ["ranking-higher-on-google-maps-local-seo-playbook", "best-local-seo-tools-small-business", "google-business-profile-optimization-checklist", "how-to-get-50-google-reviews-in-30-days"],
     internalLinks: [
+        { label: "Best local SEO tools for small businesses", href: "/blog/best-local-seo-tools-small-business" },
         { label: "Practical local SEO checklist for businesses", href: "/resources/local-seo-checklist" },
         { label: "Audit your local AI visibility and citation presence", href: "/blog/ai-visibility-audit-local-businesses" },
         { label: "Ranking Higher on Google Maps Playbook", href: "/blog/ranking-higher-on-google-maps-local-seo-playbook" },
@@ -81,7 +82,7 @@ export const howReviewsImpactLocalMapPackRankingPost: BlogPostSource = {
             text: "A consistent review process creates more current customer evidence and faster feedback loops. Automation can keep the process reliable, but it cannot guarantee rankings or a competitor-over-take timeline.",
         },
         { type: "p", text: "Consistent review management can compound operationally: more customer feedback reveals service issues, thoughtful replies build trust, and a dependable request process keeps the profile current. Search placement still depends on many signals." },
-        { type: "p", text: "Competitor review growth is worth monitoring, but review velocity alone cannot predict whether or when another business will overtake your local position. Compare the actual result set and the broader profile instead." },
+        { type: "p", text: "Competitor review growth is worth monitoring, but review velocity alone cannot predict whether or when another business will overtake your local position. Compare the actual result set and the broader profile instead—and see our breakdown of the [best local SEO tools for small businesses](/blog/best-local-seo-tools-small-business) to track neighborhood rankings and review growth together." },
         { type: "cta", ctaLabel: "Start automating your review collection with Zyene Reviews →", ctaHref: SIGNUP_URL },
     ],
 };

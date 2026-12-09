@@ -22,12 +22,9 @@ export const bestReviewResponseGeneratorToolsPost: BlogPostSource = {
         "automated review response software",
         "ai review responder",
     ],
-    relatedSlugs: [
-        "ai-reply-mistakes-to-avoid",
-        "how-to-respond-to-a-1-star-review",
-        "how-to-respond-to-a-positive-review",
-    ],
+    relatedSlugs: ["best-local-seo-tools-small-business", "ai-reply-mistakes-to-avoid", "how-to-respond-to-a-1-star-review", "how-to-respond-to-a-positive-review"],
     internalLinks: [
+        { label: "Best Local SEO Tools for Small Businesses", href: "/blog/best-local-seo-tools-small-business" },
         { label: "Free Review Response Generator", href: "/tools/review-response-generator" },
         { label: "Review Request Templates", href: "/resources/review-request-templates" },
         { label: "Google Review Link Generator", href: "/tools/review-link-generator" },
@@ -275,7 +272,7 @@ export const bestReviewResponseGeneratorToolsPost: BlogPostSource = {
         },
         {
             type: "p",
-            text: "Review generation tools help you collect more reviews via SMS, email, and QR codes, while response tools help you reply to incoming feedback. If you want to draft a quick reply right now without signing up for a full suite, try our free [review response generator](/tools/review-response-generator). To build your outreach workflow alongside replies, start with our [free review request templates](/resources/review-request-templates) and our [guide to getting a Google review link](/blog/how-to-get-a-google-review-link).",
+            text: "Review generation tools help you collect more reviews via SMS, email, and QR codes, while response tools help you reply to incoming feedback. If you want to draft a quick reply right now without signing up for a full suite, try our free [review response generator](/tools/review-response-generator). To build your outreach workflow alongside replies, start with our [free review request templates](/resources/review-request-templates), our [guide to getting a Google review link](/blog/how-to-get-a-google-review-link), and our comparison of the [best local SEO tools for small businesses](/blog/best-local-seo-tools-small-business).",
         },
         {
             type: "h2",

@@ -1,7 +1,9 @@
 import type { BlogPostSource } from "@/lib/content/blog-types";
 import { SIGNUP_URL } from "@/config/env";
+import { BEST_LOCAL_SEO_TOOLS_DETAILS } from "@/lib/content/blog-best-local-seo-tools-details";
 
 export const BEST_LOCAL_SEO_TOOLS_BODY_PART_2: BlogPostSource["body"] = [
+    ...BEST_LOCAL_SEO_TOOLS_DETAILS,
     {
         type: "h2",
         text: "Citation & NAP Management Tools",
