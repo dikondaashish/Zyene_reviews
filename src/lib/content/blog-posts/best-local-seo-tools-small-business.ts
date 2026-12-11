@@ -9,7 +9,7 @@ export const bestLocalSeoToolsSmallBusinessPost: BlogPostSource = {
     pillar: "local-seo",
     pillarLabel: "Local SEO",
     publishedAt: "2026-11-13",
-    dateModified: "2026-12-09",
+    dateModified: "2026-12-11",
     author: { name: "Maya Lin", role: "Small Business SEO & Local Search Strategist" },
     metaTitle: "Best Local SEO Tools for Small Businesses (2026)",
     metaDescription:
@@ -44,7 +44,7 @@ export const bestLocalSeoToolsSmallBusinessPost: BlogPostSource = {
         },
         {
             question: "How much do local SEO tools typically cost per month?",
-            answer: "Costs depend on whether you need a single-purpose tool or a multi-location suite. For example, Zyene Reviews Starter is $29.99/month (as of November 2026), NiceJob Starter is $75/month (as of October 2026), and GatherUp is $99/month for one location (as of October 2026), while quote-based suites such as Birdeye and Podium use custom quotes. Check vendor pricing pages directly for current entry-tier rates on BrightLocal, Local Falcon, Moz Local, Whitespark, and Semrush Local.",
+            answer: "Costs depend on whether you need a single-purpose tool or a multi-location suite. For example, Zyene Reviews Starter is $29.99/month (as of November 2026), NiceJob Starter is $95/month (as of December 2026), and GatherUp is $124/month for one location, or $99 on annual billing (as of December 2026). Podium lists Core at $399/month, and Birdeye uses custom quotes. Among local SEO tools, BrightLocal Track is $41/month for one location, Local Falcon credit packages start at $24.99/month, Moz Local Lite is $20/month per location, Semrush Local Base is $30/month per location, and Whitespark's tools start at $10 to $33/month each (all as of December 2026).",
         },
         {
             question: "Do I need a separate tool for review management and rank tracking?",
@@ -56,7 +56,7 @@ export const bestLocalSeoToolsSmallBusinessPost: BlogPostSource = {
         },
         {
             question: "Do I need ongoing citation software forever?",
-            answer: "Not always. Some businesses use an aggregator-push subscription to maintain directory data continuously, while others prefer a one-time manual citation cleanup (such as Whitespark's service) and periodic audits. Compare recurring subscription fees against one-time cleanup costs before committing.",
+            answer: "Not always. Some businesses use an aggregator-push subscription to maintain directory data continuously, while others prefer a one-time manual citation cleanup (such as Whitespark's service) and periodic audits. For example, Moz Local starts at $20/month per location, while Whitespark's Listings Service is a one-time fee from $20 to $999 and BrightLocal's Citation Builder is pay-as-you-go from $3.20 per site (as of December 2026).",
         },
         {
             question: "How often should a small business check local rankings?",
@@ -104,7 +104,7 @@ export const bestLocalSeoToolsSmallBusinessPost: BlogPostSource = {
         },
         {
             type: "p",
-            text: "We evaluated each tool category against five practical criteria for small businesses, using published vendor pricing and documentation where available (checked October 17, 2026 for verified competitor fact sheets, and November 2026 for Zyene):",
+            text: "We evaluated each tool category against five practical criteria for small businesses, using published vendor pricing and documentation where available (checked December 9, 2026 for verified competitor fact sheets, December 11, 2026 for local SEO tool vendors, and November 2026 for Zyene):",
         },
         {
             type: "ul",
@@ -125,14 +125,14 @@ export const bestLocalSeoToolsSmallBusinessPost: BlogPostSource = {
             table: {
                 headers: ["Platform", "Best For", "Starting Price", "Free Plan / Trial", "Strongest Advantage", "Main Trade-Off"],
                 rows: [
-                    ["BrightLocal", "Agencies & multi-location audits", "Varies by tier (check vendor site)", "Free trial available (check vendor site)", "Combined citation, audit, and grid reports", "Can feel heavy for a single-location owner"],
-                    ["GatherUp", "Multi-site monitoring & NPS", "$99/month, one location (as of October 2026)", "14-day trial (as of October 2026)", "Monitors 100+ review sites + NPS surveys", "Higher starting price for one location"],
+                    ["BrightLocal", "Agencies & multi-location audits", "Track $41/month, one location; $31/month on annual billing (as of December 2026)", "14-day trial, no card (as of December 2026)", "Combined citation, audit, and grid reports", "Can feel heavy for a single-location owner"],
+                    ["GatherUp", "Multi-site monitoring & NPS", "$124/month, one location; $99 on annual billing (as of December 2026)", "14-day trial, no card (as of December 2026)", "Monitors 100+ review sites + NPS surveys", "Higher starting price for one location"],
                     ["Google Business Profile", "Foundational Map visibility", "Free", "Free", "Direct presence in Google Search & Maps", "Manual management; no automated review outreach"],
-                    ["Local Falcon", "Neighborhood proximity tracking", "Credit-based (check vendor site)", "Free starter scan credits (check vendor site)", "Visual geo-grid ranking heatmaps", "Focused on rank tracking only"],
-                    ["Moz Local", "Aggregator citation distribution", "Per-location plan (check vendor site)", "Free listing check", "Automated push to major data aggregators", "Ongoing subscription to keep sync active"],
-                    ["NiceJob", "Home-service teams on Jobber/Housecall Pro", "Starter $75/month (as of October 2026)", "14-day trial, no card (as of October 2026)", "Native field-service connectors + referrals", "AI replies & competitor tracking require Pro ($125/mo)"],
-                    ["Semrush Local", "Existing Semrush SEO users", "Add-on pricing (check vendor site)", "Varies by Semrush plan", "Pairs local listings with broader keyword research", "Requires Semrush ecosystem"],
-                    ["Whitespark", "Manual niche citation cleanup", "Modular / per-tool (check vendor site)", "Free local SEO tools available", "Deep industry-specific citation building", "Modular tools/services priced separately"],
+                    ["Local Falcon", "Neighborhood proximity tracking", "From $24.99/month for 7,500 credits; extra credits $0.05 each (as of December 2026)", "100 free credits on sign-up, no card (as of December 2026)", "Visual geo-grid ranking heatmaps", "Focused on rank tracking only"],
+                    ["Moz Local", "Aggregator citation distribution", "Lite $20/month per location; $16/month on annual billing (as of December 2026)", "No free trial listed on its pricing page (as of December 2026)", "Automated push to major data aggregators", "Ongoing subscription to keep sync active"],
+                    ["NiceJob", "Home-service teams on Jobber/Housecall Pro", "Starter $95/month (as of December 2026)", "14-day trial, no card (as of December 2026)", "Native field-service connectors + referrals", "AI replies & competitor tracking require Pro ($135/mo)"],
+                    ["Semrush Local", "Existing Semrush SEO users", "Base $30/month per location (as of December 2026)", "Free trial offered (as of December 2026)", "Pairs local listings with broader keyword research", "Listing management requires Pro ($60/month per location)"],
+                    ["Whitespark", "Manual niche citation cleanup", "Tools from $10/month; listings service $20 to $999 one-time (as of December 2026)", "Free review checker, review link generator and ranking checker", "Deep industry-specific citation building", "Modular tools/services priced separately"],
                     ["Zyene Reviews", "Review collection, AI drafts & GBP insights", "Starter $29.99/month (as of November 2026)", "7-day trial (card required); free web tools", "SMS/email/QR requests, private feedback, AI drafts", "Focused on Google, Facebook & Yelp; no citation builder"],
                 ],
             },
@@ -160,7 +160,7 @@ export const bestLocalSeoToolsSmallBusinessPost: BlogPostSource = {
             items: [
                 "**BrightLocal:** Known for local SEO audits, citation tracking, and its Local Search Grid report. Useful when you manage multiple locations or client deliverables and want repeatable audit PDFs.",
                 "**Semrush Local:** An add-on/suite for teams already using Semrush for keyword research and site audits who want listing management and map rank tracking in the same account without adding another vendor.",
-                "**Enterprise multi-product suites (Birdeye / Podium):** Larger suites combine listings, webchat, payments, or phones with reviews on custom quotes (as of October 2026). They can make sense if you want to replace several operational tools at once, though single-location owners often pay for modules they do not use.",
+                "**Enterprise multi-product suites (Birdeye / Podium):** Larger suites combine listings, webchat, payments, or phones with reviews. Birdeye sells by custom quote, and Podium lists Core at $399/month through its sales team (as of December 2026). They can make sense if you want to replace several operational tools at once, though single-location owners often pay for modules they do not use.",
             ],
         },
         {

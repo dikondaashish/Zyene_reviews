@@ -9,7 +9,7 @@ export const bestReviewResponseGeneratorToolsPost: BlogPostSource = {
     pillar: "responding-to-reviews",
     pillarLabel: "Responding to Reviews",
     publishedAt: "2026-10-26",
-    dateModified: "2026-12-01",
+    dateModified: "2026-12-11",
     author: { name: "Marcus Vance", role: "Local SEO & Reputation" },
     metaTitle: "Best AI Review Response Software (2026)",
     metaDescription:
@@ -38,7 +38,7 @@ export const bestReviewResponseGeneratorToolsPost: BlogPostSource = {
         },
         {
             question: "Does Google allow AI-drafted review responses?",
-            answer: "Google's current Maps User Contributed Content Policy prohibits spam, fake engagement, and automated or repetitive low-value content (see Google's official policy at https://support.google.com/contributionpolicy/answer/7400114 and reply guidance at https://support.google.com/business/answer/3474050). Google does not currently ban using software to draft replies, provided a human reviews the response so it stays accurate, relevant, and specific to the customer's visit. [TODO: verify whether Google has published any newer AI-reply specific wording.]",
+            answer: "Google's current Maps User Contributed Content Policy prohibits spam, fake engagement, and automated or repetitive low-value content (see Google's official policy at https://support.google.com/contributionpolicy/answer/7400114 and reply guidance at https://support.google.com/business/answer/3474050). Google does not currently ban using software to draft replies, provided a human reviews the response so it stays accurate, relevant, and specific to the customer's visit.",
         },
         {
             question: "Can review response software help with local visibility?",
@@ -58,7 +58,7 @@ export const bestReviewResponseGeneratorToolsPost: BlogPostSource = {
         },
         {
             question: "How much does AI review response software cost?",
-            answer: "Published starting prices for dedicated reputation platforms range from $29.99/month (Zyene Reviews Starter, as of November 2026) to $75–$179/month (NiceJob, GatherUp, Prosperly, as of October 2026), while enterprise suites such as Birdeye and Podium use custom quotes.",
+            answer: "Published starting prices for dedicated reputation platforms range from $29.99/month (Zyene Reviews Starter, as of November 2026) to $95–$179/month (NiceJob, GatherUp, Prosperly, as of December 2026), while Podium lists Core at $399/month (as of December 2026) and Birdeye uses custom quotes.",
         },
     ],
     body: [
@@ -97,11 +97,11 @@ export const bestReviewResponseGeneratorToolsPost: BlogPostSource = {
             table: {
                 headers: ["Platform", "Google API Sync", "AI Reply & Tone", "Approval Queue", "Starting Cost"],
                 rows: [
-                    ["Birdeye", "Automated sync", "AI reply agent (auto or approval)", "Yes", "Custom quote (as of October 2026)"],
-                    ["ChatGPT / Claude", "None (manual copy-paste)", "Prompt-dependent", "None", "Free tier; TODO: verify current paid seat pricing"],
-                    ["GatherUp", "Automated sync", "AI-crafted replies on every plan", "TODO: verify approval queue details", "$99/month, one location (as of October 2026)"],
-                    ["NiceJob", "Automated sync", "Auto-written replies on Pro", "TODO: verify approval queue details", "Starter $75/month; AI replies on Pro $125/month (as of October 2026)"],
-                    ["Podium", "Automated sync", "AI Employee add-on (scope not published)", "TODO: verify approval queue details", "Custom quote (as of October 2026)"],
+                    ["Birdeye", "Automated sync", "AI reply agent (auto or approval)", "Yes", "Custom quote (as of December 2026)"],
+                    ["ChatGPT / Claude", "None (manual copy-paste)", "Prompt-dependent", "None", "Free tier; paid plans vary by provider"],
+                    ["GatherUp", "Automated sync", "AI-crafted replies on every plan", "Not stated on its pricing page", "$124/month, one location; $99 on annual billing (as of December 2026)"],
+                    ["NiceJob", "Automated sync", "Auto-written replies on Pro", "Not stated on its pricing page", "Starter $95/month; AI replies on Pro $135/month (as of December 2026)"],
+                    ["Podium", "Automated sync", "AI responses on Core; AI Employee add-on", "Not stated on its pricing page", "Core $399/month (as of December 2026)"],
                     ["Zyene Reviews", "Automated 2-way sync", "AI drafts + optional automatic Google replies", "Web / mobile approval queue", "Starter $29.99/month (as of November 2026)"],
                     ["Zyene Free Tool", "None (manual web input)", "Tone presets", "Copy to clipboard", "Free"],
                 ],
@@ -117,7 +117,7 @@ export const bestReviewResponseGeneratorToolsPost: BlogPostSource = {
         },
         {
             type: "p",
-            text: "We evaluated each category and vendor using five practical criteria, relying on published vendor pricing and feature pages (checked October 17, 2026 for third-party platforms, and November 2026 for Zyene):"
+            text: "We evaluated each category and vendor using five practical criteria, relying on published vendor pricing and feature pages (checked December 9, 2026 for third-party platforms, and November 2026 for Zyene):"
         },
         {
             type: "ul",
@@ -165,7 +165,7 @@ export const bestReviewResponseGeneratorToolsPost: BlogPostSource = {
         },
         {
             type: "p",
-            text: "Birdeye is an enterprise-oriented reputation, listings, webchat, and survey suite sold under a single contract. Its reviews product includes AI agents that can draft replies and either hold them for approval or post automatically. **Pricing:** Custom quote (as of October 2026; Birdeye does not publish list prices on its pricing page). **Best for:** Multi-product teams buying listings, surveys, messaging, and reviews from one vendor. *[TODO: verify current Birdeye tier breakdown for AI reply customization and multi-location minimums.]*"
+            text: "Birdeye is an enterprise-oriented reputation, listings, messaging, and survey suite priced per location. Its reviews product includes AI agents that can draft replies and either hold them for approval or post automatically. **Pricing:** Custom quote (as of December 2026; Birdeye does not publish list prices on its pricing page). **Best for:** Multi-product teams buying listings, surveys, messaging, and reviews from one vendor."
         },
         {
             type: "h3",
@@ -173,7 +173,7 @@ export const bestReviewResponseGeneratorToolsPost: BlogPostSource = {
         },
         {
             type: "p",
-            text: "General AI assistants can draft thoughtful replies if you paste in the customer's review and your business context. They have no native Google Business Profile sync, no review inbox, and no approval queue. **Pricing:** Free tiers available; *[TODO: verify current paid seat pricing and team data-retention terms before citing exact dollar figures]*. **Best for:** Very low review volume when you only reply a few times a month."
+            text: "General AI assistants can draft thoughtful replies if you paste in the customer's review and your business context. They have no native Google Business Profile sync, no review inbox, and no approval queue. **Pricing:** Free tiers available; paid plans are priced by each provider, so check current rates and data-retention terms. **Best for:** Very low review volume when you only reply a few times a month."
         },
         {
             type: "h3",
@@ -181,7 +181,7 @@ export const bestReviewResponseGeneratorToolsPost: BlogPostSource = {
         },
         {
             type: "p",
-            text: "GatherUp focuses on broad review monitoring (100+ review sites), NPS/customer surveys, and review collection. It lists AI-crafted replies on every plan. **Pricing:** $99/month for one location, or $60/month per location for 2–10 locations (as of October 2026; 14-day trial). **Best for:** Teams that monitor niche review sites beyond Google, Facebook, and Yelp or want built-in NPS surveys. *[TODO: verify GatherUp's exact approval-queue and tone-preset controls.]*"
+            text: "GatherUp focuses on broad review monitoring (100+ review sites), NPS/customer surveys, and review collection. It lists AI-crafted replies on every plan. **Pricing:** $124/month for one location on month-to-month billing, or $99/month on an annual plan (as of December 2026; 14-day trial, no card required). **Best for:** Teams that monitor niche review sites beyond Google, Facebook, and Yelp or want built-in NPS surveys."
         },
         {
             type: "h3",
@@ -189,7 +189,7 @@ export const bestReviewResponseGeneratorToolsPost: BlogPostSource = {
         },
         {
             type: "p",
-            text: "NiceJob is popular with home-service businesses and offers native integrations with tools like Jobber, Housecall Pro, QuickBooks, and FieldPulse. Auto-written review replies are included on its Pro tier rather than Starter. **Pricing:** Starter $75/month; Pro $125/month (as of October 2026; 14-day trial, no card required). **Best for:** Home-service teams already using Jobber or Housecall Pro that want referrals and social auto-posting alongside replies. *[TODO: verify NiceJob's current approval workflow options for Pro AI replies.]*"
+            text: "NiceJob is popular with home-service businesses and offers native integrations with tools like Jobber, Housecall Pro, QuickBooks, and FieldPulse. Auto-written review replies are included on its Pro tier rather than Starter. **Pricing:** Starter $95/month; Pro $135/month (as of December 2026; 14-day trial, no card required). **Best for:** Home-service teams already using Jobber or Housecall Pro that want referrals and social auto-posting alongside replies."
         },
         {
             type: "h3",
@@ -197,7 +197,7 @@ export const bestReviewResponseGeneratorToolsPost: BlogPostSource = {
         },
         {
             type: "p",
-            text: "Podium combines customer texting, phones, webchat, and payments with review collection. Its AI Employee is listed as an add-on, though the exact scope of review-reply automation is not published on its pricing page. **Pricing:** Custom quote (as of October 2026). **Best for:** Businesses consolidating phones, payments, and customer messaging in one platform. *[TODO: verify current Podium AI Employee review-reply capabilities and add-on pricing.]*"
+            text: "Podium combines customer texting, phones, webchat, and payments with review collection. Its Core plan lists review management with AI responses, and its AI Employee is an add-on. **Pricing:** Core $399/month and Pro $599/month, sold through its sales team (as of December 2026). **Best for:** Businesses consolidating phones, payments, and customer messaging in one platform."
         },
         {
             type: "h3",
