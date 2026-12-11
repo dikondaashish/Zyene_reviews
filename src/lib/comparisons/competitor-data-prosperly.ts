@@ -62,7 +62,7 @@ export const prosperlyComparison: CompetitorEntry = {
         {
             question: "How does Zyene Reviews pricing compare with Prosperly?",
             answer:
-                "Zyene Reviews Starter is $29.99/month. Prosperly’s plans page listed Core at $119/month and Ultimate at $179/month per Google business location, plus a one-time $299 setup and onboarding fee, when we checked on October 17, 2026. Confirm current terms with each vendor before buying.",
+                "Zyene Reviews Starter is $29.99/month. Prosperly’s plans page listed Core at $119/month and Ultimate at $179/month per Google business location, plus a one-time $299 setup and onboarding fee, when we checked on December 9, 2026. Confirm current terms with each vendor before buying.",
         },
         {
             question: "Does Zyene Reviews include a customer-referral program?",

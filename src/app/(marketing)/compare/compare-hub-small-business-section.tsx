@@ -40,16 +40,16 @@ const PLATFORM_GUIDES: DecisionItem[] = [
     },
     {
         name: "NiceJob",
-        pricing: "Starter $75/mo · Pro $125/mo (USD)",
+        pricing: "Starter $95/mo · Pro $135/mo (USD)",
         summary:
             "Tailored for home-service contractors running Jobber, Housecall Pro, or QuickBooks. Offers automated review invites on job completion, social auto-posting, and a 14-day trial without a card.",
-        fit: "Choose when you want direct field-service job triggers and social proof marketing. Note that AI replies and competitor tracking require the $125/mo Pro tier.",
+        fit: "Choose when you want direct field-service job triggers and social proof marketing. Note that AI replies and competitor tracking require the $135/mo Pro tier.",
         linkHref: "/compare/nicejob",
         linkLabel: "Compare Zyene vs NiceJob",
     },
     {
         name: "GatherUp",
-        pricing: "$99/mo (1 location) · $60/location/mo (2–10 locations)",
+        pricing: "$124/mo month to month or $99/mo annual (1 location) · from $60/location/mo (2–10 locations, annual)",
         summary:
             "Monitors 100+ review sites, includes customer NPS surveys, and provides up to 3,000 email credits and 300 SMS per location each month. Competitor tracking requires the Review Defense add-on.",
         fit: "Choose when you send heavy monthly email request volumes or need to monitor specialized industry portals beyond Google, Facebook, and Yelp.",

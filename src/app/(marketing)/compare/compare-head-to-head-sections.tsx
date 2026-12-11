@@ -16,8 +16,8 @@ export function CompareHeadToHeadSections() {
                         </p>
                         <p className="mt-4">
                             NiceJob is designed specifically for home-service contractors and local service professionals who run on tools
-                            such as Jobber, Housecall Pro, and QuickBooks. It offers published pricing starting at $75 per month for Starter
-                            and $125 per month for Pro (USD), with no long-term contracts required for single-location businesses. NiceJob
+                            such as Jobber, Housecall Pro, and QuickBooks. It offers published pricing starting at $95 per month for Starter
+                            and $135 per month for Pro (USD), with no long-term contracts required for single-location businesses. NiceJob
                             centers on automated SMS and email review collection, social media auto-posting, and—on its Pro tier—auto-written
                             AI review replies, competitor tracking, and customer referrals.
                         </p>
@@ -57,8 +57,8 @@ export function CompareHeadToHeadSections() {
                             Podium is architected around live customer interactions. It brings together two-way SMS texting, website chat,
                             VoIP business phones with missed-call text-back, and mobile text-to-pay invoicing into a single shared inbox.
                             Within Podium’s workflow, review requests are sent via SMS as natural touchpoints during customer messaging.
-                            However, Podium does not publish plan prices on its website; third-party trackers report starting costs around
-                            $399 per month, and advanced AI capabilities are sold as a separate AI Employee add-on.
+                            Podium&apos;s pricing page lists Core at $399 per month and Pro at $599 per month (checked December 9, 2026),
+                            sold through its sales team, and its AI Employee is a separate add-on.
                         </p>
                         <p className="mt-4">
                             NiceJob treats messaging with a targeted, review-centric focus. Rather than providing an ongoing customer service

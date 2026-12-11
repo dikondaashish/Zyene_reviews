@@ -1,16 +1,16 @@
 import { ZYENE_FACTS, type CompetitorFactSheet } from "@/lib/comparisons/competitor-fact-types";
 
-/** Vendors with public price lists. Read from their own sites on October 17, 2026. */
-const CHECKED_ON = "October 17, 2026";
+/** Vendors with public price lists. Read from their own sites on December 9, 2026. */
+const CHECKED_ON = "December 9, 2026";
 const NICEJOB_PRICING = { label: "NiceJob pricing", href: "https://get.nicejob.com/pricing" };
 const GATHERUP_PRICING = { label: "GatherUp pricing", href: "https://gatherup.com/pricing/" };
 const PROSPERLY_PLANS = { label: "Prosperly plans", href: "https://prosperly.com/plans/" };
 
 export const NICEJOB_FACTS: CompetitorFactSheet = {
-  name: "NiceJob", price: "Starter $75/month",
-  pricingNote: "Starter $75/month USD; Pro $125/month USD. The Sites add-on costs extra.",
-  aiReplies: "Pro only ($125/month)",
-  competitorTracking: "Pro only ($125/month)",
+  name: "NiceJob", price: "Starter $95/month",
+  pricingNote: "Starter $95/month USD; Pro $135/month USD. The Sites add-on is $99/month plus a $199 setup fee.",
+  aiReplies: "Pro only ($135/month)",
+  competitorTracking: "Pro only ($135/month)",
   sending: "SMS and email review requests; allowance not published",
   terms: "No contract for single locations; multi-location plans have contracts",
   trial: "14 days, no card required",
@@ -18,10 +18,10 @@ export const NICEJOB_FACTS: CompetitorFactSheet = {
   bestFor: "Home-service teams on Jobber or Housecall Pro who want native connectors, social posting and referrals.",
   checkedOn: CHECKED_ON,
   differences: [
-    { topic: "Published pricing", competitor: "Starter $75/month and Pro $125/month, in USD.", zyene: ZYENE_FACTS.published, source: NICEJOB_PRICING },
+    { topic: "Published pricing", competitor: "Starter $95/month and Pro $135/month, in USD.", zyene: ZYENE_FACTS.published, source: NICEJOB_PRICING },
     {
       topic: "AI replies and competitor tracking",
-      competitor: "Auto-written review replies and competitor tracking are Pro features ($125/month).",
+      competitor: "Auto-written review replies and competitor tracking are Pro features ($135/month).",
       zyene: "AI reply drafts, optional automatic Google replies and competitor tracking are all on Starter.",
       source: NICEJOB_PRICING,
     },
@@ -47,19 +47,19 @@ export const NICEJOB_FACTS: CompetitorFactSheet = {
 };
 
 export const GATHERUP_FACTS: CompetitorFactSheet = {
-  name: "GatherUp", price: "$99/month, one location",
-  pricingNote: "Single location $99/month; 2–10 locations $60/month per location. Annual billing is listed as 20% less.",
+  name: "GatherUp", price: "$124/month, one location ($99 on annual billing)",
+  pricingNote: "One location is $124/month on month-to-month billing, or $99/month with an annual commitment. 2–10 locations are $75 per location month to month, or $60 on annual.",
   aiReplies: "AI-crafted replies on every plan",
-  competitorTracking: "Part of the Review Defense add-on; price not listed",
+  competitorTracking: "Part of the Review Defense add-on, from $45/month per location on annual billing",
   sending: "Up to 300 SMS + 3,000 email credits per location/month",
-  terms: "Monthly or annual; contract terms not published", trial: "14 days",
+  terms: "Month to month, or an annual commitment at about 20% less", trial: "14 days, no card required",
   source: GATHERUP_PRICING.href,
   bestFor: "Teams that need monitoring beyond Google, Facebook and Yelp, NPS surveys, or a large email allowance.",
   checkedOn: CHECKED_ON,
   differences: [
     {
       topic: "Published pricing",
-      competitor: "Small Business is $99/month for one location. Multi Location is $60 per location per month for 2–10 locations.",
+      competitor: "One location is $124/month on month-to-month billing or $99/month on an annual plan. 2–10 locations are $75 per location month to month or $60 on annual.",
       zyene: ZYENE_FACTS.published,
       source: GATHERUP_PRICING,
     },
@@ -83,7 +83,7 @@ export const GATHERUP_FACTS: CompetitorFactSheet = {
     },
     {
       topic: "Competitor monitoring",
-      competitor: "Listed under the Review Defense add-on, which has three plans with prices not shown.",
+      competitor: "Part of the Review Defense add-on, which has three tiers from $45 per location per month and requires an annual commitment.",
       zyene: ZYENE_FACTS.competitors,
       source: GATHERUP_PRICING,
     },
