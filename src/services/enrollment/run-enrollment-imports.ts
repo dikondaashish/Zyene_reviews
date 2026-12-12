@@ -1,4 +1,5 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { userCanAccessBusiness } from "@/lib/db/supabase/verify-business-access";
 import { logger } from "@/lib/logger";
 import { inngest } from "@/services/inngest/client";
 import { startOfLocalDay } from "@/lib/review-requests/quiet-hours";
@@ -29,6 +30,14 @@ export async function runEnrollmentImports(admin: SupabaseClient, now = new Date
         summary.imports++;
         await admin.from("enrollment_imports").update({ last_run_at: now.toISOString() }).eq("id", imp.id);
         if (one(imp.campaigns)?.status !== "active" || !imp.created_by) {
+            summary.waiting++;
+            continue;
+        }
+        // Sends run as the uploader. If they lost access, every row would be "enrolled" but never
+        // sent; pause instead, so the owner sees it and resumes it (which makes them the sender).
+        if (!(await userCanAccessBusiness(admin, imp.created_by, imp.business_id, true))) {
+            await admin.from("enrollment_imports").update({ status: "paused", updated_at: now.toISOString() }).eq("id", imp.id);
+            logger.warn({ importId: imp.id, businessId: imp.business_id }, "[enrollment] import paused: uploader no longer has access");
             summary.waiting++;
             continue;
         }

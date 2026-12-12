@@ -31,6 +31,11 @@ export const aeoGeoGridWorker = inngest.createFunction(
         // as `partial`. Retrying is a decision for a human looking at the cost,
         // not something to do silently three times.
         retries: 0,
+        // A crash or timeout must not leave the run "running" (which blocks every new grid).
+        onFailure: async ({ event, error }) => {
+            const runId = (event.data.event.data as { runId?: string }).runId;
+            if (runId) await markRunFailed(runId, (error?.message ?? "Geo-grid failed").slice(0, 500));
+        },
     },
     { event: "aeo/geo-grid.requested" },
     async ({ event, step }) => {

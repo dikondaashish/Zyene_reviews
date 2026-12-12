@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const m = vi.hoisted(() => ({ send: vi.fn(), planStatus: vi.fn(), run: vi.fn() }));
+const m = vi.hoisted(() => ({ send: vi.fn(), planStatus: vi.fn(), plan: vi.fn(), run: vi.fn() }));
 vi.mock("@/services/inngest/client", () => ({
     inngest: { createFunction: (_config: unknown, _event: unknown, handler: unknown) => handler },
 }));
@@ -11,7 +11,7 @@ vi.mock("@/lib/db/supabase/admin", () => ({
             const query: Record<string, unknown> = {};
             for (const k of ["select", "eq", "is", "update"]) query[k] = () => query;
             query.maybeSingle = async () =>
-                table === "organizations" ? { data: { plan_status: m.planStatus() }, error: null } : { data: m.run(), error: null };
+                table === "organizations" ? { data: { plan: m.plan(), plan_status: m.planStatus() }, error: null } : { data: m.run(), error: null };
             query.then = (resolve: (v: unknown) => void) => resolve({ error: null });
             return query;
         },
@@ -34,6 +34,7 @@ beforeEach(() => {
     vi.clearAllMocks();
     m.send.mockResolvedValue({ sent: true });
     m.run.mockReturnValue({ id: "run-1", status: "active" });
+    m.plan.mockReturnValue("starter_monthly");
 });
 
 describe("trial tips", () => {
@@ -52,6 +53,27 @@ describe("trial tips", () => {
         await execute();
         expect(m.send).toHaveBeenCalledTimes(1);
         expect(m.send.mock.calls[0][0].subject).toBe("Day 2: Send your first review request");
+    });
+
+    it("send to a new organization: plan 'none' with the default 'active' status is not paying", async () => {
+        m.plan.mockReturnValue("none");
+        m.planStatus.mockReturnValue("active");
+        await execute();
+        expect(m.send).toHaveBeenCalledTimes(2);
+    });
+
+    it("throw inside the step when the provider refuses, so Inngest retries with the same key", async () => {
+        m.planStatus.mockReturnValue("trialing");
+        m.send.mockResolvedValue({ sent: false, error: "rate limited" });
+        const attempts: Array<Promise<unknown>> = [];
+        await run({
+            event: { data: { email: "owner@example.test", userName: "Sam", dashboardUrl: "https://app.example.test", organizationId: "org-1" } },
+            step: { sleep: async () => {}, run: (_key, fn) => { const p = fn(); attempts.push(p); return p; } },
+        });
+        // Both tips were attempted; each failing step rejected (after retries) instead of reporting "sent".
+        expect(m.send).toHaveBeenCalledTimes(2);
+        await expect(attempts[0]).rejects.toThrow("rate limited");
+        expect(m.send.mock.calls[0][0].idempotencyKey).toBeUndefined();
     });
 });
 

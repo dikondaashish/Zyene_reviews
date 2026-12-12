@@ -72,14 +72,14 @@ export const competitorWatchBusinessWorker = inngest.createFunction(
         );
 
         for (let i = 0; i < scan.alertEmails.length; i++) {
-            await step.run(`alert-email-${i}`, async () => {
-                try {
-                    await sendCompetitorAlertEmail(scan.alertEmails[i]);
-                } catch (err: unknown) {
-                    // Not rethrown: a retry would email the members who already got it.
-                    logger.error({ err, businessId }, "[competitor-watch] alert email failed:");
-                }
-            });
+            try {
+                // A failed send throws, so the step retries; the idempotency key keeps members who
+                // already got it from a second copy.
+                await step.run(`alert-email-${i}`, () =>
+                    sendCompetitorAlertEmail(scan.alertEmails[i], `competitor-alert/${event.id ?? `${businessId}/${start.startedAt}`}/${i}`));
+            } catch (err: unknown) {
+                logger.error({ err, businessId }, "[competitor-watch] alert email failed after retries:");
+            }
         }
 
         const insightsCreated = await step.run("insights", () =>

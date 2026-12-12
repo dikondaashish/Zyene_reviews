@@ -1,7 +1,9 @@
 import * as z from "zod";
+import { delayedPosPaymentSkipReason, POS_TOKEN_COLUMNS } from "@/services/review-requests/pos-payment-recheck";
 import { logger } from "@/lib/logger";
 import { createAdminClient } from "@/lib/db/supabase/admin";
 import { sendOutboundReviewRequest } from "@/lib/review-requests/send-outbound";
+import { runCloverDelayedSend } from "@/services/clover/run-delayed-send";
 import { getSquareEnvironment } from "@/services/square/config";
 import { sendAndRecordSquarePayment } from "@/services/square/dispatch-payment-send";
 import {
@@ -11,15 +13,17 @@ import {
 
 const sendAt = z.iso.datetime({ offset: true });
 
+const posPaymentFields = {
+    businessId: z.string().min(1),
+    merchantId: z.string().min(1),
+    paymentId: z.string().min(1),
+    sendAt,
+};
+
 /** Payload of `review-request/pos.delayed-send` (validated again when the job runs). */
 export const posDelayedSendSchema = z.discriminatedUnion("source", [
-    z.object({
-        source: z.literal("square"),
-        businessId: z.string().min(1),
-        merchantId: z.string().min(1),
-        paymentId: z.string().min(1),
-        sendAt,
-    }),
+    z.object({ source: z.literal("square"), ...posPaymentFields }),
+    z.object({ source: z.literal("clover"), ...posPaymentFields }),
     z.object({
         source: z.literal("zapier"),
         businessId: z.string().min(1),
@@ -64,6 +68,8 @@ export async function runPosDelayedSend(
         return "sent";
     }
 
+    if (data.source === "clover") return runCloverDelayedSend(data, admin);
+
     const ref = { merchantId: data.merchantId, paymentId: data.paymentId };
     const row = await findSquarePaymentEvent(admin, data.merchantId, data.paymentId);
     if (!row || row.status !== "sending" || row.review_request_id) {
@@ -73,7 +79,7 @@ export async function runPosDelayedSend(
 
     const { data: connection } = await admin
         .from("square_connections")
-        .select("business_id, auto_send_enabled, environment")
+        .select(`business_id, auto_send_enabled, environment, ${POS_TOKEN_COLUMNS}`)
         .eq("merchant_id", data.merchantId)
         .eq("business_id", data.businessId)
         .eq("environment", getSquareEnvironment())
@@ -86,6 +92,12 @@ export async function runPosDelayedSend(
             error_message: "Square was disconnected before the delayed send.",
         });
         return "skipped_disabled";
+    }
+
+    const refunded = await delayedPosPaymentSkipReason(admin, "square", connection, ref);
+    if (refunded) {
+        await patchSquarePaymentEvent(admin, ref, { status: "skipped_guard", error_message: refunded });
+        return "skipped_guard";
     }
 
     return sendAndRecordSquarePayment({

@@ -44,10 +44,10 @@ describe("runMonthlyNewsletter", () => {
     );
 
     const result = await runMonthlyNewsletter(
-      new Date("2026-09-14T13:00:00.000Z"),
+      new Date("2026-09-02T13:00:00.000Z"),
     );
 
-    expect(result).toEqual({ sent: 0, failed: 0, total: 1 });
+    expect(result).toEqual({ sent: 0, failed: 0, total: 1, remaining: 0 });
     expect(mocks.sendEmail).not.toHaveBeenCalled();
   });
 
@@ -89,7 +89,7 @@ describe("runMonthlyNewsletter", () => {
       expect(mocks.sendEmail).toHaveBeenCalledTimes(16);
       await vi.advanceTimersByTimeAsync(1000);
 
-      await expect(run).resolves.toEqual({ sent: 20, failed: 0, total: 20 });
+      await expect(run).resolves.toEqual({ sent: 20, failed: 0, total: 20, remaining: 0 });
     } finally {
       vi.useRealTimers();
     }
@@ -126,7 +126,7 @@ describe("runMonthlyNewsletter", () => {
     try {
       const run = runMonthlyNewsletter(new Date("2026-11-01T16:00:00.000Z"));
       await vi.advanceTimersByTimeAsync(200_000);
-      await expect(run).resolves.toEqual({ sent: 0, failed: 0, total: 1001 });
+      await expect(run).resolves.toEqual({ sent: 0, failed: 0, total: 1001, remaining: 0 });
     } finally {
       vi.useRealTimers();
     }
@@ -138,5 +138,11 @@ describe("runMonthlyNewsletter", () => {
       { edition_key: "2026-11", subscriber_id: "subscriber-1000" },
       expect.anything(),
     );
+  });
+
+  it("sends nothing after the first week of the month", async () => {
+    const result = await runMonthlyNewsletter(new Date("2026-09-08T16:00:00.000Z"));
+    expect(result).toEqual({ sent: 0, failed: 0, total: 0, remaining: 0 });
+    expect(mocks.from).not.toHaveBeenCalled();
   });
 });

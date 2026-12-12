@@ -1,4 +1,5 @@
 import { logger } from "@/lib/logger";
+import { fetchAllReviewRowsPaginated } from "@/lib/reviews/fetch-reviews-paginated";
 import { createAdminClient } from "@/lib/db/supabase/admin";
 export const dynamic = "force-dynamic";
 
@@ -19,11 +20,12 @@ export async function GET(request: Request) {
             // filtering on `active` alone silently evicted each platform the moment it worked.
             // See RECURRING_SYNC_ELIGIBLE_STATUSES. Overlap is prevented downstream by
             // acquire_platform_lock + enforceSyncCooldown, not by this filter.
-            const { data: platforms, error } = await admin
-                .from("review_platforms")
-                .select("id, platform")
-                .in("sync_status", [...RECURRING_SYNC_ELIGIBLE_STATUSES])
-                .in("platform", ["google", "yelp", "facebook"]);
+            // Paged: one select stops at 1,000 rows and the rest would never sync.
+            const { data: platforms, error } = await fetchAllReviewRowsPaginated<{ id: string; platform: string }>(1000, (from, to) =>
+                admin.from("review_platforms").select("id, platform")
+                    .in("sync_status", [...RECURRING_SYNC_ELIGIBLE_STATUSES])
+                    .in("platform", ["google", "yelp", "facebook"])
+                    .order("id").range(from, to));
 
             if (error) {
                 logger.error({ err: error }, "[Cron] Failed to fetch platforms:");
@@ -37,8 +39,9 @@ export async function GET(request: Request) {
             // 3. Dispatch background jobs via Inngest
             if (platforms && platforms.length > 0) {
                 try {
-                    await inngest.send(
-                        platforms.map((p) => ({
+                    // Sent in chunks so a large platform list stays within one request's size.
+                    for (let i = 0; i < platforms.length; i += 500) await inngest.send(
+                        platforms.slice(i, i + 500).map((p) => ({
                             id: `cron:sync-reviews:${occurrenceKey}:${p.id}`,
                             name: "review/sync.platform",
                             data: {

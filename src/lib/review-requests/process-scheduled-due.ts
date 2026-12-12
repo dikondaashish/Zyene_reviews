@@ -20,6 +20,8 @@ export async function processDueScheduledReviewRequests(options: { limit?: numbe
         .eq("status", "queued")
         // Manual schedules and quiet-hours deferrals; campaign rows sleep inside their own worker.
         .is("campaign_id", null)
+        // A deleted campaign's rows lose campaign_id; they are never manual schedules.
+        .neq("trigger_source", "campaign")
         .not("scheduled_for", "is", null)
         .lte("scheduled_for", nowIso)
         .order("scheduled_for", { ascending: true })

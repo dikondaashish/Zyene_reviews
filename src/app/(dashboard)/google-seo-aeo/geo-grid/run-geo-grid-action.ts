@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { isActiveRun } from "@/lib/aeo/stale-run";
 import { z } from "zod";
 
 import { createClient } from "@/lib/db/supabase/server";
@@ -78,7 +79,7 @@ export async function runGeoGridNow(input: unknown): Promise<RunGeoGridResult> {
         .order("created_at", { ascending: false })
         .limit(1)
         .maybeSingle();
-    if (recent?.status === "running") {
+    if (isActiveRun(recent?.status, recent?.created_at)) {
         return { success: false, error: "A geo-grid is already running for this business." };
     }
     if (recent) {

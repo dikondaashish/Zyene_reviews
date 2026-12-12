@@ -5,6 +5,12 @@ export const CUSTOM_TAG_PREFIX = "custom:";
 
 export const MAX_CUSTOM_TAG_CHIPS = 4;
 export const MAX_CUSTOM_TAG_LENGTH = 80;
+/** Most tags one customer can send (presets + custom chips); the track and draft APIs accept this many. */
+export const MAX_SELECTED_TAGS = 20;
+/** Longest single stored tag the APIs accept: an emoji-prefixed business tag or `custom:` + a phrase. */
+export const MAX_STORED_TAG_LENGTH = 200;
+/** Preset picks leave room for every custom chip inside MAX_SELECTED_TAGS. */
+export const MAX_PRESET_TAG_PICKS = MAX_SELECTED_TAGS - MAX_CUSTOM_TAG_CHIPS;
 
 export type TagsForAiResult =
     | { mode: "everything" }
@@ -20,7 +26,8 @@ export function toCustomTagStored(value: string): string {
 
 /** Combine preset selections and customer-entered chips for tracking / AI. */
 export function buildTagsSelected(presetTags: string[], customTags: string[]): string[] {
-    return [...presetTags, ...customTags.map((t) => toCustomTagStored(t))];
+    const custom = customTags.slice(0, MAX_CUSTOM_TAG_CHIPS).map((t) => toCustomTagStored(t));
+    return [...presetTags.slice(0, MAX_SELECTED_TAGS - custom.length), ...custom];
 }
 
 export function tagsForAi(selected: string[]): TagsForAiResult {

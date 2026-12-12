@@ -1,4 +1,5 @@
 import { logger } from "@/lib/logger";
+import { removeStalePlaceActionLinks } from "@/services/google/remove-stale-place-action-links";
 import { createAdminClient } from "@/lib/db/supabase/admin";
 import { getValidGoogleToken } from "./sync-service";
 import { listAllPlaceActionLinks } from "./place-actions";
@@ -45,6 +46,7 @@ export async function syncGbpPlaceActionsForPlatform(
         }
 
         const links = await listAllPlaceActionLinks(accessToken, platform.google_location_id);
+        await removeStalePlaceActionLinks(admin, platformId, new Set(links.map((l) => l.name).filter((n): n is string => Boolean(n))));
         const now = new Date().toISOString();
 
         const rows = await Promise.all(

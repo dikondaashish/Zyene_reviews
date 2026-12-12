@@ -71,8 +71,10 @@ export async function handlePutInboundSettings(request: Request) {
         }
         const admin = createAdminClient();
         if (campaignId) {
-            const { data: campaign } = await admin.from("campaigns").select("id").eq("id", campaignId).eq("business_id", businessId).maybeSingle();
+            const { data: campaign } = await admin.from("campaigns").select("id, channel").eq("id", campaignId).eq("business_id", businessId).maybeSingle();
             if (!campaign) throw new ApiRouteError("Campaign not found", { status: 400 });
+            // Forwarded invoices carry only an email address: an SMS-only campaign would enroll everyone and send nothing.
+            if (campaign.channel === "sms") throw new ApiRouteError("Choose a campaign that sends by email (invoices only give us an email address)", { status: 400 });
         }
         const { data: existing } = await admin.from("business_inbound_addresses").select("address_token").eq("business_id", businessId).maybeSingle();
         const { data: business } = existing ? { data: null } : await admin.from("businesses").select("slug, name").eq("id", businessId).maybeSingle();

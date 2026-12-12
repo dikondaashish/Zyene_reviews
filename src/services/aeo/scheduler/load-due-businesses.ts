@@ -1,4 +1,5 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { selectAllIn, selectAllPaged } from "@/lib/db/select-all-in";
 import type { Database } from "@/lib/db/supabase/database.types";
 import { PLAN_CREDIT_GRANTS_MICRO_USD } from "../billing/billing-constants";
 import { isBusinessDueNow } from "./is-business-due-now";
@@ -33,45 +34,35 @@ const AEO_ELIGIBLE_PLAN_IDS = Object.keys(PLAN_CREDIT_GRANTS_MICRO_USD);
  * real customer credit today.
  */
 export async function loadDueBusinesses(db: Admin, now: Date): Promise<DueBusiness[]> {
-    const { data: orgs, error: orgsError } = await db
-        .from("organizations")
-        .select("id")
-        .in("plan", AEO_ELIGIBLE_PLAN_IDS)
-        .in("plan_status", ["active", "trialing"]);
+    // Every read is paged (and long id lists chunked): one select stops at 1,000 rows, and the
+    // businesses past that would silently never get a scheduled run.
+    const orgs = await selectAllPaged<{ id: string }>("loadDueBusinesses orgs", (from, to) => db
+        .from("organizations").select("id")
+        .in("plan", AEO_ELIGIBLE_PLAN_IDS).in("plan_status", ["active", "trialing"])
+        .order("id").range(from, to));
+    if (orgs.length === 0) return [];
 
-    if (orgsError) throw new Error(`loadDueBusinesses orgs query failed: ${orgsError.message}`);
-    if (!orgs || orgs.length === 0) return [];
+    const grantedOrgs = await selectAllIn<{ organization_id: string }>(orgs.map((o) => o.id),
+        "loadDueBusinesses grant-history", (chunk, from, to) => db
+            .from("aeo_credit_balances").select("organization_id")
+            .in("organization_id", chunk).order("organization_id").range(from, to));
 
-    const { data: grantedOrgs, error: grantedError } = await db
-        .from("aeo_credit_balances")
-        .select("organization_id")
-        .in("organization_id", orgs.map((o) => o.id));
-
-    if (grantedError) throw new Error(`loadDueBusinesses grant-history query failed: ${grantedError.message}`);
-
-    const withGrantHistory = new Set((grantedOrgs ?? []).map((g) => g.organization_id));
+    const withGrantHistory = new Set(grantedOrgs.map((g) => g.organization_id));
     const eligibleOrgIds = orgs.map((o) => o.id).filter((id) => withGrantHistory.has(id));
     if (eligibleOrgIds.length === 0) return [];
 
-    const { data: businesses, error: businessesError } = await db
-        .from("businesses")
-        .select("id, organization_id")
-        .in("organization_id", eligibleOrgIds);
+    const businesses = await selectAllIn<{ id: string; organization_id: string }>(eligibleOrgIds,
+        "loadDueBusinesses businesses", (chunk, from, to) => db
+            .from("businesses").select("id, organization_id")
+            .in("organization_id", chunk).order("id").range(from, to));
+    if (businesses.length === 0) return [];
 
-    if (businessesError) {
-        throw new Error(`loadDueBusinesses businesses query failed: ${businessesError.message}`);
-    }
-    if (!businesses || businesses.length === 0) return [];
+    const activePrompts = await selectAllIn<{ id: string; business_id: string }>(businesses.map((b) => b.id),
+        "loadDueBusinesses prompts", (chunk, from, to) => db
+            .from("aeo_prompts").select("id, business_id")
+            .eq("is_active", true).in("business_id", chunk).order("id").range(from, to));
 
-    const { data: activePrompts, error: promptsError } = await db
-        .from("aeo_prompts")
-        .select("business_id")
-        .eq("is_active", true)
-        .in("business_id", businesses.map((b) => b.id));
-
-    if (promptsError) throw new Error(`loadDueBusinesses prompts query failed: ${promptsError.message}`);
-
-    const withActivePrompts = new Set((activePrompts ?? []).map((p) => p.business_id));
+    const withActivePrompts = new Set(activePrompts.map((p) => p.business_id));
 
     return businesses
         .filter((b) => withActivePrompts.has(b.id))

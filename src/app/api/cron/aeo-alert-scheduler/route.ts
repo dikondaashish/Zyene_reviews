@@ -1,6 +1,7 @@
 export const dynamic = "force-dynamic";
 
 import { NextResponse } from "next/server";
+import { selectAllIn, selectAllPaged } from "@/lib/db/select-all-in";
 import { logger } from "@/lib/logger";
 import { createAdminClient } from "@/lib/db/supabase/admin";
 import { inngest } from "@/services/inngest/client";
@@ -28,32 +29,21 @@ export async function GET(request: Request) {
     return runCronJob(request, { name: "aeo-alert-scheduler", cadence: "daily" }, async ({ occurrenceKey }) => {
         try {
             const admin = createAdminClient();
-            const { data: orgs, error: orgsError } = await admin
-                .from("organizations")
-                .select("id")
-                .in("plan", AEO_ELIGIBLE_PLAN_IDS)
-                .in("plan_status", ["active", "trialing"]);
-
-            if (orgsError) throw new Error(orgsError.message);
-            if (!orgs || orgs.length === 0) {
+            // Paged (and chunked): one select stops at 1,000 rows and later businesses got no check.
+            const orgs = await selectAllPaged<{ id: string }>("aeo-alert-scheduler orgs", (from, to) => admin
+                .from("organizations").select("id")
+                .in("plan", AEO_ELIGIBLE_PLAN_IDS).in("plan_status", ["active", "trialing"])
+                .order("id").range(from, to));
+            const businesses = await selectAllIn<{ id: string; organization_id: string }>(orgs.map((o) => o.id),
+                "aeo-alert-scheduler businesses", (chunk, from, to) => admin
+                    .from("businesses").select("id, organization_id")
+                    .in("organization_id", chunk).order("id").range(from, to));
+            if (businesses.length === 0) {
                 return NextResponse.json({ success: true, dispatched: 0 });
             }
 
-            const { data: businesses, error: bizError } = await admin
-                .from("businesses")
-                .select("id, organization_id")
-                .in(
-                    "organization_id",
-                    orgs.map((o) => o.id),
-                );
-
-            if (bizError) throw new Error(bizError.message);
-            if (!businesses || businesses.length === 0) {
-                return NextResponse.json({ success: true, dispatched: 0 });
-            }
-
-            await inngest.send(
-                businesses.map((b) => ({
+            for (let i = 0; i < businesses.length; i += 500) await inngest.send(
+                businesses.slice(i, i + 500).map((b) => ({
                     id: `cron:aeo-alert-scheduler:${occurrenceKey}:${b.id}`,
                     name: "aeo/alert-check.requested" as const,
                     data: { businessId: b.id, organizationId: b.organization_id },

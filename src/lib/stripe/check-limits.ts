@@ -54,10 +54,12 @@ export async function checkLimit(
         return { allowed: false, current: 0, max: 0, remaining: 0 };
     }
 
+    // Deleted (archived) locations no longer use a plan slot or raise per-location allowances.
     const { count: businessCountRaw, error: countError } = await supabase
         .from("businesses")
         .select("*", { count: "exact", head: true })
-        .eq("organization_id", organizationId);
+        .eq("organization_id", organizationId)
+        .neq("status", "archived");
     if (countError || businessCountRaw === null) return DENIED;
 
     const businessCount = businessCountRaw ?? 0;
@@ -100,9 +102,11 @@ export async function checkLimit(
             break;
         }
         case "smart_replies":
+            // Customer AI review drafts: per location on Professional, like the request allowances.
             max = subscriptionIsActive
                 ? (org.max_ai_replies_per_month ?? 0)
                 : FREE_LIMITS.smartRepliesPerMonth;
+            if (max !== -1) max *= mult;
             break;
         default:
             max = 0;

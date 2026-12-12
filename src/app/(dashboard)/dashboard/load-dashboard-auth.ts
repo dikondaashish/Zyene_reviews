@@ -1,4 +1,5 @@
 import { createClient } from "@/lib/db/supabase/server";
+import { loadRequestAllowanceUsage } from "@/lib/dashboard/request-allowance-usage";
 import { redirect } from "next/navigation";
 import type { User } from "@supabase/supabase-js";
 import { getActiveBusinessId, getGoogleQaUnavailableForActiveBusiness } from "@/lib/auth/business-context";
@@ -25,6 +26,7 @@ export type DashboardAuthContext = {
     planAllowsAiReplies: boolean;
     isPaidPlan: boolean;
     maxRequestsPerMonth: number;
+    requestsUsedThisMonth: number;
     googlePlatform: ReviewPlatformRow | undefined;
     isGoogleConnected: boolean;
     googleQaUnavailable: boolean;
@@ -44,7 +46,7 @@ export async function loadDashboardAuth(): Promise<DashboardAuthContext> {
         redirect("/login");
     }
 
-    const { business: activeBiz, organization, businesses: allBusinesses } =
+    const { business: activeBiz, organization } =
         await getActiveBusinessId();
 
     const business = (activeBiz || {
@@ -65,9 +67,8 @@ export async function loadDashboardAuth(): Promise<DashboardAuthContext> {
         (organization as { plan_status?: string | null } | null)?.plan_status ?? null,
     );
 
-    const totalOrgLimit = isPaidPlan ? (organization?.max_review_requests_per_month || 5000) : 0;
-    const businessCount = Math.max(allBusinesses.length, 1);
-    const maxRequestsPerMonth = Math.floor(totalOrgLimit / businessCount);
+    // Same allowance the send path enforces (free plans included), so the warning matches reality.
+    const requestAllowance = await loadRequestAllowanceUsage(organization?.id);
 
     const googlePlatform = business.review_platforms?.find(
         (p: ReviewPlatformRow) => p.platform === "google",
@@ -102,7 +103,8 @@ export async function loadDashboardAuth(): Promise<DashboardAuthContext> {
         organization,
         planAllowsAiReplies,
         isPaidPlan,
-        maxRequestsPerMonth,
+        maxRequestsPerMonth: requestAllowance.max,
+        requestsUsedThisMonth: requestAllowance.used,
         googlePlatform,
         isGoogleConnected,
         googleQaUnavailable,

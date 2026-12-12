@@ -1,4 +1,5 @@
 import { logger } from "@/lib/logger";
+import { fetchAllReviewRowsPaginated } from "@/lib/reviews/fetch-reviews-paginated";
 import { createAdminClient } from "@/lib/db/supabase/admin";
 export const dynamic = "force-dynamic";
 
@@ -21,11 +22,11 @@ export async function GET(request: Request) {
             const admin = createAdminClient();
 
             // 1. Fetch campaigns that have follow-ups enabled
-            const { data: campaigns, error: campaignError } = await admin
-                .from("campaigns")
-                .select("id, follow_up_enabled, follow_up_delay_hours, channel, follow_up_template, businesses (id, name, logo_url)")
-                .eq("status", "active")
-                .eq("follow_up_enabled", true);
+            // Paged: one select stops at 1,000 rows. Only the id is used below.
+            const { data: campaigns, error: campaignError } = await fetchAllReviewRowsPaginated<{ id: string }>(1000, (from, to) =>
+                admin.from("campaigns").select("id")
+                    .eq("status", "active").eq("follow_up_enabled", true)
+                    .order("id").range(from, to));
 
             if (campaignError) throw campaignError;
 
@@ -40,8 +41,8 @@ export async function GET(request: Request) {
             }
 
             // 2. Dispatch background jobs via Inngest
-            await inngest.send(
-                campaigns.map((c) => ({
+            for (let i = 0; i < campaigns.length; i += 500) await inngest.send(
+                campaigns.slice(i, i + 500).map((c) => ({
                     id: `cron:follow-up:${occurrenceKey}:${c.id}`,
                     name: "cron/follow-up.campaign",
                     data: { campaignId: c.id },

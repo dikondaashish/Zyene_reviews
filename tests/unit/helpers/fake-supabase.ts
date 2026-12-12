@@ -12,6 +12,8 @@ export type FakeDb = {
     tables: Record<string, Row[]>;
     unique: Record<string, string[][]>;
     client: SupabaseClient;
+    /** Emulates PostgREST's `max-rows` cap on every select (unset = unlimited). */
+    maxRows?: number;
 };
 
 let idCounter = 0;
@@ -29,6 +31,7 @@ class Query {
     private payload: Row[] = [];
     private patch: Row = {};
     private limitN: number | null = null;
+    private rangeFrom = 0;
     private headCount = false;
     private upsertOpts: { onConflict?: string; ignoreDuplicates?: boolean } = {};
 
@@ -53,6 +56,7 @@ class Query {
     not(col: string, op: string, val: unknown) {
         if (op === "in") { const list = String(val).replace(/[()]/g, "").split(","); this.filters.push((r) => !list.includes(String(r[col]))); }
         if (op === "is") this.filters.push((r) => (r[col] ?? null) !== val);
+        if (op === "like") { const re = new RegExp(`^${String(val).replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/%/g, ".*")}$`); this.filters.push((r) => !re.test(String(r[col] ?? ""))); }
         return this;
     }
     or(expr: string) {
@@ -66,8 +70,10 @@ class Query {
         }));
         return this;
     }
+    contains(col: string, vals: unknown[]) { this.filters.push((r) => Array.isArray(r[col]) && vals.every((v) => (r[col] as unknown[]).includes(v))); return this; }
     order() { return this; }
     limit(n: number) { this.limitN = n; return this; }
+    range(from: number, to: number) { this.rangeFrom = from; this.limitN = to - from + 1; return this; }
     single() { return this.run().then((res) => ({ ...res, data: Array.isArray(res.data) ? res.data[0] ?? null : res.data, error: res.error ?? (Array.isArray(res.data) && !res.data.length ? { code: "PGRST116" } : null) })); }
     maybeSingle() { return this.run().then((res) => ({ ...res, data: Array.isArray(res.data) ? res.data[0] ?? null : res.data })); }
     then<T>(resolve: (value: { data: unknown; error: unknown; count?: number }) => T, reject?: (e: unknown) => T) { return this.run().then(resolve, reject); }
@@ -81,7 +87,8 @@ class Query {
     private async run(): Promise<{ data: unknown; error: { code?: string; message?: string } | null; count?: number }> {
         if (this.op === "select") {
             const found = this.matches();
-            const limited = this.limitN == null ? found : found.slice(0, this.limitN);
+            const cap = Math.min(this.limitN ?? Infinity, this.db.maxRows ?? Infinity);
+            const limited = found.slice(this.rangeFrom, this.rangeFrom + cap);
             return { data: this.headCount ? null : limited.map((r) => ({ ...r })), error: null, count: found.length };
         }
         if (this.op === "insert" || this.op === "upsert") {

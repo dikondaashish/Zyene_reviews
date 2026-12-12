@@ -30,6 +30,12 @@ export async function storeSquareConnection(args: {
         encRefresh = data;
     }
 
+    // Reconnecting the same merchant to the same business keeps the owner's auto-send choice.
+    const { data: previous } = await admin.from("square_connections").select("auto_send_enabled")
+        .eq("business_id", businessId).eq("merchant_id", merchantId).eq("environment", environment)
+        .is("disconnected_at", null).maybeSingle();
+    const keepAutoSend = previous?.auto_send_enabled === true;
+
     // One merchant ↔ one business. Clear prior link for this business or this merchant+env
     // so reconnect / switch-business does not hit unique (merchant_id, environment).
     const { error: delBizErr } = await admin
@@ -55,7 +61,7 @@ export async function storeSquareConnection(args: {
         connected_at: new Date().toISOString(),
         updated_at: new Date().toISOString(),
         last_error: null,
-        auto_send_enabled: false,
+        auto_send_enabled: keepAutoSend,
         disconnected_at: null,
     };
 

@@ -16,6 +16,7 @@ type Props = Pick<
     | "newReviews30d"
     | "requestsThisMonth"
     | "maxRequestsPerMonth"
+    | "requestsUsedThisMonth"
     | "isPaidPlan"
 >;
 
@@ -38,7 +39,7 @@ export function DashboardViewStatCards(props: Props) {
     const d = dict.dashboard;
     const ratingDelta = Math.round(props.averageRatingTrend * 10) / 10;
     const reviewsPct = Math.round(props.totalReviewsTrend);
-    const usageShare = props.maxRequestsPerMonth > 0 ? props.requestsThisMonth / props.maxRequestsPerMonth : 0;
+    const usageShare = props.maxRequestsPerMonth > 0 ? props.requestsUsedThisMonth / props.maxRequestsPerMonth : 0;
 
     return (
         <section aria-labelledby="reputation-title" data-tour-target="tour-stats" className="overflow-hidden rounded-xl border bg-card">
@@ -93,7 +94,7 @@ export function DashboardViewStatCards(props: Props) {
             </div>
             {usageShare >= 0.8 && (
                 <p className="flex flex-wrap items-center gap-x-3 gap-y-1 border-t border-border px-5 py-3 text-xs text-foreground sm:px-6">
-                    {d.usage_warning.replace("{used}", fmt(props.requestsThisMonth)).replace("{max}", fmt(props.maxRequestsPerMonth))}
+                    {d.usage_warning.replace("{used}", fmt(props.requestsUsedThisMonth)).replace("{max}", fmt(props.maxRequestsPerMonth))}
                     {!props.isPaidPlan && (
                         <Link href="/settings/billing" className="font-medium text-primary hover:underline">{d.upgrade_prompt || "Upgrade"}</Link>
                     )}
