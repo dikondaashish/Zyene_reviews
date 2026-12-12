@@ -165,14 +165,9 @@ export const BLOG_IMAGES: Record<string, ContentImage> = {
         src: "/images/blog/nicejob_alternative_review_management_software.jpg", alt: "Service business owner reviewing NiceJob alternative reputation software dashboard showing automated review sequences and private recovery tickets",
         width: 1200, height: 675, caption: "Modern reputation platforms pair review generation with private service recovery channels.",
     },
-    "how-to-fix-suspended-google-business-profile": {
-        src: "/images/blog/google_business_profile_suspended_dashboard.jpg", alt: "Business owner viewing a suspended Google Business Profile dashboard with red policy alert and appeal submission button",
-        width: 1200, height: 675, caption: "Google Business Profile suspensions require a calm, evidence-based audit before submitting an appeal.",
-    },
-    "how-do-you-reply-to-a-google-review": {
-        src: "/images/blog/replying_to_google_review_laptop_dashboard.jpg", alt: "Storefront business owner typing an owner response to a customer review in Google Business Profile manager on a laptop",
-        width: 1200, height: 675, caption: "Replying directly through your Google Business Profile dashboard demonstrates attentive customer care.",
-    },
+    "how-to-fix-suspended-google-business-profile": { src: "/images/blog/google_business_profile_suspended_dashboard.jpg", alt: "Business owner viewing a suspended Google Business Profile dashboard with red policy alert and appeal submission button", width: 1200, height: 675, caption: "Google Business Profile suspensions require a calm, evidence-based audit before submitting an appeal." },
+    "how-do-you-reply-to-a-google-review": { src: "/images/blog/replying_to_google_review_laptop_dashboard.jpg", alt: "Storefront business owner typing an owner response to a customer review in Google Business Profile manager on a laptop", width: 1200, height: 675, caption: "Replying directly through your Google Business Profile dashboard demonstrates attentive customer care." },
+    "review-recency-why-new-reviews-matter": { src: "/images/blog/review_recency_velocity_2027.jpg", alt: "Business owner tracking steady weekly Google review velocity and recent 5-star timestamps on a laptop", width: 1200, height: 675, caption: "Consistent weekly review velocity signals active trust to both local shoppers and AI discovery engines." },
     "google-business-profile-verification-guide": { src: "/images/blog/google_business_profile_verification_dashboard.jpg", alt: "Laptop screen displaying Google Business Profile verification methods dashboard with video recording highlighted", width: 1200, height: 675, caption: "Google dynamically assigns verification options based on industry risk score and physical footprint." },
     "auto-repair-shop-seo-playbook": { src: "/images/blog/auto_repair_google_reviews.jpg", alt: "Service advisor handing car keys to satisfied customer over counter next to Google review QR code stand", width: 1200, height: 675, caption: "In-person checkout interactions paired with countertop QR and NFC stands capture reviews at peak satisfaction." },
     "is-sms-or-email-better-for-review-requests": { src: "/images/blog/sms_vs_email_review_requests.jpg", alt: "Small business desk comparing an SMS review request on a smartphone against an email review request on a laptop", width: 1200, height: 675, caption: "SMS reaches customers immediately on mobile, while email provides space for branded context and longer B2B follow-ups." },

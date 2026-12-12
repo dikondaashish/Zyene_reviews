@@ -118,7 +118,7 @@ export const howToGetMoreGoogleReviewsHairSalonPost: BlogPostSource = {
                 "Ask every client the same way: Asking only clients who gush is review gating, which breaks Google's policy (/blog/google-review-policy-update-2026).",
                 "Don't offer discounts or freebies: '10% off your next cut for a 5-star review' and raffle giveaways violate Google's incentive rules.",
                 "Let clients mention stylists organically: It's great when clients name their stylist naturally, but never ask them to include a staff member's name.",
-                "Keep reviews coming all year: A steady weekly flow via automated requests looks far more trustworthy than sudden bursts (/blog/how-reviews-impact-local-map-pack-ranking).",
+                "Keep reviews coming all year: A steady weekly flow via automated requests looks far more trustworthy than sudden bursts (/blog/review-recency-why-new-reviews-matter).",
             ],
         },
         { type: "h2", text: "5. Reply to every review & handle unhappy clients calmly" },
