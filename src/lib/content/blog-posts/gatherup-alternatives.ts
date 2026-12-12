@@ -8,7 +8,7 @@ export const gatherupAlternativesPost: BlogPostSource = {
     pillar: "competitor-analysis",
     pillarLabel: "Competitor Analysis",
     publishedAt: "2026-12-10",
-    dateModified: "2026-12-10",
+    dateModified: "2026-12-11",
     author: { name: "Derek Halvorsen", role: "Local Marketing & SaaS Comparison Analyst" },
     metaTitle: "5 GatherUp Alternatives for Local Businesses (2027)",
     metaDescription:
@@ -41,11 +41,11 @@ export const gatherupAlternativesPost: BlogPostSource = {
         },
         {
             question: "How much does GatherUp cost compared to Zyene Reviews?",
-            answer: "GatherUp lists single-location Small Business plans at $99/month (300 SMS and 3,000 email credits) and Multi Location at $60/location/month for 2–10 locations. Zyene Reviews Starter is $29.99/month (1 location) and Professional is $59.99/month (up to 3 locations).",
+            answer: "GatherUp lists one location at $124/month on month-to-month billing, or $99/month with an annual commitment (300 SMS and 3,000 email credits), and 2–10 locations at $75 per location month to month or $60 on annual. Zyene Reviews Starter is $29.99/month (1 location) and Professional is $59.99/month (up to 3 locations).",
         },
         {
             question: "Does GatherUp include competitor tracking on its base plan?",
-            answer: "GatherUp lists competitor monitoring under its separate Review Defense add-on, whose prices are not published on the main pricing page. Zyene Reviews includes competitor tracking in its standard paid plans.",
+            answer: "GatherUp lists competitor monitoring under its separate Review Defense add-on, which starts at $45 per location per month and requires an annual commitment. Zyene Reviews includes competitor tracking in its standard paid plans.",
         },
         {
             question: "When should a business stay with GatherUp instead of switching?",
@@ -64,22 +64,22 @@ export const gatherupAlternativesPost: BlogPostSource = {
         { type: "h2", text: "What are the best GatherUp alternatives?" },
         {
             type: "p",
-            text: "GatherUp is a solid survey-first reputation tool, especially for agencies monitoring 100+ review sites. However, single-location owners and growing multi-location teams often look for GatherUp alternatives when $99/month per storefront feels steep, 300 SMS credits run short, or competitor tracking requires an extra add-on:",
+            text: "GatherUp is a solid survey-first reputation tool, especially for agencies monitoring 100+ review sites. However, single-location owners and growing multi-location teams often look for GatherUp alternatives when $124/month per storefront ($99 on annual billing) feels steep, 300 SMS credits run short, or competitor tracking requires an extra add-on:",
         },
         {
             type: "ul",
             items: [
                 "Zyene Reviews: Review-first workspace with 500–700 SMS/location, AI replies, private feedback, and competitor tracking ($29.99/mo).",
-                "NiceJob: Automated review and referral campaigns with native Jobber and Housecall Pro connectors ($75/mo Starter).",
+                "NiceJob: Automated review and referral campaigns with native Jobber and Housecall Pro connectors ($95/mo Starter).",
                 "Prosperly: Managed review and customer-referral platform for law and insurance teams ($119/mo Core + $299 setup).",
                 "Birdeye: Enterprise suite combining reviews, directory listings, webchat, and surveys (custom quote).",
-                "Podium: Unified two-way texting, VoIP phones, and card payments alongside reviews (custom quote).",
+                "Podium: Unified two-way texting, VoIP phones, and card payments alongside reviews (Core listed at $399/month).",
             ],
         },
         { type: "h2", text: "Why do local businesses look for an alternative to GatherUp?" },
         {
             type: "p",
-            text: "Three practical gaps push local teams to explore alternatives to GatherUp: entry pricing ($99/month for one location), a 300-SMS monthly ceiling per location (when SMS converts far faster than email for local services), and gated competitor monitoring inside the separate Review Defense add-on. Teams that prioritize Google Maps growth over NPS surveys often get higher ROI from a streamlined review platform.",
+            text: "Three practical gaps push local teams to explore alternatives to GatherUp: entry pricing ($124/month for one location, or $99 on an annual plan), a 300-SMS monthly ceiling per location (when SMS converts far faster than email for local services), and gated competitor monitoring inside the separate Review Defense add-on. Teams that prioritize Google Maps growth over NPS surveys often get higher ROI from a streamlined review platform.",
         },
         {
             type: "image",
@@ -101,16 +101,16 @@ export const gatherupAlternativesPost: BlogPostSource = {
             table: {
                 headers: ["Tool", "Starting Price", "Monthly Allowance", "AI Replies", "Competitor Tracking", "Best For", "Contract Terms"],
                 rows: [
-                    ["GatherUp", "$99/mo (1 loc); $60/loc (2–10)", "300 SMS + 3,000 email", "Included on all plans", "Review Defense add-on", "100+ site monitoring & NPS surveys", "Monthly or annual"],
+                    ["GatherUp", "$124/mo (1 loc), $99 annual; from $60/loc (2–10, annual)", "300 SMS + 3,000 email", "Included on all plans", "Review Defense add-on (from $45/loc, annual)", "100+ site monitoring & NPS surveys", "Month to month or annual"],
                     ["Zyene Reviews", "$29.99/mo (1 loc); $59.99 (3 locs)", "500–700 SMS + email/loc", "Included on all plans", "Included in paid plans", "Google reviews, AI replies & SMB ROI", "Monthly or annual; cancel anytime"],
-                    ["NiceJob", "$75/mo (Starter)", "SMS & email (unpublished)", "Pro only ($125/mo)", "Pro only ($125/mo)", "Home services on Jobber/Housecall", "No contract (1 loc)"],
+                    ["NiceJob", "$95/mo (Starter)", "SMS & email (unpublished)", "Pro only ($135/mo)", "Pro only ($135/mo)", "Home services on Jobber/Housecall", "No contract (1 loc)"],
                     ["Prosperly", "$119/mo + $299 setup", "Not published", "Ultimate only ($179/mo)", "Not listed", "Law & insurance referral programs", "Month-to-month; cancel anytime"],
-                    ["Birdeye", "Custom quote (~$299–$449/mo)", "Set in quote", "AI reply agent", "Separate product", "Multi-state enterprise listings", "Custom contract"],
-                    ["Podium", "Custom quote (~$399/mo+)", "Not published", "AI Employee add-on", "Not listed", "Teams bundling phones & payments", "Quote-based"],
+                    ["Birdeye", "Custom quote (~$299–$449/mo reported)", "Set in quote", "AI reply agent", "Competitors add-on", "Multi-state enterprise listings", "Not published"],
+                    ["Podium", "Core $399/mo; Pro $599/mo", "Bulk messages: 250 credits/mo on Core", "AI responses on Core; AI Employee add-on", "Not listed", "Teams bundling phones & payments", "Sold through sales (terms not published)"],
                 ],
             },
         },
-        { type: "p", text: "Prices checked 10 Dec 2026 from each vendor's published pricing and product pages." },
+        { type: "p", text: "Prices checked December 9, 2026 from each vendor's pricing and product pages. Birdeye does not publish prices, so its range is a third-party report." },
         {
             type: "cta",
             text: "Compare all Zyene Reviews plans side by side—or book a demo for multi-location teams.",
@@ -126,7 +126,7 @@ export const gatherupAlternativesPost: BlogPostSource = {
         { type: "h3", text: "2. NiceJob" },
         {
             type: "p",
-            text: "NiceJob fits home-service contractors using Jobber or Housecall Pro who want social auto-posting and referral widgets. Starter is $75/month, though AI replies and competitor tracking require upgrading to Pro at $125/month.",
+            text: "NiceJob fits home-service contractors using Jobber or Housecall Pro who want social auto-posting and referral widgets. Starter is $95/month, though AI replies and competitor tracking require upgrading to Pro at $135/month.",
         },
         { type: "h3", text: "3. Prosperly" },
         {
@@ -136,7 +136,7 @@ export const gatherupAlternativesPost: BlogPostSource = {
         { type: "h3", text: "4. Birdeye & Podium" },
         {
             type: "p",
-            text: "Birdeye and Podium serve larger teams needing enterprise directory listings, webchat, VoIP phones, or card payments under custom sales quotes—typically $299–$449+/month per location.",
+            text: "Birdeye and Podium serve larger teams needing directory listings, webchat, VoIP phones, or card payments. Birdeye sells by custom quote (third parties report roughly $299–$449 per location a month), and Podium lists Core at $399/month through its sales team.",
         },
         {
             type: "image",

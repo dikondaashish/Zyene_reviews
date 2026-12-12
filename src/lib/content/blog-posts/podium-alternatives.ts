@@ -8,7 +8,7 @@ export const podiumAlternativesPost: BlogPostSource = {
     pillar: "competitor-analysis",
     pillarLabel: "Competitor Analysis",
     publishedAt: "2026-12-08",
-    dateModified: "2026-12-08",
+    dateModified: "2026-12-11",
     author: { name: "Graham Whitaker", role: "Local SaaS & Reputation Platform Analyst" },
     metaTitle: "5 Podium Alternatives for Local Businesses (2027)",
     metaDescription:
@@ -41,11 +41,11 @@ export const podiumAlternativesPost: BlogPostSource = {
         },
         {
             question: "What is cheaper than Podium for a small local business?",
-            answer: "Several published-price platforms cost less than Podium's reported ~$399/month starting quote. Zyene Reviews starts at $29.99/month for one location, NiceJob Starter starts at $75/month, GatherUp starts at $99/month, and Prosperly Core starts at $119/month plus a $299 setup fee.",
+            answer: "Several platforms cost less than Podium's listed $399/month Core plan. Zyene Reviews starts at $29.99/month for one location, NiceJob Starter starts at $95/month, GatherUp starts at $124/month ($99 on annual billing), and Prosperly Core starts at $119/month plus a $299 setup fee.",
         },
         {
             question: "Does Podium have a contract?",
-            answer: "Podium does not publish standard list prices or contract terms on its pricing page; plans are finalized via sales quotes. Industry pricing analyses commonly report 12-month agreements with auto-renewal clauses requiring 30 days' prior written notice—always verify your exact signed order form.",
+            answer: "Podium lists Core at $399/month and Pro at $599/month, but its pricing page does not state a minimum term, renewal terms or a cancellation policy, and every plan is bought through its sales team. Confirm all three in your signed order form.",
         },
         {
             question: "Can I switch from Podium mid-contract?",
@@ -70,8 +70,8 @@ export const podiumAlternativesPost: BlogPostSource = {
             type: "ul",
             items: [
                 "Zyene Reviews: Review-focused workspace with SMS/email requests, AI replies, private feedback, and competitor tracking ($29.99/mo).",
-                "NiceJob: Automated review and referral campaigns with native Jobber and Housecall Pro connectors ($75/mo Starter).",
-                "GatherUp: Broad monitoring across 100+ review sites plus built-in NPS customer surveys ($99/mo).",
+                "NiceJob: Automated review and referral campaigns with native Jobber and Housecall Pro connectors ($95/mo Starter).",
+                "GatherUp: Broad monitoring across 100+ review sites plus built-in NPS customer surveys ($124/mo, or $99 on annual billing).",
                 "Prosperly: Managed review and customer-referral platform tailored to law firms and insurance agencies ($119/mo Core).",
                 "Birdeye: Enterprise suite combining reviews, directory listings, webchat, and surveys (custom quote).",
             ],
@@ -79,7 +79,7 @@ export const podiumAlternativesPost: BlogPostSource = {
         { type: "h2", text: "Why do businesses look for a Podium alternative?" },
         {
             type: "p",
-            text: "Most local owners start comparing alternatives to Podium for three practical reasons: quote-gated pricing that scales quickly per location, multi-month contract commitments with renewal windows, and bundled communication features (VoIP phones, webchat, card readers) they never deploy. When your team mainly wants steady Google review requests and fast replies, paying for an all-in-one phone and payments suite often feels oversized.",
+            text: "Most local owners start comparing alternatives to Podium for three practical reasons: a $399/month starting price bought through a sales call, contract terms that are not published, and bundled communication features (VoIP phones, webchat, card readers) they never deploy. When your team mainly wants steady Google review requests and fast replies, paying for an all-in-one phone and payments suite often feels oversized.",
         },
         {
             type: "image",
@@ -101,16 +101,16 @@ export const podiumAlternativesPost: BlogPostSource = {
             table: {
                 headers: ["Tool", "Starting Price", "Review Requests", "AI Replies", "Texting", "Monitoring", "Best For", "Contract Terms"],
                 rows: [
-                    ["Podium", "Custom quote (~$399/mo+ reported)", "SMS & email", "AI Employee add-on", "Full 2-way inbox", "Google, FB, industry sites", "Teams bundling phones & payments", "Quote-based (terms not published)"],
+                    ["Podium", "Core $399/mo; Pro $599/mo", "SMS & email", "AI responses on Core; AI Employee add-on", "Full 2-way inbox", "Google, FB, industry sites", "Teams bundling phones & payments", "Sold through sales (terms not published)"],
                     ["Zyene Reviews", "$29.99/mo", "500 SMS + 500 email (Starter)", "Included on all plans", "Outbound review SMS", "Google, Facebook, Yelp", "Review growth, AI replies & SMB ROI", "Monthly or annual; cancel anytime"],
-                    ["NiceJob", "$75/mo (Starter)", "SMS & email", "Pro only ($125/mo)", "2-way inbox (Pro)", "Google, FB & microsite", "Home services on Jobber/Housecall", "No contract (1 loc); multi-loc contract"],
-                    ["GatherUp", "$99/mo (1 loc)", "300 SMS + 3,000 email", "Included on all plans", "Outbound SMS + surveys", "100+ review sites", "NPS surveys & broad site tracking", "Monthly or annual; terms not published"],
+                    ["NiceJob", "$95/mo (Starter)", "SMS & email", "Pro only ($135/mo)", "Not listed on its pricing page", "Google, FB & microsite", "Home services on Jobber/Housecall", "No contract (1 loc); multi-loc contract"],
+                    ["GatherUp", "$124/mo (1 loc); $99 annual", "300 SMS + 3,000 email", "Included on all plans", "Outbound SMS + surveys", "100+ review sites", "NPS surveys & broad site tracking", "Month to month or annual"],
                     ["Prosperly", "$119/mo + $299 setup", "SMS & email", "Ultimate only ($179/mo)", "Included", "Google & major sites", "Law & insurance referral programs", "Month-to-month; cancel anytime"],
-                    ["Birdeye", "Custom quote (~$299–$449/mo)", "Quote-based", "AI reply agent", "Unified inbox", "Google, FB, Yelp, Apple", "Multi-state enterprise listings", "Custom contract across products"],
+                    ["Birdeye", "Custom quote (~$299–$449/mo)", "Quote-based", "AI reply agent", "Unified inbox", "Google, FB, Yelp, Apple", "Multi-state enterprise listings", "Not published"],
                 ],
             },
         },
-        { type: "p", text: "Prices checked 8 Dec 2026 from each vendor's pricing and product pages (and published third-party quote ranges where list prices are undisclosed)." },
+        { type: "p", text: "Prices checked December 9, 2026 from each vendor's pricing and product pages. Birdeye does not publish prices, so its range is a third-party report." },
         {
             type: "cta",
             text: "Compare all Zyene Reviews plans side by side—or book a demo for multi-location teams.",
@@ -126,17 +126,17 @@ export const podiumAlternativesPost: BlogPostSource = {
         { type: "h3", text: "Birdeye" },
         {
             type: "p",
-            text: "Birdeye excels at directory listings management, 3,000+ integrations, and enterprise surveys under one roof. Like Podium, it uses custom sales quotes (often reported around $299–$449/location/month) rather than self-serve pricing, so it suits larger multi-location organizations more than budget-conscious single shops (see Birdeye vs Podium at /blog/birdeye-vs-podium).",
+            text: "Birdeye excels at directory listings management, 3,000+ integrations, and enterprise surveys under one roof. It sells by custom quote (third parties report roughly $299–$449 per location a month) rather than self-serve pricing, so it suits larger multi-location organizations more than budget-conscious single shops (see Birdeye vs Podium at /blog/birdeye-vs-podium).",
         },
         { type: "h3", text: "NiceJob" },
         {
             type: "p",
-            text: "NiceJob shines for home-service businesses using Jobber or Housecall Pro, adding social auto-posting and referral widgets. However, AI review replies and competitor tracking require the $125/month Pro tier rather than $75/month Starter, and it lacks Podium's payment terminals.",
+            text: "NiceJob shines for home-service businesses using Jobber or Housecall Pro, adding social auto-posting and referral widgets. However, AI review replies and competitor tracking require the $135/month Pro tier rather than $95/month Starter, and it lacks Podium's payment terminals.",
         },
         { type: "h3", text: "GatherUp" },
         {
             type: "p",
-            text: "GatherUp stands out for monitoring 100+ niche review sites and running built-in NPS surveys, with AI replies included from $99/month (or $60/location for 2–10 locations). It falls short of Podium if you need full two-way customer texting, phones, or payment links.",
+            text: "GatherUp stands out for monitoring 100+ niche review sites and running built-in NPS surveys, with AI replies included from $124/month for one location, or $99 on annual billing (2–10 locations from $60 per location on annual). It falls short of Podium if you need full two-way customer texting, phones, or payment links.",
         },
         { type: "h3", text: "Prosperly" },
         {

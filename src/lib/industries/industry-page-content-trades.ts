@@ -122,10 +122,6 @@ export const TRADES_PAGE_CONTENT: Record<string, IndustryPageContent> = {
                 eyebrow: "Integrations, proof & pricing",
                 heading: "Dispatch integrations, customer proof, and transparent pricing",
                 intro: "Zyene Reviews connects with HVAC dispatch and booking workflows via webhooks (such as a Zapier step when a job closes), our REST API, and Square payment triggers (in early access). Zyene does not currently offer native connectors for ServiceTitan, Housecall Pro, or Jobber. Starter pricing is $29.99/month for one location (as of November 2026; 7-day trial, card required; monthly or annual billing with no annual contract).",
-                items: [
-                    "TODO (Dispatch Integrations): Add native dispatch connectors only if/when shipped.",
-                    "TODO (Customer Proof): Add verified HVAC company testimonials or case-study metrics when available.",
-                ],
                 links: [
                     { label: "See Zyene Reviews pricing", href: "/pricing" },
                     { label: "Webhook & API triggers", href: "/features/review-collection" },
@@ -216,10 +212,6 @@ export const TRADES_PAGE_CONTENT: Record<string, IndustryPageContent> = {
                 eyebrow: "Integrations, proof & pricing",
                 heading: "Field-service integrations, customer proof, and transparent pricing",
                 intro: "Zyene Reviews currently integrates with field-service workflows via webhooks (such as a Zapier step when a job closes), our REST API, and Square payment triggers (in early access). Zyene does not currently offer native connectors for Jobber, Housecall Pro, or ServiceTitan. Starter pricing is $29.99/month for one location (as of November 2026; 7-day trial, card required; monthly or annual billing with no annual contract).",
-                items: [
-                    "TODO (Integrations): Add any native field-service connectors only if/when shipped.",
-                    "TODO (Customer Proof): Add verified plumbing company testimonials or case-study metrics when available.",
-                ],
                 links: [
                     { label: "See Zyene Reviews pricing", href: "/pricing" },
                     { label: "Webhook & API triggers", href: "/features/review-collection" },

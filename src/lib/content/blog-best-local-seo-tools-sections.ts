@@ -31,8 +31,8 @@ export const BEST_LOCAL_SEO_TOOLS_BODY_PART_2: BlogPostSource["body"] = [
         type: "ul",
         items: [
             "**Zyene Reviews (Our Product):** Focuses on automated SMS, email, link, and QR review requests, a private feedback path for service recovery, AI-assisted reply drafts (reviewed before posting, with optional automatic Google replies), competitor tracking, and Google Business Profile search-term insights. Starter is **$29.99/month** for one location (as of November 2026; 7-day trial, card required). See our [AI review response software comparison](/blog/best-review-response-generator-tools).",
-            "**NiceJob:** Built with native integrations for home-service tools like Jobber, Housecall Pro, QuickBooks, and FieldPulse. Starter is **$75/month** (as of October 2026; 14-day trial, no card required); AI-written replies and competitor tracking are on Pro (**$125/month**, as of October 2026).",
-            "**GatherUp:** Monitors 100+ review sites and includes NPS surveys alongside AI-crafted replies. **$99/month** for one location (as of October 2026; 14-day trial).",
+            "**NiceJob:** Built with native integrations for home-service tools like Jobber, Housecall Pro, QuickBooks, and FieldPulse. Starter is **$95/month** (as of December 2026; 14-day trial, no card required); AI-written replies and competitor tracking are on Pro (**$135/month**, as of December 2026).",
+            "**GatherUp:** Monitors 100+ review sites and includes NPS surveys alongside AI-crafted replies. **$124/month** for one location, or **$99/month** on an annual plan (as of December 2026; 14-day trial, no card required).",
         ],
     },
     {
