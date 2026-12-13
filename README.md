@@ -531,6 +531,8 @@ External scheduler (e.g. cron-job.org) hits GET routes with `CRON_SECRET`:
 
 - Sync reviews, follow-ups, digests, competitor watch, newsletter, etc.
 
+Every `/api/cron/*` route is also listed in `vercel.json`, so it runs even if the external job is missing. Each run claims a database lease per period (`cron_job_runs`), so a second call in the same period is skipped, not repeated.
+
 See comments in `.env.example` for URL patterns.
 
 ### Webhooks (`src/app/api/webhooks/`)

@@ -4,6 +4,10 @@ import { logger } from "@/lib/logger";
 import { globalApiRateLimit } from "@/lib/auth/rate-limit";
 
 import { originMatchesRequestHost } from "./proxy-cors";
+import { memoryRateLimit } from "@/lib/auth/memory-rate-limit";
+
+/** Same ceiling as globalApiRateLimit (150 per minute per IP). */
+const GLOBAL_API_LIMIT_PER_MIN = 150;
 
 /**
  * Login flows (OAuth redirect to /api/auth/callback) and the API burst right
@@ -52,8 +56,11 @@ export async function handleApiGuards(
                 );
             }
         } catch (e) {
-            // If Redis is down, fail open (don't block legitimate traffic)
-            logger.error({ err: e }, "Global rate limit check failed:");
+            // Redis down: fall back to a per-instance limit instead of none at all.
+            logger.error({ err: e }, "Global rate limit check failed; using in-memory fallback");
+            if (!memoryRateLimit(`api:${ip}`, GLOBAL_API_LIMIT_PER_MIN, 60_000)) {
+                return NextResponse.json({ error: "Too many requests. Please slow down." }, { status: 429 });
+            }
         }
     }
 

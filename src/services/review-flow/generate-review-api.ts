@@ -174,7 +174,8 @@ export async function handleGenerateReviewFlow(request: Request) {
             );
             await persistDraft(supabase, reviewRequestId, fallbackText, rating);
 
-            return NextResponse.json({ reviewText: fallbackText });
+            // `fallback` lets the page say this is a starting template, not a personal draft.
+            return NextResponse.json({ reviewText: fallbackText, fallback: true });
         }
     } catch (error) {
         logger.error({ err: error }, "Review generation error:");

@@ -7,7 +7,8 @@ import { z } from "zod";
 import { invalidateDashboardStatsCache } from "@/lib/dashboard/invalidate-dashboard-stats-cache";
 
 const updateStatusSchema = z.object({
-    status: z.enum(["pending", "responded", "ignored"]),
+    // "responded" is set only by actually posting a reply, never by hand.
+    status: z.enum(["pending", "ignored"]),
 });
 
 export async function PATCH(

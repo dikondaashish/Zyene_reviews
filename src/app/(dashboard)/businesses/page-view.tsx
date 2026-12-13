@@ -7,7 +7,8 @@ import { BusinessesCardsSection } from "@/app/(dashboard)/businesses/businesses-
 
 import { BusinessPlanUsage } from "@/components/businesses/business-plan-usage";
 
-export default async function BusinessesPage() {
+export default async function BusinessesPage({ searchParams }: { searchParams?: Promise<{ add_business?: string }> }) {
+    const addFailed = (await searchParams)?.add_business === "failed";
     const supabase = await createClient();
     const {
         data: { user },
@@ -26,6 +27,11 @@ export default async function BusinessesPage() {
     return (
         <div className="flex min-w-0 flex-col gap-7">
             <BusinessesPageHeader atLimit={atLimit} organizationName={organization?.name} />
+            {addFailed && (
+                <p role="alert" className="rounded-lg border border-destructive/30 bg-destructive/5 px-4 py-3 text-sm text-destructive">
+                    We couldn&apos;t add that business. Nothing was charged or changed; please try again.
+                </p>
+            )}
             <BusinessesCardsSection
                 businesses={businesses}
                 activeBusinessId={activeBusinessId}

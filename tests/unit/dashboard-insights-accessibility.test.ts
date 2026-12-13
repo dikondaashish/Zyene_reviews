@@ -7,7 +7,7 @@ import { SmartInsightsCardTabToggle } from "@/components/dashboard/smart-insight
 const props = {
   suggestions: [{ title: "Respond to waiting customers", urgency: "Now", impact: "High", effort: "Low", description: "Acknowledge their feedback." }],
   dismissedIndices: new Set<number>(),
-  onSuggestionHeaderClick: vi.fn(), onTakeAction: vi.fn(), onSeeExamples: vi.fn(), onDismiss: vi.fn(),
+  onSuggestionHeaderClick: vi.fn(), onMarkDone: vi.fn(), onSeeExamples: vi.fn(), onDismiss: vi.fn(),
 };
 
 describe("insights keyboard accessibility", () => {
@@ -23,7 +23,7 @@ describe("insights keyboard accessibility", () => {
     const html = renderToStaticMarkup(createElement(SmartInsightsCardSuggestionsTab, { ...props, expandedSuggestion: 0 }));
     expect(html).toContain('aria-expanded="true"');
     expect(html).not.toContain('inert=""');
-    expect(html).toContain("Take action");
+    expect(html).toContain("Mark done");
     const dismissed = renderToStaticMarkup(createElement(SmartInsightsCardSuggestionsTab, { ...props, expandedSuggestion: null, dismissedIndices: new Set([0]) }));
     expect(dismissed).not.toContain(props.suggestions[0].title);
   });

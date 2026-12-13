@@ -17,18 +17,22 @@ export async function runOAuthAddBusinessFlow(params: {
 }): Promise<NextResponse> {
     const { admin, supabase, data, appUrl, addBusinessOrgId, originalUserId } = params;
 
+    const base = String(appUrl).replace(/\/+$/, "");
+    // The Google sign-in replaced the owner's session with the Google account's. Every exit
+    // switches back first, so the owner never lands somewhere signed in as someone else.
+    const finish = async (successPath: string, loginMessage: string) =>
+        (await restoreOriginalUserAfterAddBusiness({
+            admin, supabase, originalUserId, oauthUserId: data.user.id, appUrl, successPath, loginMessage,
+        })) ?? NextResponse.redirect(`${base}${successPath}`);
+
     const limitCheck = await checkLimit(addBusinessOrgId, "businesses");
-    if (!limitCheck.allowed) {
-        return NextResponse.redirect(
-            `${String(appUrl).replace(/\/+$/, "")}${BUSINESS_LIMIT_UPGRADE_BILLING_HREF}`,
-        );
-    }
+    if (!limitCheck.allowed) return finish(BUSINESS_LIMIT_UPGRADE_BILLING_HREF, "business_limit");
 
     const finalAccessToken = data.session?.provider_token ?? undefined;
     const finalRefreshToken = data.session?.provider_refresh_token ?? undefined;
     const gbp = await fetchOAuthAddBusinessGbpDetails(finalAccessToken);
 
-    await createOAuthAddBusinessRecord({
+    const created = await createOAuthAddBusinessRecord({
         admin,
         addBusinessOrgId,
         ownerUserId: originalUserId,
@@ -37,15 +41,5 @@ export async function runOAuthAddBusinessFlow(params: {
         finalAccessToken,
         finalRefreshToken,
     });
-
-    const restored = await restoreOriginalUserAfterAddBusiness({
-        admin,
-        supabase,
-        originalUserId,
-        oauthUserId: data.user.id,
-        appUrl,
-    });
-    if (restored) return restored;
-
-    return NextResponse.redirect(`${appUrl}/businesses`);
+    return created ? finish("/businesses", "business_added") : finish("/businesses?add_business=failed", "business_add_failed");
 }

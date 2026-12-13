@@ -21,6 +21,14 @@ const MESSAGES: Record<string, LoginNotice> = {
         tone: "success", title: "Business added",
         description: "Sign in again to manage your new business.",
     },
+    business_add_failed: {
+        tone: "error", title: "The business wasn't added",
+        description: "Something went wrong creating it. Sign in and try adding it again.",
+    },
+    business_limit: {
+        tone: "error", title: "Location limit reached",
+        description: "Your plan has no room for another location. Sign in to upgrade in Billing.",
+    },
 };
 
 export function loginNotice(error: string | null, message: string | null): LoginNotice | null {

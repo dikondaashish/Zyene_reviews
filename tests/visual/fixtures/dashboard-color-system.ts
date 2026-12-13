@@ -18,7 +18,7 @@ const fixture = renderToStaticMarkup(createElement("div", { "data-dashboard-shel
     ),
     createElement(SmartInsightsCardSuggestionsTab, {
       suggestions: [{ title: "Follow up with your customers", urgency: "Now", impact: "High", effort: "Low", description: "Thank customers for their feedback." }],
-      expandedSuggestion: null, dismissedIndices: new Set<number>(), onSuggestionHeaderClick: noop, onTakeAction: noop, onSeeExamples: noop, onDismiss: noop,
+      expandedSuggestion: null, dismissedIndices: new Set<number>(), onSuggestionHeaderClick: noop, onMarkDone: noop, onSeeExamples: noop, onDismiss: noop,
     }),
     createElement("p", { className: "bg-success/10 text-success rounded-lg p-4", "data-testid": "success" }, "Review request sent"),
     createElement("p", { className: "bg-warning/10 text-warning-foreground rounded-lg p-4", "data-testid": "warning" }, "Approaching your request limit"),
