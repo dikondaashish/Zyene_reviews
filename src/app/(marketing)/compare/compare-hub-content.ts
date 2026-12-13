@@ -60,7 +60,7 @@ export const COMPARE_HUB_FAQS: FaqItem[] = [
     {
         question: "Is Zyene Reviews cheaper than Birdeye or Podium?",
         answer:
-            "Zyene Reviews publishes plans from $29.99/mo month-to-month. Birdeye and Podium publish custom quotes; check their sites for current pricing. Our Birdeye pricing breakdown on the blog offers a line-item checklist for comparing quotes, not a guaranteed price.",
+            "Zyene Reviews publishes plans from $29.99/mo month-to-month. Birdeye sells by custom quote. Podium lists Core at $399/mo and Pro at $599/mo and sells through its sales team (checked December 9, 2026). Our Birdeye pricing breakdown on the blog covers its plans, add-ons and reported costs, not a guaranteed price.",
     },
     {
         question: "Does Zyene replace Podium?",
@@ -85,7 +85,7 @@ export const COMPARE_HUB_FAQS: FaqItem[] = [
     {
         question: "How do NiceJob and Birdeye differ for local businesses?",
         answer:
-            "NiceJob is a published-pricing reputation marketing tool starting at $75/mo (Starter) or $125/mo (Pro) designed for home-service contractors on Jobber or Housecall Pro. Birdeye is an enterprise customer experience suite sold by custom quote (third parties report ~$299 to $449/mo per location) that bundles reviews with directory listings sync across Apple, Bing, and Yelp, webchat, and surveys.",
+            "NiceJob is a published-pricing reputation marketing tool starting at $95/mo (Starter) or $135/mo (Pro) designed for home-service contractors on Jobber or Housecall Pro. Birdeye is an enterprise customer experience suite sold by custom quote (third parties report ~$299 to $449/mo per location) that bundles reviews with directory listings sync across Apple, Bing, and Yelp, webchat, and surveys.",
     },
     {
         question: "How does Podium compare with NiceJob for local business messaging?",

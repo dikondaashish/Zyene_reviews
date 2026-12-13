@@ -1,5 +1,5 @@
 import type { ContentSection } from "@/lib/content/blog-types";
-import { COMPETITOR_FACTS_CHECKED_ON, VERIFIED_COMPETITOR_FACTS } from "@/lib/comparisons/verified-competitor-facts";
+import { VERIFIED_COMPETITOR_FACTS } from "@/lib/comparisons/verified-competitor-facts";
 import { TRIAL_SUMMARY } from "@/lib/marketing/trial-copy";
 
 export const VENDOR_QUOTE_CHECKLIST: ContentSection[] = [
@@ -29,8 +29,8 @@ export const VENDOR_COMPARISON_TABLE: ContentSection = {
 };
 
 export const VENDOR_SOURCE_LINKS: ContentSection[] = [
-  { type: "p", text: `Public pricing and plan facts checked ${COMPETITOR_FACTS_CHECKED_ON}. Quotes, allowances and products can change. Sources:` },
+  { type: "p", text: "Pricing and plan facts come from each vendor's own website, on the date shown. Quotes, allowances and products can change. Sources:" },
   ...Object.values(VERIFIED_COMPETITOR_FACTS).map((facts): ContentSection => ({
-    type: "cta", ctaLabel: `${facts.name} official pricing and plans`, ctaHref: facts.source,
+    type: "cta", ctaLabel: `${facts.name} official pricing and plans (checked ${facts.checkedOn})`, ctaHref: facts.source,
   })),
 ];

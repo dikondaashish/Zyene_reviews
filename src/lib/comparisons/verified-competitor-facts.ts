@@ -5,9 +5,9 @@ import { GATHERUP_FACTS, NICEJOB_FACTS, PROSPERLY_FACTS } from "@/lib/comparison
 /**
  * The one competitor fact source. Compare pages and the competitor pricing blog
  * posts both read from here, so their figures cannot drift apart.
- * Public first-party sources checked October 17, 2026; quotes are not list prices.
+ * Public first-party sources checked December 9, 2026; quotes are not list prices.
  */
-export const COMPETITOR_FACTS_CHECKED_ON = "October 17, 2026";
+export const COMPETITOR_FACTS_CHECKED_ON = "December 9, 2026";
 
 /** The four vendors in the shared blog comparison table. */
 export const VERIFIED_COMPETITOR_FACTS = {

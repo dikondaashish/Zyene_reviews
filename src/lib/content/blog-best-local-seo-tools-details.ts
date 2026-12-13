@@ -83,7 +83,7 @@ export const BEST_LOCAL_SEO_TOOLS_DETAILS: BlogPostSource["body"] = [
     },
     {
         type: "p",
-        text: "**Best for:** Home-service teams deeply tied to Jobber or Housecall Pro (NiceJob, Starter $75/mo, Pro $125/mo as of October 2026) or multi-site brands tracking 100+ review sites plus NPS surveys (GatherUp, $99/mo for one location as of October 2026). **Trade-off:** Higher monthly entry cost compared to lean single-location review tools.",
+        text: "**Best for:** Home-service teams deeply tied to Jobber or Housecall Pro (NiceJob, Starter $95/mo, Pro $135/mo as of December 2026) or multi-site brands tracking 100+ review sites plus NPS surveys (GatherUp, $124/mo for one location or $99/mo on annual billing as of December 2026). **Trade-off:** Higher monthly entry cost compared to lean single-location review tools.",
     },
     {
         type: "h2",

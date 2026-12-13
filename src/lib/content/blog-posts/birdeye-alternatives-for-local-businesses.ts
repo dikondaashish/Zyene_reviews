@@ -7,7 +7,7 @@ export const birdeyeAlternativesForLocalBusinessesPost: BlogPostSource = {
   title: "Birdeye Alternatives for Local Businesses (2026)",
   excerpt: "Compare Zyene, NiceJob, GatherUp and Podium by current pricing, AI replies, sending allowances and business fit.",
   pillar: "competitor-analysis", pillarLabel: "Competitor Analysis",
-  publishedAt: "2026-03-31", dateModified: "2026-10-11",
+  publishedAt: "2026-03-31", dateModified: "2026-12-09",
   author: { name: "Zyene Reviews Team", role: "Editorial" },
   metaTitle: "Birdeye Alternatives Compared (2026)",
   metaDescription: "Compare Birdeye alternatives: Zyene, NiceJob, GatherUp and Podium. Check current prices, AI replies, review requests, contract terms and business fit.",
@@ -22,10 +22,10 @@ export const birdeyeAlternativesForLocalBusinessesPost: BlogPostSource = {
   ],
   faqs: [
     { question: "Which Birdeye alternative is best for a local business?", answer: "Choose by workflow: Zyene for a review-focused workspace, NiceJob for reputation marketing campaigns, GatherUp for broad monitoring and surveys, or Podium for communication and lead management. Test required integrations first." },
-    { question: "Does NiceJob offer AI replies and competitor tracking?", answer: "Yes. NiceJob includes AI Replies and Competitive Intel in Pro at $125/month USD, rather than its $75/month Starter plan." },
+    { question: "Does NiceJob offer AI replies and competitor tracking?", answer: "Yes. NiceJob includes AI Replies and Competitive Intel in Pro at $135/month USD, rather than its $95/month Starter plan." },
   ],
   body: [
-    { type: "summary", text: "Birdeye does not publish its prices. Third-party pricing trackers report roughly $299 to $449 per location per month as of 2026; confirm with Birdeye. Zyene, NiceJob, GatherUp and Podium combine collection, replies, monitoring and communication differently. Pricing last reviewed: October 2026." },
+    { type: "summary", text: "Birdeye does not publish its prices. Third-party pricing trackers report roughly $299 to $449 per location per month as of 2026; confirm with Birdeye. Zyene, NiceJob, GatherUp and Podium combine collection, replies, monitoring and communication differently. Pricing last reviewed: December 2026." },
     VENDOR_COMPARISON_TABLE,
     { type: "h2", text: "Zyene Reviews: a review-focused workspace" },
     { type: "p", text: "Starter is $29.99/month for one location with 500 SMS and 500 email review requests per month. Professional is $59.99/month for up to three locations, with 700 SMS and 700 email requests per location. Both include AI business drafts and optional automatic replies to eligible new Google reviews. Link requests and AI customer review drafts have separate limits." },
