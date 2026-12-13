@@ -1,4 +1,5 @@
 import { createClient } from "@/lib/db/supabase/server";
+import { dropReplacedListingReviews } from "@/services/reviews/drop-replaced-listing-reviews";
 import { createAdminClient } from "@/lib/db/supabase/admin";
 import { getBusiness } from "@/services/yelp/adapter";
 import { syncYelpReviewsForPlatform } from "@/services/yelp/sync-service";
@@ -33,6 +34,8 @@ export async function handleYelpConfirm(req: Request) {
 
         const yelpBusiness = await getBusiness(yelpBusinessId);
 
+        // Switching to a different listing drops the reviews imported from the old one.
+        await dropReplacedListingReviews(createAdminClient(), { businessId, platform: "yelp", newExternalId: yelpBusinessId });
         // review_platforms writes are service-role only; canManageBusinessIntegration gated this above.
         const { data: platform, error } = await createAdminClient()
             .from("review_platforms")

@@ -32,14 +32,16 @@ export async function handleCustomersBulkPost(request: NextRequest) {
 
         switch (action) {
             case "delete": {
-                const { error: deleteError } = await supabase
+                const { data: deleted, error: deleteError } = await supabase
                     .from("customers")
                     .delete()
                     .in("id", ids)
-                    .eq("business_id", businessId);
+                    .eq("business_id", businessId)
+                    .select("id");
 
                 if (deleteError) throw deleteError;
-                return NextResponse.json({ success: true, count: ids.length });
+                // Report what was actually deleted (RLS or a stale selection can match fewer rows).
+                return NextResponse.json({ success: true, count: deleted?.length ?? 0 });
             }
 
             case "tag": {

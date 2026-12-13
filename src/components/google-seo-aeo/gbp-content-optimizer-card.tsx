@@ -12,9 +12,8 @@ import { GbpContentDraftLists, type PostDraft, type ServiceDraft } from "./gbp-c
  * F6.6 - the services and posts arms of the GBP optimizer, alongside the
  * description card that already shipped.
  *
- * Drafts are shown for copying, never published. Writing to a customer's
- * Google listing is a Phase 2 decision (F6.10) and needs its own confirmation
- * step; nothing here touches their public profile.
+ * Post drafts are editable; one is only published to the live listing after
+ * its {{placeholders}} are filled and the owner confirms.
  */
 export function GbpContentOptimizerCard({ businessId, topKeywords }: { businessId: string; topKeywords: string[] }) {
     const [pending, setPending] = React.useState<"services" | "posts" | null>(null);
@@ -59,6 +58,7 @@ export function GbpContentOptimizerCard({ businessId, topKeywords }: { businessI
             });
             const result = await response.json();
             if (!response.ok) throw new Error(result.error ?? "Publish failed");
+            setPosts((current) => current.map((p, i) => (i === index ? { ...p, published: true } : p)));
             toast.success("Post published to Google.");
         } catch (error) {
             toast.error(error instanceof Error ? error.message : "Publish failed");
@@ -99,6 +99,9 @@ export function GbpContentOptimizerCard({ businessId, topKeywords }: { businessI
                     posts={posts}
                     publishingIndex={publishingIndex}
                     onPublishPost={publishPost}
+                    onEditPost={(index, summary) =>
+                        setPosts((current) => current.map((p, i) => (i === index ? { ...p, summary } : p)))
+                    }
                 />
             </CardContent>
         </Card>

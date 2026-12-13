@@ -5,7 +5,7 @@
 import { createClient } from "@/lib/db/supabase/server";
 import { stripe } from "@/services/stripe/client";
 import { getPlanByPriceId, isPaidPlanTierDowngrade, isPaidPlanTierUpgrade, PLANS } from "@/services/stripe/plans";
-import { paidDowngradeEffectiveAt } from "@/services/stripe/schedule-plan-downgrade";
+import { paidDowngradeEffectiveAt, planSwitchBilling } from "@/services/stripe/schedule-plan-downgrade";
 import * as Sentry from "@sentry/nextjs";
 import { z } from "zod";
 import { createRequestLogger } from "@/lib/logger";
@@ -164,7 +164,7 @@ export async function handleProrationPreview(request: Request) {
       subscription: org.stripe_subscription_id,
       subscription_details: {
         items: [{ id: currentItem.id, price: priceId }],
-        proration_behavior: tierDowngrade ? "none" : "create_prorations",
+        proration_behavior: planSwitchBilling(subscription.status, Boolean(tierDowngrade)).proration_behavior,
         ...(endTrialForTierUpgrade ? { trial_end: "now" } : {}),
       },
     });

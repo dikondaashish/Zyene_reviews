@@ -8,6 +8,7 @@ import {
     type CustomerSegmentInput,
 } from "@/lib/customers/segment-counts";
 import { enrichCustomersWithReviewLinkage } from "@/lib/customers/review-linkage";
+import { fetchAllCustomerRows } from "@/lib/customers/fetch-all-customers";
 
 type CustomerRow = CustomerSegmentInput & { id: string };
 
@@ -29,17 +30,13 @@ export async function handleCustomersStats(request: NextRequest) {
             return apiError("You don't have access to this business", { status: 403 });
         }
 
-        const { data: customers, error: custErr } = await supabase
-            .from("customers")
-            .select("id, email, phone, total_requests_sent, created_at, last_request_sent_at, is_opted_out, tags")
-            .eq("business_id", businessId);
-
-        if (custErr) throw custErr;
+        // Paged read: a single select stops at 1,000 rows and under-counts big lists.
+        const customers = await fetchAllCustomerRows(supabase, businessId);
 
         const enriched = await enrichCustomersWithReviewLinkage(
             supabase,
             businessId,
-            (customers ?? []) as CustomerRow[],
+            customers as CustomerRow[],
         );
         const uniqueCustomers = dedupeCustomersByIdentity(enriched);
 

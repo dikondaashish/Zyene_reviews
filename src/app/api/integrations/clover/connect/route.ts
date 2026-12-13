@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { getAuthSiteOrigin } from "@/lib/routing/platform-routes";
 import { z } from "zod";
 import { createClient } from "@/lib/db/supabase/server";
 import { canManageBusinessIntegration } from "@/lib/auth/manage-business-integration";
@@ -36,8 +37,11 @@ export async function GET(request: Request) {
         data: { user },
     } = await supabase.auth.getUser();
     if (!user) {
+        // Straight to the sign-in page on the auth site: a relative /login on the app host was
+        // wrapped by the proxy into a second login (sign in, then see the login form again).
+        const rootDomain = process.env.NEXT_PUBLIC_ROOT_DOMAIN || new URL(request.url).host;
         return NextResponse.redirect(
-            new URL(cloverLoginRedirectPath(requestedBusinessId), request.url),
+            new URL(cloverLoginRedirectPath(requestedBusinessId), getAuthSiteOrigin(rootDomain)),
         );
     }
 

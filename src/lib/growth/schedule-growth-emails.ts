@@ -70,6 +70,8 @@ export async function scheduleWinbackFollowUp(params: {
         data: {
             email: params.email,
             userName: params.userName,
+            // The worker looks the run up by organization; without it the lookup matched nothing.
+            organizationId: params.organizationId,
             rejoinUrl: `${appUrl}/settings/billing`,
         },
     });

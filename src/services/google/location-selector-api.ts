@@ -68,7 +68,7 @@ export async function getGoogleLocationSelector(request: NextRequest) {
 
         accountSummaries.push(
             ...(await Promise.all(
-                accounts.slice(0, 8).map(async (acc) => {
+                accounts.slice(0, 25).map(async (acc) => {
                     const resourceName = acc.name;
                     let locations: Array<{ name: string; title: string; storeCode?: string | null }> = [];
                     try {
@@ -84,7 +84,7 @@ export async function getGoogleLocationSelector(request: NextRequest) {
                     return {
                         resourceName,
                         accountName: acc.accountName || resourceName.replace(/^accounts\//, ""),
-                        locations: locations.slice(0, 50),
+                        locations,
                     };
                 })
             ))

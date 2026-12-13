@@ -57,14 +57,8 @@ export async function handleSubscriptionUpdated(
     if (isRecoveryToEntitled(previousAttributes?.status, subscription.status)) {
         await grantRecoveredCycleCredit(supabase, { customerId, subscription });
     }
-    if (!updatedOrgId) return;
-
-    const convertedFromTrial =
-        previousAttributes?.status === "trialing" && subscription.status === "active";
-    if (!convertedFromTrial) return;
-
-    const { processReferralConversionReward } = await import("@/lib/growth/referral-rewards");
-    await processReferralConversionReward(updatedOrgId);
+    // Referral rewards are paid from invoice.payment_succeeded (a real payment), not here:
+    // a trial turning "active" happens before its first invoice is paid.
     // No post-trial drip: the trial tips stop by themselves once the plan is active.
 }
 

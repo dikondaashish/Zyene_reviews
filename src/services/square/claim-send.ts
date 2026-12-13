@@ -2,7 +2,8 @@ import type { createAdminClient } from "@/lib/db/supabase/admin";
 
 type Admin = ReturnType<typeof createAdminClient>;
 
-const CLAIMABLE = ["received", "skipped_no_contact", "resolved"] as const;
+/** "error": a temporary failure (e.g. Square API timeout) is retried by the payment's next update event. */
+const CLAIMABLE = ["received", "skipped_no_contact", "resolved", "error"] as const;
 
 /**
  * Atomically claim a payment row for outbound send.

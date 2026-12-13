@@ -14,12 +14,12 @@ vi.mock("@/lib/logger", () => ({ logger: { error: vi.fn() } }));
 import { GET, POST } from "@/app/api/marketing/product-email/unsubscribe/route";
 import { activeGrowthEmailPreferences } from "@/lib/growth/growth-email-preferences";
 import { trialNurtureWorker } from "@/services/inngest/growth-functions";
-import { scheduleTrialNurture } from "@/lib/growth/schedule-growth-emails";
+import { scheduleTrialNurture, scheduleWinbackFollowUp } from "@/lib/growth/schedule-growth-emails";
 
 const id = "9ea3634a-3e04-4d62-bf87-4f1d48d41bdc";
 const url = `https://www.zyenereviews.com/api/marketing/product-email/unsubscribe?id=${id}`;
 const post = () => new Request(url, { method: "POST", headers: { "content-type": "application/x-www-form-urlencoded" }, body: "List-Unsubscribe=One-Click" });
-beforeEach(() => { vi.clearAllMocks(); mocks.lookup.mockResolvedValue({ data: { id, status: "active", recipient_email: "alex@example.test" }, error: null }); });
+beforeEach(() => { vi.clearAllMocks(); mocks.send.mockResolvedValue({ sent: true }); mocks.lookup.mockResolvedValue({ data: { id, status: "active", recipient_email: "alex@example.test" }, error: null }); });
 
 describe("product email preferences", () => {
     it("returns an opaque opt-out URL scoped to the registered organization and recipient", async () => {
@@ -60,6 +60,15 @@ describe("product email preferences", () => {
         await scheduleTrialNurture({ email: "alex@example.test", userName: "Alex" });
         expect(mocks.insert).not.toHaveBeenCalled();
         expect(mocks.send).not.toHaveBeenCalled();
+    });
+    it("tells the win-back worker which organization's run to look up", async () => {
+        mocks.limit.mockResolvedValue({ data: [], error: null });
+        mocks.insert.mockResolvedValue({ error: null });
+        await scheduleWinbackFollowUp({ email: "alex@example.test", userName: "Alex", organizationId: "org-fixture" });
+        expect(mocks.send).toHaveBeenCalledWith(expect.objectContaining({
+            name: "growth/winback.start",
+            data: expect.objectContaining({ organizationId: "org-fixture" }),
+        }));
     });
     it("checks preferences after every delay and preserves cancellation at completion", async () => {
         mocks.lookup.mockResolvedValueOnce({ data: { id, status: "active" }, error: null })

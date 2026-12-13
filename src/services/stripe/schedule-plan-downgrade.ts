@@ -63,3 +63,17 @@ export async function scheduleDowngradeAtPeriodEnd(
         ],
     });
 }
+
+/**
+ * How a paid plan change is billed. On an active subscription the difference is invoiced and
+ * charged now (the confirm dialog says "charged today"), and a declined card fails the switch
+ * instead of leaving an open invoice. Trials and past-due subscriptions keep the old behaviour.
+ */
+export function planSwitchBilling(
+    status: Stripe.Subscription.Status,
+    tierDowngrade: boolean,
+): { proration_behavior: "none" | "create_prorations" | "always_invoice"; payment_behavior?: "error_if_incomplete" } {
+    if (tierDowngrade) return { proration_behavior: "none" };
+    if (status === "active") return { proration_behavior: "always_invoice", payment_behavior: "error_if_incomplete" };
+    return { proration_behavior: "create_prorations" };
+}

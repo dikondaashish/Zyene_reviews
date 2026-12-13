@@ -1,4 +1,5 @@
 import { inngest } from "@/services/inngest/client";
+import { SCHEDULED_ENGINES } from "@/services/aeo/orchestration/scheduled-engines";
 import { engineRegistry } from "@/services/aeo/engines/engine-registry";
 import { registerAeoAdapters } from "@/services/aeo/engines/register-adapters";
 import type { AnswerEngineId } from "@/services/aeo/engines/engine-types";
@@ -7,6 +8,7 @@ import { getAeoStores } from "@/services/aeo/orchestration/store-factory";
 import { isLiveSamplingEnabled } from "@/lib/features/aeo-surfaces";
 import { createAdminClient } from "@/lib/db/supabase/admin";
 import { loadAffordableTests } from "@/services/aeo/billing/aeo-balance";
+import { fundDispatches } from "@/services/aeo/orchestration/fair-dispatch-order";
 import { logger } from "@/lib/logger";
 
 /**
@@ -18,7 +20,7 @@ import { logger } from "@/lib/logger";
  * failure cannot half-charge anyone.
  */
 
-const DEFAULT_ENGINES: AnswerEngineId[] = ["gemini"];
+const DEFAULT_ENGINES: AnswerEngineId[] = SCHEDULED_ENGINES;
 
 export const aeoRunPlanner = inngest.createFunction(
     {
@@ -84,7 +86,9 @@ export const aeoRunPlanner = inngest.createFunction(
         const affordableTests = await step.run("check-balance", () =>
             loadAffordableTests(createAdminClient(), organizationId)
         );
-        const dispatches = affordableTests === null ? plan.dispatches : plan.dispatches.slice(0, affordableTests);
+        // Engines take turns and least-recently-sampled prompts go first, so a
+        // short balance does not fund the same prompts on one engine every day.
+        const dispatches = fundDispatches(plan.dispatches, affordableTests);
         const emptyReason =
             dispatches.length === 0 && plan.dispatches.length > 0 ? "insufficient_balance" : plan.emptyReason;
 

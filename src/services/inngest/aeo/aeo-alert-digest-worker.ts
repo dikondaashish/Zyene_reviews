@@ -7,6 +7,7 @@ import { SupabaseAlertStore } from "@/services/aeo/alerting/alert-store";
 import { aeoAlertDigestEmail, type AeoAlertDigestItem } from "@/services/resend/templates/aeo-alert-digest-email";
 import { sendEmail } from "@/services/resend/send-email";
 import { userCanAccessBusinessOrThrow } from "@/lib/db/supabase/verify-business-access-strict";
+import { listDigestRecipients } from "@/lib/digest/digest-recipients";
 import { deliverAlertChannel } from "@/services/aeo/alerting/deliver-alert-channel";
 
 /** F8's "alert storm" edge case: cap what goes IN the email, link to the rest. */
@@ -41,27 +42,7 @@ export const aeoAlertDigestWorker = inngest.createFunction(
             // members scoped to other locations get nothing).
             // Lookup errors throw (step retries) rather than reading as "nobody",
             // which would mark the alerts digested without emailing anyone.
-            const { data: members, error: membersError } = await admin
-                .from("organization_members")
-                .select("user_id")
-                .eq("organization_id", business.organization_id)
-                .eq("status", "active");
-            if (membersError) throw new Error(`AEO digest member lookup failed: ${membersError.message}`);
-            const authorized = (await Promise.all((members ?? []).map(async (m) =>
-                await userCanAccessBusinessOrThrow(admin, m.user_id, businessId) ? m.user_id : null
-            ))).filter((id): id is string => id !== null);
-            const { data: prefs, error: prefsError } = authorized.length ? await admin
-                .from("notification_preferences")
-                .select("*, users(email)")
-                .eq("business_id", businessId)
-                .in("user_id", authorized) : { data: [], error: null };
-            if (prefsError) throw new Error(`AEO digest preference lookup failed: ${prefsError.message}`);
-
-            const recipients = (prefs ?? [])
-                .map((p) => p as { user_id: string; digest_enabled?: boolean; users: { email?: string } | null })
-                .filter((p) => authorized.includes(p.user_id) && p.digest_enabled !== false && p.users?.email)
-                .map((p) => ({ userId: p.user_id, email: p.users?.email as string }))
-                .sort((a, b) => a.userId.localeCompare(b.userId));
+            const recipients = await listDigestRecipients(admin, business.organization_id, businessId);
 
             const appUrl = (process.env.NEXT_PUBLIC_APP_URL ?? "https://app.zyenereviews.com").replace(/\/$/, "");
             const items: AeoAlertDigestItem[] = alerts.slice(0, MAX_ALERTS_PER_EMAIL).map((a) => ({

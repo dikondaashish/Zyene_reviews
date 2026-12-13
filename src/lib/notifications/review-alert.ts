@@ -21,11 +21,14 @@ export function isAlertWorthyReview(rating: number | null | undefined, urgency: 
     return (urgency ?? 0) >= 7 || (rating != null && rating <= 2);
 }
 
-export async function sendReviewAlert(review: ReviewAlertPayload) {
+/** How many alert emails were tried and how many the provider refused (or never got). */
+export type ReviewAlertResult = { emailsAttempted: number; emailsFailed: number };
+
+export async function sendReviewAlert(review: ReviewAlertPayload): Promise<ReviewAlertResult> {
+    const result: ReviewAlertResult = { emailsAttempted: 0, emailsFailed: 0 };
     // Logic: Urgency >= 7 OR Rating <= 2 -> SMS + Email
     const urgency = review.urgency_score || 0;
     const rating = review.rating || 5;
-    const isPrivateFeedback = review.text?.startsWith("[PRIVATE FEEDBACK]");
 
     const admin = createAdminClient();
 
@@ -38,7 +41,7 @@ export async function sendReviewAlert(review: ReviewAlertPayload) {
 
     if (!business) {
         logger.error({ err: review.business_id }, "❌ Business not found for alert:");
-        return;
+        return result;
     }
 
     // 2. Get Users in Organization
@@ -57,14 +60,14 @@ export async function sendReviewAlert(review: ReviewAlertPayload) {
 
     if (membersErr || !members || members.length === 0) {
         logger.error({ err: business.organization_id }, "❌ No active members found for organization:");
-        return;
+        return result;
     }
 
     // Organization membership alone does not grant access to every business.
     const scopedMembers = (await Promise.all(members.map(async member =>
         await userCanAccessBusiness(admin, member.user_id, review.business_id) ? member : null
     ))).filter(member => member !== null);
-    if (scopedMembers.length === 0) return;
+    if (scopedMembers.length === 0) return result;
     const userIds = scopedMembers.map(m => m.user_id);
 
     // 3. Get Notification Preferences for these users
@@ -101,11 +104,18 @@ export async function sendReviewAlert(review: ReviewAlertPayload) {
                     customerPhone: review.customer_phone || undefined,
                 });
 
-                await sendEmail({
+                result.emailsAttempted++;
+                const sent = await sendEmail({
                     to: userEmail,
                     subject: `New Review for ${business.name} (${rating}★)`,
                     html: emailHtml,
+                    // A retried alert (see sendSyncedReviewAlert) is not re-sent to someone who got it.
+                    idempotencyKey: `review-alert/${review.id}/${member.user_id}`,
                 });
+                if (sent.sent !== true) {
+                    result.emailsFailed++;
+                    logger.error({ err: sent.error, reviewId: review.id, userId: member.user_id }, "[Review alert] email not sent");
+                }
             }
 
             const smsThreshold = userPref?.min_urgency_for_sms ?? 7;
@@ -123,11 +133,6 @@ export async function sendReviewAlert(review: ReviewAlertPayload) {
         })
     );
 
-    // 5. Update alert_sent status (ONLY for real reviews, not private feedback)
-    if (!isPrivateFeedback) {
-        await admin.from("reviews").update({
-            alert_sent: true,
-            alert_sent_at: new Date().toISOString()
-        }).eq("id", review.id).eq("business_id", review.business_id);
-    }
+    // alert_sent is claimed up front by sendSyncedReviewAlert; private feedback has no review row.
+    return result;
 }

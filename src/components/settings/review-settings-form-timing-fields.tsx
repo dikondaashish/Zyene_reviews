@@ -29,7 +29,7 @@ export function ReviewSettingsFormTimingFields({ form }: { form: UseFormReturn<R
                                 onChange={(e) => field.onChange(e.target.valueAsNumber)}
                             />
                         </FormControl>
-                        <FormDescription>Wait after a Square or Zapier sale before sending (0 = immediately)</FormDescription>
+                        <FormDescription>Wait after a Square, Clover or Zapier sale before sending (0 = immediately)</FormDescription>
                         <FormMessage />
                     </FormItem>
                 )}

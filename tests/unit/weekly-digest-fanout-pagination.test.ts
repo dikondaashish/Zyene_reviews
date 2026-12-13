@@ -21,7 +21,7 @@ function adminWith(reviews: Review[], failOnPage?: number) {
         from: () => {
             let range: [number, number] | null = null;
             const query = {
-                select: () => query, gte: () => query, lte: () => query, order: () => query,
+                select: () => query, eq: () => query, gte: () => query, lte: () => query, order: () => query,
                 range: (from: number, to: number) => { range = [from, to]; ranges.push(range); return query; },
                 then: (resolve: (v: unknown) => unknown) => {
                     const [from, to] = range ?? [0, 999];

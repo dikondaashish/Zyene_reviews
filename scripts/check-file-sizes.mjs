@@ -114,10 +114,6 @@ const BASELINE = {
     max: 220,
     why: "TODO: split shared prop types by domain",
   },
-  "src/services/clover/process-payment-event.ts": {
-    max: 215,
-    why: "TODO: split",
-  },
   "src/services/google/lodging-merge.ts": { max: 204, why: "TODO: split" },
 
   // ── Layouts ───────────────────────────────────────────────────────────────

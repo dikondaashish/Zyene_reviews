@@ -4,6 +4,8 @@ import type { BulkActionPayload } from "@/components/customers/customer-manageme
 const outcomeSchema = z.object({
     success: z.boolean().optional(),
     sent: z.number().int().nonnegative().optional(),
+    /** Held by quiet hours; sent automatically later. */
+    queued: z.number().int().nonnegative().optional(),
     failed: z.number().int().nonnegative().optional(),
     skipped: z.number().int().nonnegative().optional(),
     failedIds: z.array(z.string()).optional(),

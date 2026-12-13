@@ -2,6 +2,7 @@ import { logger } from "@/lib/logger";
 import { createAdminClient } from "@/lib/db/supabase/admin";
 import { competitorAlertEmail } from "@/services/resend/templates/competitor-alert-email";
 import { sendEmail } from "@/services/resend/send-email";
+import { userCanAccessBusiness } from "@/lib/db/supabase/verify-business-access";
 
 const APP_URL = (process.env.NEXT_PUBLIC_APP_URL || "https://app.zyenereviews.com").replace(/\/$/, "");
 
@@ -16,7 +17,11 @@ export type CompetitorAlertEmailPayload = {
  * Sends competitor threshold alert emails to org members who have email enabled
  * (notification_preferences), mirroring review-alert behavior.
  */
-export async function sendCompetitorAlertEmail(payload: CompetitorAlertEmailPayload): Promise<void> {
+export async function sendCompetitorAlertEmail(
+    payload: CompetitorAlertEmailPayload,
+    /** Stable per alert, so a retried step never emails someone twice. */
+    idempotencyPrefix?: string,
+): Promise<void> {
     const admin = createAdminClient();
 
     const { data: business } = await admin
@@ -43,12 +48,13 @@ export async function sendCompetitorAlertEmail(payload: CompetitorAlertEmailPayl
         .eq("organization_id", business.organization_id)
         .eq("status", "active");
 
-    if (membersErr || !members?.length) {
-        logger.error({ err: membersErr }, "[competitor-alert-email] No members:");
-        return;
-    }
+    if (membersErr) throw new Error(`Competitor alert member lookup failed: ${membersErr.message}`);
+    // Organization membership alone does not grant every location (same rule as review alerts).
+    const allowed = (await Promise.all((members ?? []).map(async (m) =>
+        (await userCanAccessBusiness(admin, m.user_id, payload.businessId)) ? m : null))).filter((m) => m !== null);
+    if (allowed.length === 0) return;
 
-    const userIds = members.map((m) => m.user_id);
+    const userIds = allowed.map((m) => m.user_id);
     const { data: prefs } = await admin
         .from("notification_preferences")
         .select("user_id, email_enabled")
@@ -61,20 +67,25 @@ export async function sendCompetitorAlertEmail(payload: CompetitorAlertEmailPayl
         dashboardUrl: `${APP_URL}/competitors`, settingsUrl: `${APP_URL}/settings/competitor-alerts`,
     });
 
+    const failed: string[] = [];
     await Promise.all(
-        members.map(async (member) => {
+        allowed.map(async (member) => {
             const email = (member.users as { email?: string } | null)?.email;
             if (!email) return;
             const pref = prefs?.find((p) => p.user_id === member.user_id);
             const emailEnabled = pref ? pref.email_enabled !== false : true;
             if (!emailEnabled) return;
 
-            await sendEmail({
+            const result = await sendEmail({
                 to: email,
                 subject: `[${businessName}] ${payload.title}`,
                 html,
                 text: `${payload.title}\n\n${payload.summary}\n\n${APP_URL}/competitors`,
+                idempotencyKey: idempotencyPrefix ? `${idempotencyPrefix}/${member.user_id}` : undefined,
             });
+            if (result.sent !== true) failed.push(member.user_id);
         })
     );
+    // Throw so the caller's step retries; the idempotency key skips those who already got it.
+    if (failed.length > 0) throw new Error(`Competitor alert not sent to ${failed.length} member(s)`);
 }

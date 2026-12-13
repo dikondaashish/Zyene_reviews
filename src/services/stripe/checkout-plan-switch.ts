@@ -7,6 +7,7 @@ import { getPlanByPriceId, isPaidPlanTierDowngrade, isPaidPlanTierUpgrade } from
 import { isStripeResourceMissing, isTerminalSubscriptionStatus } from "@/services/stripe/subscription-status";
 import {
   paidDowngradeEffectiveAt,
+  planSwitchBilling,
   releasePendingPlanChange,
   scheduleDowngradeAtPeriodEnd,
   scheduleIdOf,
@@ -103,8 +104,7 @@ export async function switchExistingSubscriptionPlan(
     if (currentPriceId === priceId) return { kind: "switched" };
     await stripe.subscriptions.update(subscriptionId, {
       items: [{ id: currentItem.id, price: priceId }],
-      // Trial downgrades switch at once with nothing to prorate (no payment taken yet).
-      proration_behavior: tierDowngrade ? "none" : "create_prorations",
+      ...planSwitchBilling(existingSub.status, Boolean(tierDowngrade)),
       ...(endTrialForTierUpgrade ? { trial_end: "now" } : {}),
     });
   } catch (error: unknown) {

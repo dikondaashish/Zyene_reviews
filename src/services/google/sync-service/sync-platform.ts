@@ -1,6 +1,7 @@
 /** Google review sync - sync-platform */
 
 import { loadAutoReplySettings } from "@/services/reviews/auto-reply-eligibility";
+import { googleSyncFailureUpdate } from "./sync-failure-update";
 import { logger } from "@/lib/logger";
 import { createAdminClient } from "@/lib/db/supabase/admin";
 import { inngest } from "@/services/inngest/client";
@@ -167,9 +168,8 @@ export async function syncGoogleReviewsForPlatform(platformId: string): Promise<
                 logger.error({ err: stateErr }, "[Sync] Failed to mark sync_state failure:");
             }
         }
-        // Release lock on error
-        const admin = createAdminClient();
-        await admin.from("review_platforms").update({ sync_status: 'idle', locked_until: null }).eq("id", platformId);
+        const update = googleSyncFailureUpdate(error instanceof Error ? error.message : String(error));
+        if (update) await createAdminClient().from("review_platforms").update(update).eq("id", platformId);
         throw error;
     }
 }

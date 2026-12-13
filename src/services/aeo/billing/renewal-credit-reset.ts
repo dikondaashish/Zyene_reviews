@@ -1,4 +1,5 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { logger } from "@/lib/logger";
 import type { Database } from "@/lib/db/supabase/database.types";
 import { isMeteredBillingLive } from "@/lib/features/aeo-surfaces";
 import { PLAN_CREDIT_GRANTS_MICRO_USD } from "./billing-constants";
@@ -36,4 +37,8 @@ export async function resetAeoCreditsForPlan(
     } as never);
     if (error) throw error;
     if (typeof data !== "boolean") throw new Error("Invalid credit grant response");
+    if (!data) {
+        logger.info({ organizationId: input.organizationId, planId: input.planId, receiptId: input.receiptId },
+            "[aeo-credit] Plan credit grant skipped (already granted, or the org no longer matches this subscription)");
+    }
 }

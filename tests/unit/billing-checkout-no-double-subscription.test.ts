@@ -72,6 +72,13 @@ describe("POST /api/billing/checkout with an existing subscription", () => {
         expect(m.createSession).not.toHaveBeenCalled();
     });
 
+    it("charges a paid upgrade's difference now, as the confirm dialog says", async () => {
+        await handleBillingCheckout(request("price_pro"));
+        expect(m.update).toHaveBeenCalledWith("sub_old", expect.objectContaining({
+            proration_behavior: "always_invoice", payment_behavior: "error_if_incomplete",
+        }));
+    });
+
     it("switches a trial downgrade at once (nothing has been paid yet)", async () => {
         m.retrieve.mockResolvedValue(sub("trialing", "price_pro"));
         const res = await handleBillingCheckout(request("price_starter"));

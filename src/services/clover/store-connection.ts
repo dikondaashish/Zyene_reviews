@@ -47,6 +47,12 @@ export async function storeCloverConnection(args: {
         disconnected_at: null,
     };
 
+    // One merchant <-> one business. A merchant who reconnects from another business (wrong
+    // location picked, second account) moves here; the OAuth just proved they own it.
+    const { error: moveError } = await admin.from("clover_connections").delete()
+        .eq("merchant_id", merchantId).eq("environment", row.environment).neq("business_id", businessId);
+    if (moveError) throw moveError;
+
     const { error } = await admin.from("clover_connections").upsert(row as never, {
         onConflict: "business_id",
     });

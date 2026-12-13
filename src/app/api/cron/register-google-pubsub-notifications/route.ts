@@ -4,6 +4,7 @@ import { getValidGoogleToken } from "@/services/google/sync-service";
 import { registerNotifications } from "@/services/google/notifications";
 import { createLogger } from "@/lib/logger";
 import { runCronJob } from "@/lib/cron/run-cron-job";
+import { fetchAllReviewRowsPaginated } from "@/lib/reviews/fetch-reviews-paginated";
 
 export const dynamic = "force-dynamic";
 
@@ -17,7 +18,9 @@ export async function GET(request: Request) {
         }
 
         const admin = createAdminClient();
-        const { data: rows, error } = await admin.from("review_platforms").select("id, google_account_id").eq("platform", "google");
+        // Paged: one select stops at 1,000 rows and later accounts would never be registered.
+        const { data: rows, error } = await fetchAllReviewRowsPaginated<{ id: string; google_account_id: string | null }>(1000,
+            (from, to) => admin.from("review_platforms").select("id, google_account_id").eq("platform", "google").order("id").range(from, to));
 
         if (error) {
             log.error({ err: error }, "Failed to list Google review_platforms rows");
@@ -33,8 +36,11 @@ export async function GET(request: Request) {
             }
         }
 
-        const results = await Promise.all(
-            [...accountToPlatformId.entries()].map(async ([googleAccountId, platformId]) => {
+        // At most 10 Google calls at a time: an unbounded Promise.all hits Google's rate limit.
+        const results: Array<{ googleAccountId: string; platformId: string; ok: boolean }> = [];
+        const accounts = [...accountToPlatformId.entries()];
+        for (let i = 0; i < accounts.length; i += 10) results.push(...await Promise.all(
+            accounts.slice(i, i + 10).map(async ([googleAccountId, platformId]) => {
                 try {
                     const { accessToken } = await getValidGoogleToken(platformId);
                     if (!accessToken) {
@@ -50,7 +56,7 @@ export async function GET(request: Request) {
                     return { googleAccountId, platformId, ok: false as const };
                 }
             }),
-        );
+        ));
 
         return NextResponse.json({
             success: true,

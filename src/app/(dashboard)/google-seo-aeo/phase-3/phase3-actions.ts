@@ -4,6 +4,7 @@ import { z } from "zod";
 import { revalidatePath } from "next/cache";
 import { requireOrgAdminContext, requirePhase2Context } from "../phase-2/action-context";
 import { inngest } from "@/services/inngest/client";
+import { acquireLock } from "@/lib/db/redis-lock";
 import { encryptAlertSecret } from "@/services/aeo/alerting/channel-secrets";
 import { checkOriginIsPublic } from "@/services/aeo/crawler/ssrf-guard";
 import { verifySenderDomain } from "@/services/aeo/reporting/verify-sender-domain";
@@ -13,6 +14,10 @@ const domain = z.string().trim().toLowerCase().regex(/^(?:[a-z0-9](?:[a-z0-9-]{0
 export async function runPhase3Refresh() {
     // Paid keyword-volume lookups: managers only.
     const { businessId, organizationId } = await requirePhase2Context(true);
+    // Each refresh makes paid provider calls: at most one manual refresh per business every 6 hours.
+    if (!(await acquireLock(`aeo-phase3-refresh:${businessId}`, 6 * 3600).catch(() => true))) {
+        throw new Error("Insights were refreshed recently. Try again in a few hours.");
+    }
     await inngest.send({ name: "aeo/phase3.refresh.requested", data: { businessId, organizationId, trigger: "manual" } });
     revalidatePath("/google-seo-aeo/phase-3");
 }

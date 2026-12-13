@@ -1,11 +1,9 @@
 import { logger } from "@/lib/logger";
-import { NextResponse } from "next/server";
+import { after, NextResponse } from "next/server";
 import { createAdminClient } from "@/lib/db/supabase/admin";
 import { clientIpFrom, publicFormRateLimit } from "@/lib/auth/rate-limit";
-import { sendReviewAlert } from "@/lib/notifications/review-alert";
 import { categorizePrivateFeedback } from "@/domains/ai/services/ai-analysis-service";
-import { sendReviewRequestEmail } from "@/services/resend/send-review-request-email";
-import { recoveryEmailPlainText, recoveryEmailTemplate } from "@/services/resend/templates/recovery-email";
+import { notifyPrivateFeedback } from "./private-feedback-notify";
 import { planAllowsAiReviewFeatures } from "@/services/stripe/plans";
 import { verifyReviewTracking } from "@/lib/review-requests/tracking-token";
 import {
@@ -65,6 +63,10 @@ export async function handlePrivateFeedbackPost(request: Request) {
         if (requestErr || !reviewRequest) {
             return NextResponse.json({ error: "Invalid review request" }, { status: 404 });
         }
+        // One piece of feedback per review link: a replay must not re-alert the team or re-send email.
+        const { data: earlier } = await supabase.from("private_feedback").select("id")
+            .eq("review_request_id", review_request_id).limit(1).maybeSingle();
+        if (earlier) return NextResponse.json({ success: true, feedback: earlier, duplicate: true });
         const businessData = reviewRequest.businesses as { name?: string; email?: string | null; sender_name?: string | null } | null;
         const businessName = businessData?.name;
         const businessEmail = businessData?.email?.trim();
@@ -86,6 +88,7 @@ export async function handlePrivateFeedbackPost(request: Request) {
             .from("businesses")
             .select("private_feedback_email_mode, private_feedback_phone_mode")
             .eq("id", business_id)
+            .neq("status", "archived")
             .maybeSingle();
 
         if (bizSettingsErr || !bizSettings) {
@@ -140,36 +143,12 @@ export async function handlePrivateFeedbackPost(request: Request) {
             throw error;
         }
 
-        const authorForAlert = customer_email || customer_phone || "Anonymous Customer";
-        const staffSuffix =
-            selected_staff && selected_staff.length > 0 ? ` (Served by: ${selected_staff.join(", ")})` : "";
-        const phoneSuffix = customer_phone ? ` Phone: ${customer_phone}` : "";
-
-        sendReviewAlert({
-            id: feedback.id,
-            business_id: business_id,
-            rating: rating,
-            author_name: authorForAlert,
-            text: `[PRIVATE FEEDBACK] ${content || "No details provided."}${staffSuffix}${phoneSuffix}`,
-            urgency_score: rating <= 2 ? 8 : 4,
-            customer_email: customer_email || null,
-            customer_phone: customer_phone || null,
-        }).catch((err) => logger.error({ err: err }, "Failed to send private feedback alert:"));
-
-        if (customer_email && businessName) {
-            // Sent as the business (CollectRatings sender) so the customer's reply reaches the business.
-            const letter = { businessName, customerName: customerName || undefined, senderName };
-            sendReviewRequestEmail({
-                to: customer_email,
-                subject: `We're sorry about your experience at ${businessName.replace(/[\r\n]/g, " ")}`,
-                html: recoveryEmailTemplate(letter),
-                text: recoveryEmailPlainText(letter),
-                replyTo: businessEmail && EMAIL_RE.test(businessEmail) ? businessEmail : null,
-                fallbackBusinessName: businessName,
-                fallbackSenderName: senderName,
-                idempotencyKey: `private-feedback/${feedback.id}`,
-            }).catch((err) => logger.error({ err: err }, "Failed to send automated recovery email:"));
-        }
+        // After the response, but kept alive until done (a bare promise can be frozen with the function).
+        after(() => notifyPrivateFeedback({
+            feedbackId: feedback.id, businessId: business_id, rating, content,
+            customerEmail: customer_email, customerPhone: customer_phone, selectedStaff: selected_staff || [],
+            business: { name: businessName, email: businessEmail, senderName, customerName },
+        }));
 
         return NextResponse.json({ success: true, feedback });
     } catch (error: unknown) {

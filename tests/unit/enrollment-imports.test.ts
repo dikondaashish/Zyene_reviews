@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { Webhook } from "svix";
-const mocks = vi.hoisted(() => ({ send: vi.fn(), admin: vi.fn() }));
+const mocks = vi.hoisted(() => ({ send: vi.fn(), admin: vi.fn(), canWrite: vi.fn(async () => true) }));
+vi.mock("@/lib/db/supabase/verify-business-access", () => ({ userCanAccessBusiness: mocks.canWrite }));
 vi.mock("@/services/inngest/client", () => ({ inngest: { send: mocks.send } }));
 vi.mock("@/lib/db/supabase/admin", () => ({ createAdminClient: mocks.admin }));
 vi.mock("@/lib/logger", () => ({ logger: { warn: vi.fn(), error: vi.fn(), info: vi.fn() } }));
@@ -45,7 +46,17 @@ describe("daily enrollment runner", () => {
             enrollment_import_rows: rows,
         });
     }
-    beforeEach(() => vi.resetAllMocks());
+    beforeEach(() => { vi.resetAllMocks(); mocks.canWrite.mockResolvedValue(true); });
+
+    it("pauses an import whose uploader lost access instead of enrolling rows nobody will send", async () => {
+        seed();
+        mocks.admin.mockReturnValue(db.client);
+        mocks.canWrite.mockResolvedValue(false);
+        await runEnrollmentImports(db.client);
+        expect(db.tables.enrollment_imports[0].status).toBe("paused");
+        expect(db.tables.enrollment_import_rows.every((r) => r.status === "pending")).toBe(true);
+        expect(mocks.send).not.toHaveBeenCalled();
+    });
 
     it("enrolls up to the daily limit with stable event ids, through the campaign worker", async () => {
         seed();

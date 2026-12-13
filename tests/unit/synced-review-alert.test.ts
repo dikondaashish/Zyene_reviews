@@ -5,6 +5,7 @@ const mocks = vi.hoisted(() => ({
     claimed: null as Record<string, unknown> | null,
     filters: [] as Array<[string, string, unknown]>,
     patch: null as unknown,
+    patches: [] as unknown[],
 }));
 
 vi.mock("@/lib/logger", () => ({ logger: { error: vi.fn() } }));
@@ -21,9 +22,10 @@ function adminStub() {
         gte: (col: string, val: unknown) => { mocks.filters.push(["gte", col, val]); return chain; },
         select: () => chain,
         maybeSingle: async () => ({ data: mocks.claimed, error: null }),
+        then: (resolve: (v: unknown) => unknown) => Promise.resolve({ data: null, error: null }).then(resolve),
     };
     return {
-        from: () => ({ update: (patch: unknown) => { mocks.patch = patch; return chain; } }),
+        from: () => ({ update: (patch: unknown) => { mocks.patches.push(patch); mocks.patch ??= patch; return chain; } }),
     } as never;
 }
 
@@ -32,6 +34,8 @@ describe("sendSyncedReviewAlert", () => {
         vi.clearAllMocks();
         mocks.filters = [];
         mocks.patch = null;
+        mocks.patches = [];
+        mocks.sendReviewAlert.mockResolvedValue({ emailsAttempted: 1, emailsFailed: 0 });
         mocks.claimed = { id: "r1", business_id: "b1", rating: 1, text: "", author_name: "Ann", urgency_score: null };
     });
 
@@ -66,6 +70,23 @@ describe("sendSyncedReviewAlert", () => {
         mocks.claimed = { id: "r1", business_id: "b1", rating: 4, text: "sick", author_name: "Bo", urgency_score: null };
         await sendSyncedReviewAlert(adminStub(), { reviewId: "r1", businessId: "b1", rating: 4, urgency: 9 });
         expect(mocks.sendReviewAlert).toHaveBeenCalledWith(expect.objectContaining({ urgency_score: 9 }));
+    });
+
+    it("hands the alert back when no email could be delivered, so the next sync retries", async () => {
+        mocks.sendReviewAlert.mockResolvedValue({ emailsAttempted: 2, emailsFailed: 2 });
+        const sent = await sendSyncedReviewAlert(adminStub(), { reviewId: "r1", businessId: "b1", rating: 1 });
+        expect(sent).toBe(false);
+        expect(mocks.patches).toEqual([
+            expect.objectContaining({ alert_sent: true }),
+            { alert_sent: false, alert_sent_at: null },
+        ]);
+    });
+
+    it("keeps the claim on a partial failure so people who got the alert are not alerted twice", async () => {
+        mocks.sendReviewAlert.mockResolvedValue({ emailsAttempted: 2, emailsFailed: 1 });
+        const sent = await sendSyncedReviewAlert(adminStub(), { reviewId: "r1", businessId: "b1", rating: 1 });
+        expect(sent).toBe(true);
+        expect(mocks.patches).toHaveLength(1);
     });
 
     it("treats reviews older than seven days as history", () => {

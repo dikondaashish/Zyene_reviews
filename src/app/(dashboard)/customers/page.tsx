@@ -7,6 +7,7 @@ import { DashboardFetchError } from "@/components/dashboard/dashboard-fetch-erro
 import { UsersRound } from "lucide-react";
 import { enrichCustomersWithReviewLinkage } from "@/lib/customers/review-linkage";
 import { dedupeCustomersByIdentity } from "@/lib/customers/dedupe-by-identity";
+import { fetchAllCustomerRows } from "@/lib/customers/fetch-all-customers";
 
 export const metadata = {
     title: "Customers",
@@ -28,15 +29,14 @@ export default async function CustomersPage() {
 
     const supabase = await createClient();
     
-    // Fetch initial customers for the active business
-    const { data: rawCustomers, error } = await supabase
-        .from("customers")
-        .select("*")
-        .eq("business_id", businessId)
-        .order("created_at", { ascending: false })
-        .limit(5000);
-
-    if (error) {
+    // Paged read (one select stops at 1,000); the table shows the newest 5,000 like the API.
+    let initialCustomers;
+    try {
+        const rows = await fetchAllCustomerRows(supabase, businessId);
+        initialCustomers = dedupeCustomersByIdentity(
+            await enrichCustomersWithReviewLinkage(supabase, businessId, rows),
+        ).slice(0, 5000);
+    } catch (error) {
         logger.error({ err: error }, "Error fetching initial customers:");
         return (
             <div className="max-w-[1200px] mx-auto px-4 py-8 sm:px-6">
@@ -47,10 +47,6 @@ export default async function CustomersPage() {
             </div>
         );
     }
-
-    const initialCustomers = dedupeCustomersByIdentity(
-        await enrichCustomersWithReviewLinkage(supabase, businessId, rawCustomers || []),
-    );
 
     return (
         <div className="mx-auto min-w-0 max-w-[1200px] overflow-x-hidden px-4 py-4 sm:px-5 sm:py-6 lg:px-6">

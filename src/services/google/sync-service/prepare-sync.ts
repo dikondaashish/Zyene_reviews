@@ -138,8 +138,14 @@ export async function prepareGoogleSync(platformId: string): Promise<GoogleSyncC
             orderByUpdateTimeEnabled: true,
         };
     } catch (err) {
-        // Cleanup lock if setup fails
-        await admin.from("review_platforms").update({ sync_status: 'idle', locked_until: null }).eq("id", platformId);
+        // Release our lock, but keep an error_* status the token step just saved (e.g.
+        // error_token_revoked) so the owner sees the reconnect prompt instead of `idle`.
+        await admin
+            .from("review_platforms")
+            .update({ sync_status: "idle", locked_until: null })
+            .eq("id", platformId)
+            .eq("sync_status", "running");
+        await admin.from("review_platforms").update({ locked_until: null }).eq("id", platformId);
         throw err;
     }
 }

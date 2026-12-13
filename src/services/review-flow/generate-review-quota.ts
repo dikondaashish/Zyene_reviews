@@ -5,6 +5,7 @@
  * error can never be read as "allowed".
  */
 import { NextResponse } from "next/server";
+import { checkLimit } from "@/lib/stripe/check-limits";
 import type { SupabaseClient } from "@supabase/supabase-js";
 
 import type { Database } from "@/lib/db/supabase/database.types";
@@ -68,6 +69,7 @@ export async function checkAiReviewDraftQuota(
             .from("businesses")
             .select("organization_id, organizations!inner(plan, plan_status, max_ai_replies_per_month)")
             .eq("id", businessId)
+            .neq("status", "archived")
             .maybeSingle();
 
         if (bizError || !biz) return NextResponse.json(PLAN_REQUIRED, { status: 403 });
@@ -116,12 +118,15 @@ export async function checkAiReviewDraftQuota(
         if (quotaApplies && !alreadyGenerated) {
             const used = await countDraftsUsedThisMonth(supabase, orgId);
             if (used === null) return NextResponse.json(PLAN_REQUIRED, { status: 503 });
-            if (used >= maxDrafts) {
+            // Same allowance the plan page promises: per location on Professional.
+            const allowance = await checkLimit(orgId, "smart_replies");
+            const limit = allowance.max === -1 ? Infinity : Math.max(allowance.max, maxDrafts);
+            if (used >= limit) {
                 return NextResponse.json(
                     {
                         error: "Monthly AI review draft limit reached for your plan.",
                         code: "AI_REVIEW_DRAFT_LIMIT_REACHED",
-                        limit: maxDrafts,
+                        limit: Number.isFinite(limit) ? limit : maxDrafts,
                     },
                     { status: 429 },
                 );

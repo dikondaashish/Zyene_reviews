@@ -19,7 +19,7 @@ export function getUpgradeModalCopy(context: UpgradeModalContext): { title: stri
             return {
                 title: "Upgrade for more AI replies",
                 description:
-                    "Upgrade to Starter for 1,500 AI replies/month - save 5+ hours/week responding to reviews. Professional adds 3,000/month across up to 3 locations.",
+                    "Upgrade to Starter for 1,500 AI replies/month - save 5+ hours/week responding to reviews. Professional includes 2,000/month per location, for up to 3 locations.",
             };
         case "ai_reply_plan":
             return {
@@ -43,7 +43,7 @@ export function getUpgradeModalCopy(context: UpgradeModalContext): { title: stri
             return {
                 title: "Upgrade for more review requests",
                 description:
-                    "You've hit your monthly SMS review request limit. Starter includes 500 SMS + 500 email requests/month; Professional scales to 1,500 SMS per location.",
+                    "You've hit your monthly SMS review request limit. Starter includes 500 SMS + 500 email requests/month; Professional includes 700 SMS + 700 email per location.",
             };
         case "business_location":
             return {

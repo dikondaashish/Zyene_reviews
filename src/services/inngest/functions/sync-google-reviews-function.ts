@@ -1,4 +1,5 @@
 import { logger } from "@/lib/logger";
+import { googleSyncFailureUpdate } from "@/services/google/sync-service/sync-failure-update";
 import { NonRetriableError } from "inngest";
 import { inngest } from "../client";
 import { isExpectedGoogleSyncSetupError } from "@/services/google/sync-service/expected-setup-errors";
@@ -7,7 +8,6 @@ import { createAdminClient } from "@/lib/db/supabase/admin";
 import { sendReviewRequest } from "@/lib/notifications/review-request";
 import { generateContentWithFallback } from "@/domains/ai/adapters/vertex-adapter";
 import { BATCH_REVIEWS_PROMPT } from "@/domains/ai/prompts";
-import { sendReviewAlert } from "@/lib/notifications/review-alert";
 import { batchAnalysisSchema } from "@/domains/ai/schemas/response-schemas";
 import {
     syncGoogleReviewsForPlatform,
@@ -148,18 +148,10 @@ export const syncGoogleReviews = inngest.createFunction(
                 const { clearGoogleSyncBootstrapHandoff } = await import(
                     "@/services/google/sync-run-state"
                 );
-                const updates: {
-                    locked_until: null;
-                    updated_at: string;
-                    sync_status?: string;
-                } = {
-                    locked_until: null,
-                    updated_at: new Date().toISOString(),
-                };
-                if (!permanentAuthFailure) {
-                    updates.sync_status = "error";
-                }
-                await supabase.from("review_platforms").update(updates).eq("id", platformId);
+                const update = googleSyncFailureUpdate(message);
+                if (!update) return; // another run owns the lock; leave its row alone
+                await supabase.from("review_platforms")
+                    .update({ ...update, updated_at: new Date().toISOString() }).eq("id", platformId);
                 await clearGoogleSyncBootstrapHandoff(supabase, platformId);
             });
 

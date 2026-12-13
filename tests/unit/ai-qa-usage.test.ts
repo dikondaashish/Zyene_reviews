@@ -49,12 +49,10 @@ describe("AI Q&A spend and accounting", () => {
         expect(mocks.generate).not.toHaveBeenCalled();
         expect(mocks.record).not.toHaveBeenCalled();
     });
-    it("denies an exhausted monthly quota before paid provider work", async () => {
+    it("is not blocked by the customer review-draft allowance (Q&A suggestions are unlimited on paid plans)", async () => {
         mocks.quota.mockResolvedValue({ allowed: false });
-        expect((await handleSuggestQaAnswer(request())).status).toBe(403);
-        expect(mocks.quota).toHaveBeenCalledWith("org-a", "smart_replies");
-        expect(mocks.generate).not.toHaveBeenCalled();
-        expect(mocks.record).not.toHaveBeenCalled();
+        expect((await handleSuggestQaAnswer(request())).status).toBe(200);
+        expect(mocks.quota).not.toHaveBeenCalled();
     });
     it("records successful structured generation", async () => {
         expect((await handleSuggestQaAnswer(request())).status).toBe(200);

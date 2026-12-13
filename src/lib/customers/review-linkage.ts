@@ -1,6 +1,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "@/lib/db/supabase/database.types";
 import { digitsOnly } from "@/lib/customers/search-match";
+import { fetchAllReviewRowsPaginated } from "@/lib/reviews/fetch-reviews-paginated";
 
 export type ReviewRequestContact = {
     customer_phone: string | null;
@@ -39,14 +40,21 @@ export async function fetchReviewLeftRows(
     supabase: SupabaseClient<Database>,
     businessId: string
 ): Promise<ReviewRequestContact[]> {
-    const { data, error } = await supabase
-        .from("review_requests")
-        .select("customer_phone, customer_email")
-        .eq("business_id", businessId)
-        .or("review_left.eq.true,completed_at.not.is.null,status.in.(completed,feedback_left)");
+    // Paged: one select stops at ~1,000 rows, leaving later reviewers "never reviewed".
+    const { data, error } = await fetchAllReviewRowsPaginated<ReviewRequestContact & { id: string }>(
+        1000,
+        (from, to) =>
+            supabase
+                .from("review_requests")
+                .select("id, customer_phone, customer_email")
+                .eq("business_id", businessId)
+                .or("review_left.eq.true,completed_at.not.is.null,status.in.(completed,feedback_left)")
+                .order("id", { ascending: true })
+                .range(from, to),
+    );
 
     if (error) throw error;
-    return data ?? [];
+    return data;
 }
 
 export async function enrichCustomersWithReviewLinkage<

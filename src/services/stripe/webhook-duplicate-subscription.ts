@@ -64,7 +64,7 @@ function belongsToOrgPlan(sub: Stripe.Subscription, organizationId: string): boo
 /**
  * Runs after a checkout subscription is bound to the org and its credit granted. Looks
  * at the customer's OTHER plan subscriptions for this org in Stripe (not the stored
- * binding, which the billing page reconcile clears for `unpaid` without cancelling):
+ * binding; an `unpaid` subscription stays bound until a checkout replaces it):
  * - `unpaid`: re-checked, then cancelled. Paying its open dunning invoice would otherwise
  *   revive it to `active` and bill the customer twice. Its deletion event no longer
  *   matches the org binding, so no cancellation or win-back mail goes out.

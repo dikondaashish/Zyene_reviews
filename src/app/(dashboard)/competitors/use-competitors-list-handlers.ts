@@ -1,6 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
+import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { deleteCompetitor } from "@/app/actions/competitor-remove";
 import { syncCompetitorWatchNow } from "@/app/actions/competitor-watch-sync";
@@ -28,6 +29,10 @@ export function useCompetitorsListHandlers({
     setBriefGenLoading,
 }: UseCompetitorsListHandlersArgs) {
     const router = useRouter();
+    const queryClient = useQueryClient();
+    // The page shows cached range data; drop it after any change so a removed (or new)
+    // competitor doesn't reappear (or vanish) when switching range.
+    const refreshCompetitorData = () => queryClient.invalidateQueries({ queryKey: ["competitors-full", businessId] });
 
     const handleGenerateMarketBrief = async () => {
         setBriefGenLoading(true);
@@ -56,6 +61,7 @@ export function useCompetitorsListHandlers({
                         result.snapshots != null ? ` · ${result.snapshots} new snapshot(s)` : ""
                     }.`
                 );
+                void refreshCompetitorData();
                 router.refresh();
             } else {
                 toast.error(result.error || "Sync failed.");
@@ -73,6 +79,7 @@ export function useCompetitorsListHandlers({
             const result = await deleteCompetitor(id, businessId);
             if (result.success) {
                 setCompetitors(competitors.filter((c) => c.id !== id));
+                void refreshCompetitorData();
                 toast.success("Competitor removed successfully.");
             } else {
                 toast.error(result.error || "Failed to remove competitor.");
@@ -87,6 +94,7 @@ export function useCompetitorsListHandlers({
 
     const handleAddCompetitor = (newCompetitor: Competitor) => {
         setCompetitors([newCompetitor, ...competitors]);
+        void refreshCompetitorData();
     };
 
     return {

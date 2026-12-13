@@ -1,6 +1,8 @@
 "use server";
 
 import { logger } from "@/lib/logger";
+import { acquireLock } from "@/lib/db/redis-lock";
+import { competitorWatchRunStatus } from "@/services/cron/competitor-watch-finish";
 import { createClient } from "@/lib/db/supabase/server";
 import { revalidatePath } from "next/cache";
 import { canManageCompetitors } from "@/lib/competitors/watch-access";
@@ -35,6 +37,10 @@ export async function syncCompetitorWatchNow(businessId: string): Promise<{
 
     if (memErr || !member || !canManageCompetitors(member.role)) {
         return { success: false, error: "You do not have permission to sync competitors for this business." };
+    }
+    // Each sync makes paid Google Places calls for every competitor: at most once per 10 minutes.
+    if (!(await acquireLock(`competitor-sync:${businessId}`, 600).catch(() => true))) {
+        return { success: false, error: "Competitors were just synced. Try again in a few minutes." };
     }
 
     const hasKey = Boolean(
@@ -76,23 +82,26 @@ export async function syncCompetitorWatchNow(businessId: string): Promise<{
             }),
         ),
     );
+    let placesUnavailable = 0;
     for (const r of results) {
         if (r.updated) updated += 1;
         if (r.snapshotInserted) snapshots += 1;
+        if (!r.metrics) placesUnavailable += 1;
     }
+    const status = competitorWatchRunStatus(competitors.length, placesUnavailable);
 
     const finishedAt = new Date().toISOString();
     // eslint-disable-next-line @typescript-eslint/no-explicit-any -- table not in generated Supabase types
     const { error: runErr } = await supabase.from("competitor_watch_runs").insert({
         run_id: runId,
         business_id: businessId,
-        status: "success",
+        status,
         scanned: competitors.length,
         external_updates: updated,
         snapshots_created: snapshots,
         events_created: 0,
         insights_created: 0,
-        error_message: null,
+        error_message: placesUnavailable ? `Google Places returned nothing for ${placesUnavailable} of ${competitors.length} competitors.` : null,
         started_at: startedAt,
         finished_at: finishedAt,
     });
@@ -102,6 +111,9 @@ export async function syncCompetitorWatchNow(businessId: string): Promise<{
     }
 
     revalidatePath("/competitors");
+    if (status === "failed") {
+        return { success: false, error: "Google Places did not return data for any competitor. Try again later.", apiConfigured: true };
+    }
     return {
         success: true,
         scanned: competitors.length,

@@ -24,7 +24,9 @@ export default async function AutomationsPage() {
         loadAutomationsOverview(admin, businessId),
         loadInboundSettings(admin, businessId),
         canManageBusinessIntegration(supabase, user.id, businessId),
-        admin.from("campaigns").select("id, name, status").eq("business_id", businessId).in("status", ["active", "paused"]).order("created_at", { ascending: false }),
+        // Invoice-copy enrollment only has an email address, so only email-capable campaigns can take it.
+        admin.from("campaigns").select("id, name, status").eq("business_id", businessId).in("status", ["active", "paused"])
+            .in("channel", ["email", "both"]).order("created_at", { ascending: false }),
         loadSetupProgress(admin, businessId, isGoogleBusinessConnected(business?.review_platforms)),
     ]);
 

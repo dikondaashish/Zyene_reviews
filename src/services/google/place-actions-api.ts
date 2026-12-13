@@ -1,4 +1,5 @@
 import { userCanAccessBusiness } from "@/lib/db/supabase/verify-business-access";
+import { createAdminClient } from "@/lib/db/supabase/admin";
 import { canManageBusinessIntegration } from "@/lib/auth/manage-business-integration";
 import { googleResourceBelongsToLocation } from "@/services/google/resource-boundary";
 import { getValidGoogleToken } from "@/services/google/sync-service";
@@ -147,6 +148,8 @@ export async function handlePlaceActionsDelete(request: Request) {
         }
 
         await deletePlaceActionLink(accessToken, row.google_link_name as string);
+        // Remove it here too: the refresh below only adds or updates links Google still has.
+        await createAdminClient().from("gbp_place_action_links").delete().eq("id", row.id as string);
         await syncGbpPlaceActionsForPlatform(row.review_platform_id as string, { checkLinks: false });
 
         return apiOk({ success: true });

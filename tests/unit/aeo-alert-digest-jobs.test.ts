@@ -78,9 +78,9 @@ describe("aeo-alert-digest worker", () => {
     const tables = (): Record<string, Row[]> => ({
         businesses: [{ id: "biz-1", name: "Biz", organization_id: "org-1" }],
         organization_members: [
-            { organization_id: "org-1", user_id: "u-active", status: "active" },
-            { organization_id: "org-1", user_id: "u-removed", status: "removed" },
-            { organization_id: "org-1", user_id: "u-other-location", status: "active" },
+            { organization_id: "org-1", user_id: "u-active", status: "active", users: { email: "active@example.test" } },
+            { organization_id: "org-1", user_id: "u-removed", status: "removed", users: { email: "removed@example.test" } },
+            { organization_id: "org-1", user_id: "u-other-location", status: "active", users: { email: "other@example.test" } },
         ],
         notification_preferences: [
             { business_id: "biz-1", user_id: "u-active", users: { email: "active@example.test" } },

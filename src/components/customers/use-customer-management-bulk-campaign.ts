@@ -28,9 +28,11 @@ export function useCustomerManagementBulkAndCampaign(params: {
                 const result = await executeCustomerBulkAction({ ids: selectedIds, businessId, action, data });
                 if (action === "request") {
                     const sent = result.sent ?? 0;
+                    const queued = result.queued ?? 0;
                     const failed = result.failed ?? 0;
-                    const skipped = result.skipped ?? Math.max(0, selectedIds.length - sent - failed);
-                    const message = `${sent} sent · ${failed} failed · ${skipped} skipped`;
+                    const skipped = result.skipped ?? Math.max(0, selectedIds.length - sent - queued - failed);
+                    const message = [`${sent} sent`, queued ? `${queued} queued for after quiet hours` : null,
+                        `${failed} failed`, `${skipped} skipped`].filter(Boolean).join(" · ");
                     if (failed || skipped) toast.warning(message, { id: toastId, description: "Unsent customers remain selected. Check request history before retrying." });
                     else toast.success(message, { id: toastId });
                     setSelectedIds(result.failedIds && result.skippedIds

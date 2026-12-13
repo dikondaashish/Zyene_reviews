@@ -8,6 +8,7 @@ const mocks = vi.hoisted(() => ({
 }));
 
 vi.mock("next/navigation", () => ({ redirect: vi.fn() }));
+vi.mock("@/lib/dashboard/request-allowance-usage", () => ({ loadRequestAllowanceUsage: async () => ({ used: 0, max: 0 }) }));
 vi.mock("@/lib/db/supabase/server", () => ({
     createClient: async () => ({
         auth: { getUser: async () => ({ data: { user: { id: "user-1" } } }) },

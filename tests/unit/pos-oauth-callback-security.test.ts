@@ -4,8 +4,9 @@ import { NextRequest } from "next/server";
 const mocks = vi.hoisted(() => ({
     createClient: vi.fn(), canManage: vi.fn(),
     exchangeSquare: vi.fn(), exchangeClover: vi.fn(),
-    storeSquare: vi.fn(), storeClover: vi.fn(),
+    storeSquare: vi.fn(), storeClover: vi.fn(), cloverMerchantOk: vi.fn(async () => true),
 }));
+vi.mock("@/services/clover/verify-merchant", () => ({ cloverTokenCanReadMerchant: mocks.cloverMerchantOk }));
 vi.mock("@/lib/db/supabase/server", () => ({ createClient: mocks.createClient }));
 vi.mock("@/lib/db/supabase/admin", () => ({ createAdminClient: () => ({}) }));
 vi.mock("@/lib/auth/manage-business-integration", () => ({ canManageBusinessIntegration: mocks.canManage }));
@@ -88,5 +89,20 @@ describe.each(cases)("$provider OAuth callback state binding", ({ provider, hand
         const cleared = response.cookies.get(posOAuthStateCookieName(provider));
         expect(cleared?.value).toBe("");
         expect(cleared?.maxAge).toBe(0);
+    });
+});
+
+describe("Clover callback merchant check", () => {
+    it("refuses a merchant id the new token cannot read (e.g. edited in the callback URL)", async () => {
+        vi.clearAllMocks();
+        mocks.cloverMerchantOk.mockResolvedValueOnce(false);
+        mocks.createClient.mockResolvedValue({ auth: { getUser: async () => ({ data: { user: { id: USER_ID } } }) } });
+        mocks.canManage.mockResolvedValue(true);
+        mocks.exchangeClover.mockResolvedValue({ access_token: "a", merchant_id: "VICTIM" });
+        const state = createPosOAuthState("clover", USER_ID, BUSINESS_ID, secretFor("clover"));
+        const response = await cloverCallback(callback("clover", state.nonce, state.cookieValue));
+        expect(response.headers.get("location")).toContain("clover_error=no_merchant");
+        expect(mocks.cloverMerchantOk).toHaveBeenCalledWith("VICTIM", "a");
+        expect(mocks.storeClover).not.toHaveBeenCalled();
     });
 });
