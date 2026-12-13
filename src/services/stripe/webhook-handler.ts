@@ -7,7 +7,7 @@ import { stripe } from "@/services/stripe/client";
 import { createAdminClient } from "@/lib/db/supabase/admin";
 import { withStripeWebhookClaim } from "./webhook-claim";
 
-import { handleCheckoutSessionCompleted } from "./webhook-checkout-completed";
+import { handleCheckoutSessionCompleted, handleCheckoutAsyncPaymentSucceeded } from "./webhook-checkout-completed";
 import {
     handleSubscriptionDeleted,
     handleSubscriptionUpdated,
@@ -56,6 +56,9 @@ export async function handleStripeWebhook(request: Request) {
           switch (event.type) {
             case "checkout.session.completed":
                 await handleCheckoutSessionCompleted(event, supabase);
+                break;
+            case "checkout.session.async_payment_succeeded":
+                await handleCheckoutAsyncPaymentSucceeded(event, supabase);
                 break;
             case "customer.subscription.updated":
                 await handleSubscriptionUpdated(event, supabase);

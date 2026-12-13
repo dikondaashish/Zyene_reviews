@@ -12,6 +12,11 @@ import { listDesignatedApprovers } from "@/services/reviews/reply-rules";
 
 type UserClient = Awaited<ReturnType<typeof requireUser>>["supabase"];
 
+/** A draft still "posting" after this long crashed mid-post: it shows as failed and can be retried. */
+export const STALE_POSTING_MS = 10 * 60 * 1000;
+const STALE_POSTING_ERROR = "Posting didn't finish. Try again.";
+const staleCutoff = () => new Date(Date.now() - STALE_POSTING_MS).toISOString();
+
 /** Designated approvers (must still have write access) or, if none are set, owners/admins/managers. */
 export async function canApproveReplies(supabase: UserClient, admin: SupabaseClient, userId: string, businessId: string): Promise<boolean> {
     const designated = await listDesignatedApprovers(admin, businessId);
@@ -34,11 +39,14 @@ export async function handleListReplyApprovals(request: Request) {
         if (!(await userCanAccessBusiness(supabase, user.id, businessId.data))) throw new ApiRouteError("Forbidden", { status: 403 });
         const admin = createAdminClient();
         const { data, error } = await admin.from("review_reply_drafts")
-            .select("id, review_id, rating, draft_text, source, status, error, created_at, reviews(author_name, rating, text, review_date)")
-            .eq("business_id", businessId.data).in("status", ["pending", "failed"]).order("created_at", { ascending: false }).limit(50);
+            .select("id, review_id, rating, draft_text, source, status, error, created_at, updated_at, reviews(author_name, rating, text, review_date)")
+            .eq("business_id", businessId.data).in("status", ["pending", "failed", "posting"]).order("created_at", { ascending: false }).limit(50);
         if (error) throw error;
+        const cutoff = staleCutoff();
+        const drafts = (data ?? []).flatMap((d) => d.status !== "posting" ? [d]
+            : (d.updated_at ?? d.created_at) < cutoff ? [{ ...d, status: "failed", error: STALE_POSTING_ERROR }] : []);
         const canApprove = await canApproveReplies(supabase, admin, user.id, businessId.data);
-        return apiOk({ drafts: data ?? [], canApprove });
+        return apiOk({ drafts, canApprove });
     } catch (error) {
         return fail(error, "Could not load approvals");
     }
@@ -63,17 +71,25 @@ export async function handleDecideReplyApproval(request: Request, draftId: strin
         const now = new Date().toISOString();
         const decided = { decided_by: user.id, decided_at: now, updated_at: now };
 
-        if (parsed.data.action === "reject") {
-            const { data: rejected } = await admin.from("review_reply_drafts").update({ status: "rejected", ...decided })
+        // Claims a decidable draft: pending, failed, or stuck "posting" past the cutoff.
+        const claim = async (patch: Record<string, unknown>) => {
+            const open = await admin.from("review_reply_drafts").update(patch)
                 .eq("id", draft.id).in("status", ["pending", "failed"]).select("id").maybeSingle();
+            if (open.data) return open.data;
+            const stale = await admin.from("review_reply_drafts").update(patch)
+                .eq("id", draft.id).eq("status", "posting").lt("updated_at", staleCutoff()).select("id").maybeSingle();
+            return stale.data;
+        };
+
+        if (parsed.data.action === "reject") {
+            const rejected = await claim({ status: "rejected", ...decided });
             if (!rejected) throw new ApiRouteError("This draft was already handled", { status: 409 });
             return apiOk({ id: draft.id, status: "rejected" });
         }
 
         const text = parsed.data.text ?? (draft.draft_text as string);
         // Atomic claim: two approvers clicking at once cannot both post.
-        const { data: claimed } = await admin.from("review_reply_drafts").update({ status: "posting", draft_text: text, ...decided })
-            .eq("id", draft.id).in("status", ["pending", "failed"]).select("id").maybeSingle();
+        const claimed = await claim({ status: "posting", draft_text: text, ...decided });
         if (!claimed) throw new ApiRouteError("This draft was already handled", { status: 409 });
         try {
             const posted = await postGoogleReplySystem(draft.review_id as string, text, { approved: true });

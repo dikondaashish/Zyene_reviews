@@ -62,7 +62,10 @@ export function processDashboardStatsQueryResults(
 
     stats.pendingCount = visibleReviewRollup?.pendingVisible ?? 0;
     stats.unhappyUnansweredCount = visibleReviewRollup?.unhappyPendingVisible ?? 0;
-    stats.responseRate = visibleReviewRollup?.responseRateVisible ?? 0;
+    // Replied = answered / (answered + still waiting). Ignored reviews need no reply, so with
+    // nothing waiting this is 100%, matching "every review has a reply".
+    const answered = visibleReviewRollup?.respondedVisible ?? 0;
+    stats.responseRate = answered + stats.pendingCount > 0 ? (answered / (answered + stats.pendingCount)) * 100 : 0;
 
     stats.recentReviews = (recentResult.data || []) as RawReviewRow[];
     stats.attentionReviews = (attentionResult.data || []) as RawReviewRow[];
@@ -72,11 +75,9 @@ export function processDashboardStatsQueryResults(
         review_date: string;
         rating: number;
     }>;
-    if (monthData.length > 0) {
-        const ytd = computeYtdReviewTrends(monthData, now);
-        stats.totalReviewsTrend = ytd.totalPct;
-        stats.averageRatingTrend = ytd.ratingDelta;
-    }
+    const ytd = computeYtdReviewTrends(monthData, now, auth.business.timezone);
+    stats.totalReviewsTrend = ytd.totalPct;
+    stats.averageRatingTrend = ytd.ratingDelta;
 
     applyDashboardTrendChart(
         stats,

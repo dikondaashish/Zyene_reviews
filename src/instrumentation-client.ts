@@ -24,6 +24,7 @@ initBotId({
         { path: "/api/marketing/chat/demo-book", method: "POST" },
         { path: "/api/marketing/newsletter/subscribe", method: "POST" },
         { path: "/api/marketing/contact", method: "POST" },
+        { path: "/api/marketing/demo-request", method: "POST" },
     ],
 });
 

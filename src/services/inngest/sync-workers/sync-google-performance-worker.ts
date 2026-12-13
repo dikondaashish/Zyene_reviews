@@ -13,7 +13,6 @@ import { syncGoogleLodgingForPlatform } from "@/services/google/phase4-sync";
 import { weeklyDigestEmail } from "@/services/resend/templates/weekly-digest-email";
 import { sendEmail } from "@/services/resend/send-email";
 import { sendReviewRequest } from "@/lib/notifications/review-request";
-import { pingReviewSyncHeartbeat } from "@/lib/monitoring/review-sync-heartbeat";
 
 const PUBSUB_GOOGLE_LOCK_RETRY_DELAY = "30s";
 const PUBSUB_GOOGLE_LOCK_MAX_ATTEMPTS = 3;
@@ -121,7 +120,8 @@ export const syncGooglePerformanceWorker = inngest.createFunction(
         data: { trigger: "fanout" as const, platformId: p.id },
       })));
     }
-    await pingReviewSyncHeartbeat(true);
+    // No review-sync heartbeat here: this job is not the review sync, and pinging that
+    // monitor would hide a stopped review sync.
     return { success: true, platforms: platforms.length };
   }
 );

@@ -2,10 +2,13 @@
 
 import { useEffect, useState } from "react";
 import { createClient } from "@/lib/db/supabase/client";
-import { toast } from "sonner";
+
+/** Shown instead of redirecting when the signed-in account could not accept the invite. */
+export type InviteConflict = { signedInEmail: string | null; reason: string };
 
 export function useSignupSession(inviteToken: string | null) {
     const [checkingExistingSession, setCheckingExistingSession] = useState(true);
+    const [inviteConflict, setInviteConflict] = useState<InviteConflict | null>(null);
 
     useEffect(() => {
         let cancelled = false;
@@ -21,6 +24,9 @@ export function useSignupSession(inviteToken: string | null) {
             }
 
             if (inviteToken) {
+                // Usually signed in as a different account than the invite: say so and offer to
+                // sign out, instead of a toast that vanishes with the redirect to the dashboard.
+                let reason: string | null = null;
                 try {
                     const acceptRes = await fetch("/api/team/accept-invite", {
                         method: "POST",
@@ -28,15 +34,18 @@ export function useSignupSession(inviteToken: string | null) {
                         body: JSON.stringify({ token: inviteToken }),
                     });
                     if (!acceptRes.ok) {
-                        const payload = (await acceptRes.json().catch(() => ({}))) as {
-                            error?: string;
-                        };
-                        toast.error("Invite acceptance failed", {
-                            description: payload?.error || "Please ask for a new invite.",
-                        });
+                        const payload = (await acceptRes.json().catch(() => ({}))) as { error?: string };
+                        reason = payload?.error || "This invite couldn't be accepted with this account.";
                     }
                 } catch {
-                    toast.error("Invite acceptance failed");
+                    reason = "We couldn't accept the invite. Check your connection and try again.";
+                }
+                if (reason) {
+                    if (!cancelled) {
+                        setInviteConflict({ signedInEmail: user.email ?? null, reason });
+                        setCheckingExistingSession(false);
+                    }
+                    return;
                 }
             }
 
@@ -51,5 +60,10 @@ export function useSignupSession(inviteToken: string | null) {
         };
     }, [inviteToken]);
 
-    return { checkingExistingSession };
+    async function signOutForInvite() {
+        await createClient().auth.signOut();
+        setInviteConflict(null);
+    }
+
+    return { checkingExistingSession, inviteConflict, signOutForInvite };
 }

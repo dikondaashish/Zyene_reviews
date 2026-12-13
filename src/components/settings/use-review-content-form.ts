@@ -27,6 +27,7 @@ export function useReviewContentForm(
     const supabase = createClient();
     const [isLoading, setIsLoading] = useState(true);
     const [isSaving, setIsSaving] = useState(false);
+    const [loadFailed, setLoadFailed] = useState(false);
 
     const form = useForm<ContentFormValues>({
         resolver: zodResolver(contentSchema),
@@ -78,6 +79,7 @@ export function useReviewContentForm(
         supabase,
         form,
         setIsLoading,
+        setLoadFailed,
         setTagCategory,
         setTagItems,
         setTagsReady,
@@ -85,6 +87,10 @@ export function useReviewContentForm(
     );
 
     async function onSubmit(data: ContentFormValues) {
+        if (loadFailed) {
+            toast.error("Your saved page settings didn't load, so saving would replace them with defaults. Reload the page first.");
+            return;
+        }
         setIsSaving(true);
         try {
             await submitReviewContentSettings({

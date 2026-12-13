@@ -60,4 +60,14 @@ describe("Twilio inbound messaging", () => {
         expect(db.eq).toHaveBeenCalledWith("phone_number", "+15005550006");
         expect(await response.text()).not.toContain("<Message>");
     });
+    it.each(["STOP.", " Stop! ", "stop"])("treats %j as STOP", async (Body) => {
+        await POST(request({ From: "+15005550006", Body }));
+        expect(db.upsert).toHaveBeenCalledWith({ phone_number: "+15005550006" });
+    });
+    it("sends no billable reply to ordinary text", async () => {
+        const response = await POST(request({ From: "+15005550006", Body: "Thanks, great service!" }));
+        expect(response.status).toBe(200);
+        expect(await response.text()).not.toContain("<Message>");
+        expect(db.from).not.toHaveBeenCalled();
+    });
 });

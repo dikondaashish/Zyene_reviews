@@ -37,8 +37,8 @@ function Metric({ label, value, children }: { label: string; value: ReactNode; c
 export function DashboardViewStatCards(props: Props) {
     const { dict, displayTotalReviews: total, displayAverageRating: rating, pendingCount, newReviews30d } = props;
     const d = dict.dashboard;
-    const ratingDelta = Math.round(props.averageRatingTrend * 10) / 10;
-    const reviewsPct = Math.round(props.totalReviewsTrend);
+    const ratingDelta = props.averageRatingTrend == null ? null : Math.round(props.averageRatingTrend * 10) / 10;
+    const reviewsPct = props.totalReviewsTrend == null ? null : Math.round(props.totalReviewsTrend);
     const usageShare = props.maxRequestsPerMonth > 0 ? props.requestsUsedThisMonth / props.maxRequestsPerMonth : 0;
 
     return (
@@ -66,15 +66,15 @@ export function DashboardViewStatCards(props: Props) {
                         </span>
                     }
                 >
-                    <span className={tone(ratingDelta)}>
-                        {ratingDelta === 0
+                    <span className={tone(ratingDelta ?? 0)}>
+                        {ratingDelta == null ? d.trend_no_prior_year : ratingDelta === 0
                             ? d.rating_trend_flat
                             : d.rating_trend.replace("{delta}", `${ratingDelta > 0 ? "+" : ""}${ratingDelta.toFixed(1)}`)}
                     </span>
                 </Metric>
                 <Metric label={d.total_reviews} value={fmt(total)}>
-                    <span className={tone(reviewsPct)}>
-                        {reviewsPct === 0
+                    <span className={tone(reviewsPct ?? 0)}>
+                        {reviewsPct == null ? d.trend_no_prior_year : reviewsPct === 0
                             ? d.reviews_trend_flat
                             : (reviewsPct > 0 ? d.reviews_trend_up : d.reviews_trend_down).replace("{pct}", String(Math.abs(reviewsPct)))}
                     </span>

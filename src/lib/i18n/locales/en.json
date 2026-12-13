@@ -113,6 +113,7 @@
     "reviews_trend_up": "{pct}% more reviews than this time last year",
     "reviews_trend_down": "{pct}% fewer reviews than this time last year",
     "reviews_trend_flat": "Same pace as this time last year",
+    "trend_no_prior_year": "No reviews from this time last year to compare",
     "replied_title": "Replied to",
     "still_need_reply_one": "1 review still needs a reply",
     "still_need_reply_many": "{count} reviews still need a reply",

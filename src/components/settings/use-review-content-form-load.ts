@@ -19,6 +19,7 @@ export function useReviewContentFormLoad(
     supabase: SupabaseClient,
     form: UseFormReturn<ContentFormValues>,
     setIsLoading: (v: boolean) => void,
+    setLoadFailed: (v: boolean) => void,
     setTagCategory: (v: string) => void,
     setTagItems: (v: ReviewTagItem[]) => void,
     setTagsReady: (v: boolean) => void,
@@ -38,7 +39,9 @@ export function useReviewContentFormLoad(
                     .single();
 
                 if (error) throw error;
-                if (cancelled || !data) return;
+                if (cancelled) return;
+                if (!data) throw new Error("Business not found");
+                setLoadFailed(false);
 
                 const loadedCategory =
                     typeof data.category === "string" && data.category.trim()
@@ -93,7 +96,11 @@ export function useReviewContentFormLoad(
                         (data.rating_style as ContentFormValues["rating_style"]) || "emoji",
                 });
             } catch {
-                if (!cancelled) toast.error("Failed to load content settings");
+                // The form still holds defaults: saving now would overwrite the real copy.
+                if (!cancelled) {
+                    setLoadFailed(true);
+                    toast.error("Couldn't load your saved page settings. Reload the page before saving.");
+                }
             } finally {
                 if (!cancelled) setIsLoading(false);
             }
@@ -104,7 +111,7 @@ export function useReviewContentFormLoad(
         return () => {
             cancelled = true;
         };
-    }, [businessId, categoryKey, supabase, form, setIsLoading, setTagCategory, setTagItems, setTagsReady]);
+    }, [businessId, categoryKey, supabase, form, setIsLoading, setLoadFailed, setTagCategory, setTagItems, setTagsReady]);
 
     useEffect(() => {
         if (tagsReady) return;

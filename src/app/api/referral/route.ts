@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { createClient } from "@/lib/db/supabase/server";
 import { createAdminClient } from "@/lib/db/supabase/admin";
 import { buildReferralSignupUrl } from "@/lib/growth/referral";
+import { referralRewardLabel } from "@/lib/growth/referral-rewards";
 
 export async function GET() {
     const supabase = await createClient();
@@ -25,7 +26,7 @@ export async function GET() {
     return NextResponse.json({
         referralUrl,
         successfulReferrals: count ?? 0,
-        referrerReward: "1 free month credit per paying referral",
+        referrerReward: `${referralRewardLabel()} account credit per paying referral`,
         refereeReward: "14-day free trial (instead of 7)",
     });
 }

@@ -113,6 +113,7 @@
     "reviews_trend_up": "{pct}% mehr Bewertungen als zur gleichen Zeit im Vorjahr",
     "reviews_trend_down": "{pct}% weniger Bewertungen als zur gleichen Zeit im Vorjahr",
     "reviews_trend_flat": "Gleiches Tempo wie im Vorjahr",
+    "trend_no_prior_year": "Keine Bewertungen aus dem Vorjahr zum Vergleich",
     "replied_title": "Beantwortet",
     "still_need_reply_one": "1 Bewertung braucht noch eine Antwort",
     "still_need_reply_many": "{count} Bewertungen brauchen noch eine Antwort",

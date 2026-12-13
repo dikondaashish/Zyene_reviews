@@ -125,7 +125,7 @@ export function NotificationFormSmsDetailsFields({ form }: { form: UseFormReturn
                     />
                 </div>
             </div>
-            <FormDescription>SMS alerts will be paused during these hours.</FormDescription>
+            <FormDescription>SMS alerts will be paused during these hours. Leave both blank for no quiet hours.</FormDescription>
         </div>
     );
 }

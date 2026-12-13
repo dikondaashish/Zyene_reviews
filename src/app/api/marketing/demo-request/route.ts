@@ -1,6 +1,8 @@
 import { logger } from "@/lib/logger";
 import { NextResponse } from "next/server";
 import { z } from "zod";
+import { checkBotId } from "botid/server";
+import { formBotSignalFields, formBotVerdict } from "@/lib/security/form-bot-signals";
 import { captureMarketingLead } from "@/lib/enterprise/capture-marketing-lead";
 import { ENTERPRISE_SALES_EMAIL } from "@/lib/enterprise/enterprise-data";
 import { clientIpFrom, contactReceiptRateLimit, publicFormRateLimit } from "@/lib/auth/rate-limit";
@@ -13,9 +15,14 @@ const demoRequestSchema = z.object({
     company: z.string().trim().max(200).optional(),
     locations: z.string().trim().max(100).optional(),
     message: z.string().trim().max(5000).optional(),
+    ...formBotSignalFields,
 });
 
 export async function POST(request: Request) {
+    // Same bot checks as the contact form: BotID, then honeypot and timing before any send.
+    if ((await checkBotId()).isBot) {
+        return NextResponse.json({ error: "Unable to submit right now." }, { status: 403 });
+    }
     // Unauthenticated, sends mail to our sales inbox AND to the caller-supplied
     // address. Fails closed so a limiter outage cannot reopen the relay.
     try {
@@ -42,6 +49,13 @@ export async function POST(request: Request) {
             { status: 400 }
         );
     }
+
+    const verdict = formBotVerdict(parsed.data);
+    if (verdict === "no_timing") {
+        return NextResponse.json({ error: "Please refresh the page and try again." }, { status: 400 });
+    }
+    // Look successful so the bot moves on instead of adapting.
+    if (verdict !== "human") return NextResponse.json({ ok: true });
 
     const email = parsed.data.email;
     const name = parsed.data.name || "Unknown";

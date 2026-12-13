@@ -1,6 +1,6 @@
 import type Stripe from "stripe";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-vi.mock("@/lib/growth/referral-rewards", () => ({ processReferralConversionReward: vi.fn() }));
+vi.mock("@/lib/growth/referral-rewards", () => ({ processReferralConversionReward: vi.fn(), processPendingRewardsForReferrerOrg: vi.fn() }));
 import type { WebhookAdminClient } from "@/services/stripe/webhook-types";
 
 const m = vi.hoisted(() => ({ live: vi.fn(), subRetrieve: vi.fn(), lines: vi.fn(), plan: vi.fn(),

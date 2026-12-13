@@ -34,10 +34,12 @@ export async function syncGbpQuestionsForPlatform(platformId: string): Promise<{
             questionToRow(question, platformId, platform.business_id)
         );
 
+        // No questions yet is normal: only Google saying Q&A is unsupported marks it unavailable,
+        // otherwise the location's first question would never be synced.
         if (rows.length === 0) {
             await admin
                 .from("review_platforms")
-                .update({ google_qa_synced_at: new Date().toISOString(), google_qa_unavailable: true })
+                .update({ google_qa_synced_at: new Date().toISOString(), google_qa_unavailable: false })
                 .eq("id", platformId);
             return { success: true, count: 0 };
         }

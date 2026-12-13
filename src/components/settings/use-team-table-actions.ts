@@ -7,6 +7,12 @@ import { teamTableResendInviteWithToasts } from "./team-table-invite-resend";
 
 import type { TeamTableMember } from "@/components/settings/team-table-types";
 
+/** The server's reason (e.g. "Cannot remove the last owner"), or the fallback. */
+async function responseError(response: Response, fallback: string): Promise<Error> {
+    const payload = (await response.json().catch(() => null)) as { error?: string; message?: string } | null;
+    return new Error(payload?.error || payload?.message || fallback);
+}
+
 export function useTeamTableActions(members: TeamTableMember[]) {
     const router = useRouter();
     const [isLoadingId, setIsLoadingId] = useState<string | null>(null);
@@ -20,7 +26,7 @@ export function useTeamTableActions(members: TeamTableMember[]) {
                 body: JSON.stringify({ role: newRole }),
             });
 
-            if (!response.ok) throw new Error("Failed to update role");
+            if (!response.ok) throw await responseError(response, "Failed to update role");
             toast.success("Role updated");
             router.refresh();
         } catch (error: unknown) {
@@ -64,7 +70,7 @@ export function useTeamTableActions(members: TeamTableMember[]) {
                     method: "DELETE",
                 });
 
-                if (!response.ok) throw new Error("Failed to remove member");
+                if (!response.ok) throw await responseError(response, "Failed to remove member");
                 toast.success(successMessage);
                 router.refresh();
             } catch (error: unknown) {

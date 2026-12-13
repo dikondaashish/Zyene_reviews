@@ -19,12 +19,12 @@ export function plgEmailFooterHtml(href: string): string {
 Review management powered by <a href="${escapeHtml(href)}" style="color:${EMAIL_COLORS.muted};text-decoration:underline;">Zyene Reviews</a></p>`;
 }
 
-export function referralRewardEmailHtml(name: string): string {
+export function referralRewardEmailHtml(name: string, creditLabel: string): string {
     return emailLayout({
         title: "Your referral reward is ready",
         preheader: "A customer you referred subscribed. Check your billing credit.",
         bodyHtml: emailParagraph(`Hi ${name},`)
-            + emailParagraph("Someone you referred just became a paying Zyene Reviews customer. We've applied a one-month account credit to your Stripe balance. Check Settings → Billing for your credit and next invoice.")
+            + emailParagraph(`Someone you referred just became a paying Zyene Reviews customer. We've applied a ${creditLabel} account credit to your balance; it comes off your next invoice. Check Settings → Billing for your credit and next invoice.`)
             + emailParagraph("You can find your referral link in Settings → Billing."),
     });
 }

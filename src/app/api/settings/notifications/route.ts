@@ -2,6 +2,7 @@ import { createClient } from "@/lib/db/supabase/server";
 import { apiOk, apiError } from "@/app/api/_shared/responses";
 import { userCanAccessBusiness } from "@/lib/db/supabase/verify-business-access";
 import { z } from "zod";
+import { NO_QUIET_HOURS } from "@/lib/notifications/quiet-hours";
 
 const notificationPreferencesSchema = z.object({
     business_id: z.string().uuid(),
@@ -38,6 +39,10 @@ async function handleValidatedRequest(request: Request) {
 
     const phone = body.phone_number?.replace(/[\s()-]/g, "") || null;
     const smsPhone = body.sms_enabled && phone ? phone : null;
+    // Clearing either time turns quiet hours off (stored as an empty window).
+    const quietStart = body.quiet_hours_start?.trim();
+    const quietEnd = body.quiet_hours_end?.trim();
+    const quietOn = Boolean(quietStart && quietEnd && quietStart !== quietEnd);
 
     const { error } = await supabase.from("notification_preferences").upsert(
         {
@@ -48,8 +53,8 @@ async function handleValidatedRequest(request: Request) {
             digest_enabled: body.digest_enabled,
             sms_phone_number: smsPhone,
             min_urgency_for_sms: body.min_urgency_score,
-            quiet_hours_start: body.quiet_hours_start?.trim() || "22:00",
-            quiet_hours_end: body.quiet_hours_end?.trim() || "08:00",
+            quiet_hours_start: quietOn ? quietStart : NO_QUIET_HOURS,
+            quiet_hours_end: quietOn ? quietEnd : NO_QUIET_HOURS,
         },
         { onConflict: "user_id,business_id" }
     );

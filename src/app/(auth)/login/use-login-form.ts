@@ -6,6 +6,7 @@ import { toast } from "sonner";
 import { createClient } from "@/lib/db/supabase/client";
 import { getAppSiteOrigin } from "@/lib/routing/platform-routes";
 import { safeNextPath } from "@/lib/routing/safe-next-path";
+import { loginNotice } from "@/lib/auth/login-notice";
 
 export function useLoginForm() {
     const searchParams = useSearchParams();
@@ -17,13 +18,11 @@ export function useLoginForm() {
     const [formError, setFormError] = useState<string | null>(null);
     const supabase = createClient();
 
+    const message = searchParams.get("message");
     useEffect(() => {
-        if (error === "account_not_created") {
-            toast.error("Account Not Created", {
-                description: "You must connect a Google Business Profile to create an account.",
-            });
-        }
-    }, [error]);
+        const notice = loginNotice(error, message);
+        if (notice) toast[notice.tone](notice.title, { description: notice.description });
+    }, [error, message]);
 
     async function onSubmit(event: React.FormEvent<HTMLFormElement>) {
         event.preventDefault();

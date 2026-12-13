@@ -113,6 +113,7 @@
     "reviews_trend_up": "Mais {pct}% de avaliações do que nesta altura do ano passado",
     "reviews_trend_down": "Menos {pct}% de avaliações do que nesta altura do ano passado",
     "reviews_trend_flat": "Mesmo ritmo do ano passado",
+    "trend_no_prior_year": "Sem avaliações do ano passado para comparar",
     "replied_title": "Respondidas",
     "still_need_reply_one": "1 avaliação ainda precisa de resposta",
     "still_need_reply_many": "{count} avaliações ainda precisam de resposta",

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Loader2 } from "lucide-react";
 
@@ -8,6 +8,9 @@ export function DemoRequestForm() {
     const [loading, setLoading] = useState(false);
     const [done, setDone] = useState(false);
     const [error, setError] = useState("");
+    // When the form became usable: the server drops submits faster than a person can type.
+    const shownAt = useRef(0);
+    useEffect(() => { shownAt.current = Date.now(); }, []);
 
     async function submit(e: React.FormEvent<HTMLFormElement>) {
         e.preventDefault();
@@ -26,6 +29,8 @@ export function DemoRequestForm() {
                     company: fd.get("company"),
                     locations: fd.get("locations"),
                     message: fd.get("message"),
+                    website: fd.get("website") ?? "",
+                    elapsedMs: Date.now() - shownAt.current,
                 }),
             });
             if (!res.ok) {
@@ -51,7 +56,10 @@ export function DemoRequestForm() {
     }
 
     return (
-        <form onSubmit={submit} className="space-y-4">
+        <form onSubmit={submit} className="relative space-y-4">
+            {/* Honeypot: off-screen and skipped by keyboard and screen readers, so only bots fill it. */}
+            <input name="website" type="text" tabIndex={-1} autoComplete="off" aria-hidden="true" defaultValue=""
+                className="absolute -left-[9999px] size-px opacity-0" />
             <div className="grid sm:grid-cols-2 gap-4">
                 <label className="flex flex-col gap-1 text-sm font-medium">
                     Your name

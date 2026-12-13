@@ -113,6 +113,7 @@
     "reviews_trend_up": "{pct}% d'avis en plus qu'à la même période l'an dernier",
     "reviews_trend_down": "{pct}% d'avis en moins qu'à la même période l'an dernier",
     "reviews_trend_flat": "Même rythme que l'an dernier",
+    "trend_no_prior_year": "Pas d'avis de l'an dernier à comparer",
     "replied_title": "Avis répondus",
     "still_need_reply_one": "1 avis attend encore une réponse",
     "still_need_reply_many": "{count} avis attendent encore une réponse",

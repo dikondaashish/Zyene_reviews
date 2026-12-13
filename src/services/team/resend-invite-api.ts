@@ -10,6 +10,7 @@ import {
 } from "@/lib/team/deliver-team-invite-email";
 import { z } from "zod";
 import { writeInviteResentEvent } from "./resend-invite-events";
+import { assertTeamInviteSeatAvailable } from "./invite-seat-checks";
 
 const idSchema = z.string().uuid();
 
@@ -50,7 +51,7 @@ export async function handleResendTeamInvite(invitationId: string) {
 
     const { data: row, error: invErr } = await supabase
         .from("invitations")
-        .select("id, email, token, business_id, organization_id, role, accepted_at")
+        .select("id, email, token, business_id, organization_id, role, accepted_at, expires_at")
         .eq("id", idParsed.data)
         .eq("business_id", businessId)
         .is("accepted_at", null)
@@ -62,6 +63,14 @@ export async function handleResendTeamInvite(invitationId: string) {
     if (row.organization_id !== business.organization_id ||
         !canInviterAssignInviteRole(membership.role, row.role)) {
         return apiError("Forbidden", { status: 403 });
+    }
+
+    // An expired invite gave up its seat; renewing it takes one again.
+    if (row.expires_at && Date.parse(row.expires_at) <= Date.now()) {
+        const seatError = await assertTeamInviteSeatAvailable(supabase, {
+            businessId, email: row.email.trim().toLowerCase(), organizationId: row.organization_id, plan: null, planStatus: null,
+        });
+        if (seatError) return seatError;
     }
 
     const admin = createAdminClient();

@@ -66,6 +66,8 @@ class Query {
             const v = rest.join(".");
             if (op === "is") return (r[col] ?? null) === null;
             if (op === "lte") return r[col] != null && String(r[col]) <= v;
+            if (op === "gt") return r[col] != null && String(r[col]) > v;
+            if (op === "neq") return r[col] != null && String(r[col]) !== v;
             return false;
         }));
         return this;

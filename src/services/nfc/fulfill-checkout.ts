@@ -38,6 +38,14 @@ export async function fulfillNfcCheckout(
     session: Parameters<typeof nfcOrderPayloadFromSession>[0],
     supabase: WebhookAdminClient,
 ) {
+    // Delayed payment methods complete checkout before the money arrives: the order is recorded
+    // on checkout.session.async_payment_succeeded instead.
+    const paymentStatus = (session as { payment_status?: string | null }).payment_status;
+    if (paymentStatus !== "paid" && paymentStatus !== "no_payment_required") {
+        logger.warn({ sessionId: session.id, paymentStatus }, "NFC checkout not paid yet; order not recorded");
+        return;
+    }
+
     const payload = nfcOrderPayloadFromSession(session);
     if (!isValidNfcOrderPayload(payload)) {
         logger.error({ sessionId: session.id, payload }, "NFC checkout missing required metadata");

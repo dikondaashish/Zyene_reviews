@@ -18,7 +18,9 @@ export function useStep5Form(businessId: string) {
     const finish = useCallback(() => {
         completeOnboarding(businessId)
             .then((result) => {
-                if (result.success) router.replace(WELCOME_URL);
+                // An API route (Clover connect) needs a full navigation, not a client route change.
+                if (result.success && "redirectTo" in result && result.redirectTo) window.location.assign(result.redirectTo);
+                else if (result.success) router.replace(WELCOME_URL);
                 else setError(result.error || FAILED);
             })
             .catch(() => setError(FAILED));
