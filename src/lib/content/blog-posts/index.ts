@@ -58,6 +58,7 @@ import { howToAskForAGoogleReviewInPersonPost } from "./how-to-ask-for-a-google-
 import { howToGetMoreGoogleReviewsHairSalonPost } from "./how-to-get-more-google-reviews-hair-salon";
 import { gatherupAlternativesPost } from "./gatherup-alternatives";
 import { reviewRecencyWhyNewReviewsMatterPost } from "./review-recency-why-new-reviews-matter";
+import { birdeyeVsNiceJobPost } from "./birdeye-vs-nicejob";
 
 export const BLOG_POST_SOURCES: BlogPostSource[] = [
     howToGet50GoogleReviewsIn30DaysPost,
@@ -114,4 +115,5 @@ export const BLOG_POST_SOURCES: BlogPostSource[] = [
     howToGetMoreGoogleReviewsHairSalonPost,
     gatherupAlternativesPost,
     reviewRecencyWhyNewReviewsMatterPost,
+    birdeyeVsNiceJobPost,
 ];
