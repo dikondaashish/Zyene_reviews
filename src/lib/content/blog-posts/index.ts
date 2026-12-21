@@ -62,6 +62,7 @@ import { birdeyeVsNiceJobPost } from "./birdeye-vs-nicejob";
 import { plumberReputationManagementGoogleReviewsPost } from "./plumber-reputation-management-google-reviews";
 import { howToSpotReportFakeCompetitorReviewsPost } from "./how-to-spot-report-fake-competitor-reviews";
 import { whichReviewSitesMatterForRestaurantsPost } from "./which-review-sites-matter-for-restaurants";
+import { googleBusinessProfileMultipleLocationsGuidePost } from "./google-business-profile-multiple-locations-guide";
 
 export const BLOG_POST_SOURCES: BlogPostSource[] = [
     howToGet50GoogleReviewsIn30DaysPost,
@@ -122,4 +123,5 @@ export const BLOG_POST_SOURCES: BlogPostSource[] = [
     plumberReputationManagementGoogleReviewsPost,
     howToSpotReportFakeCompetitorReviewsPost,
     whichReviewSitesMatterForRestaurantsPost,
+    googleBusinessProfileMultipleLocationsGuidePost,
 ];
