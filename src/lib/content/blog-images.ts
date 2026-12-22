@@ -125,14 +125,8 @@ export const BLOG_IMAGES: Record<string, ContentImage> = {
         src: "/images/blog/review_response_generator_dashboard.jpg", alt: "Desktop monitor displaying an AI review response generator dashboard with sentiment tags and one-click Google sync",
         width: 1200, height: 675, caption: "AI review response generators draft on-brand replies to Google reviews with human approval control.",
     },
-    "mastering-dental-reputation-management-for-patient-trust": {
-        src: `${BLOG_IMAGE_BASE}/dental-practice-reputation-candid-v2.webp`, alt: "Dental practice administrator reviewing notes beside a laptop in reception",
-        width: 1672, height: 941, caption: "Proactive dental reputation management turns patient trust and high review volume into sustained practice growth.",
-    },
-    "how-to-get-more-google-reviews": {
-        src: "/images/blog/nfc_google_review_tap_stand.jpg", alt: "Customer tapping smartphone on an NFC Google review stand at checkout counter",
-        width: 1200, height: 675, caption: "NFC tap stands and automated POS triggers capture customer reviews at peak satisfaction.",
-    },
+    "mastering-dental-reputation-management-for-patient-trust": { src: `${BLOG_IMAGE_BASE}/dental-practice-reputation-candid-v2.webp`, alt: "Dental practice administrator reviewing notes beside a laptop in reception", width: 1672, height: 941, caption: "Proactive dental reputation management turns patient trust and high review volume into sustained practice growth." },
+    "how-to-get-more-google-reviews": { src: "/images/blog/nfc_google_review_tap_stand.jpg", alt: "Customer tapping smartphone on an NFC Google review stand at checkout counter", width: 1200, height: 675, caption: "NFC tap stands and automated POS triggers capture customer reviews at peak satisfaction." },
     "restaurant-review-management-service-recovery": {
         src: "/images/blog/restaurant_service_recovery_manager.jpg", alt: "Restaurant general manager reviewing guest feedback and sentiment on a laptop before dinner service",
         width: 1200, height: 675, caption: "Prompt review monitoring and structured service recovery turn critical diner feedback into loyal return guests.",
@@ -187,6 +181,7 @@ export const BLOG_IMAGES: Record<string, ContentImage> = {
     "how-to-spot-report-fake-competitor-reviews": { src: "/images/blog/spot_report_fake_competitor_reviews_2027.jpg", alt: "Business owner inspecting suspicious competitor review spikes and bot account patterns on a laptop", width: 1200, height: 675, caption: "Sorting rival profiles by newest reviews and checking reviewer histories quickly exposes coordinated bursts." },
     "which-review-sites-matter-for-restaurants": { src: "/images/blog/restaurant_review_sites_2027.jpg", alt: "Restaurant owner reviewing Google, Yelp, and Facebook feedback on a laptop beside a wooden QR table tent", width: 1200, height: 675, caption: "Monitoring Google, Yelp, and Facebook from one dashboard lets hospitality teams focus on service instead of juggling tabs." },
     "google-business-profile-multiple-locations-guide": { src: "/images/blog/small_business_local_seo_tools_dashboard.jpg", alt: "Operations manager reviewing multiple Google Business Profile branch locations and unified reviews on a laptop", width: 1200, height: 675, caption: "A unified Location Group plus unique store codes keeps multi-branch hours, URLs, and reviews synchronized." },
+    "what-is-a-review-gap-competitor-comparison": { src: "/images/blog/review_gap_competitor_benchmark_2027.jpg", alt: "Business owner comparing Google review count, star rating, and weekly velocity against local competitors on a laptop", width: 1200, height: 675, caption: "Benchmarking total count, rating, and 30-day velocity reveals exactly where your profile trails local 3-Pack leaders." },
     "ranking-higher-on-google-maps-local-seo-playbook": { src: `${BLOG_IMAGE_BASE}/reputation-dashboard-local-business-candid-v2.webp`, alt: "Local business owner tracking Google Maps rankings, proximity radius, and review velocity", width: 1672, height: 941, caption: "Securing a top-three Google Map Pack ranking requires balancing proximity, relevance, and automated review prominence." },
 };
 

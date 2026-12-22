@@ -63,6 +63,7 @@ import { plumberReputationManagementGoogleReviewsPost } from "./plumber-reputati
 import { howToSpotReportFakeCompetitorReviewsPost } from "./how-to-spot-report-fake-competitor-reviews";
 import { whichReviewSitesMatterForRestaurantsPost } from "./which-review-sites-matter-for-restaurants";
 import { googleBusinessProfileMultipleLocationsGuidePost } from "./google-business-profile-multiple-locations-guide";
+import { whatIsAReviewGapCompetitorComparisonPost } from "./what-is-a-review-gap-competitor-comparison";
 
 export const BLOG_POST_SOURCES: BlogPostSource[] = [
     howToGet50GoogleReviewsIn30DaysPost,
@@ -124,4 +125,5 @@ export const BLOG_POST_SOURCES: BlogPostSource[] = [
     howToSpotReportFakeCompetitorReviewsPost,
     whichReviewSitesMatterForRestaurantsPost,
     googleBusinessProfileMultipleLocationsGuidePost,
+    whatIsAReviewGapCompetitorComparisonPost,
 ];
