@@ -66,6 +66,7 @@ import { googleBusinessProfileMultipleLocationsGuidePost } from "./google-busine
 import { whatIsAReviewGapCompetitorComparisonPost } from "./what-is-a-review-gap-competitor-comparison";
 import { franchiseReviewManagementBrandVsLocalRepliesPost } from "./franchise-review-management-brand-vs-local-replies";
 import { localSeoChecklist2027Post } from "./local-seo-checklist-2027";
+import { treeServiceLandscapingGoogleReviewsPost } from "./tree-service-landscaping-google-reviews";
 
 export const BLOG_POST_SOURCES: BlogPostSource[] = [
     howToGet50GoogleReviewsIn30DaysPost,
@@ -130,4 +131,5 @@ export const BLOG_POST_SOURCES: BlogPostSource[] = [
     whatIsAReviewGapCompetitorComparisonPost,
     franchiseReviewManagementBrandVsLocalRepliesPost,
     localSeoChecklist2027Post,
+    treeServiceLandscapingGoogleReviewsPost,
 ];
