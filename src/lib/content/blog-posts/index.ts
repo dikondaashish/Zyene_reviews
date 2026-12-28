@@ -65,6 +65,7 @@ import { whichReviewSitesMatterForRestaurantsPost } from "./which-review-sites-m
 import { googleBusinessProfileMultipleLocationsGuidePost } from "./google-business-profile-multiple-locations-guide";
 import { whatIsAReviewGapCompetitorComparisonPost } from "./what-is-a-review-gap-competitor-comparison";
 import { franchiseReviewManagementBrandVsLocalRepliesPost } from "./franchise-review-management-brand-vs-local-replies";
+import { localSeoChecklist2027Post } from "./local-seo-checklist-2027";
 
 export const BLOG_POST_SOURCES: BlogPostSource[] = [
     howToGet50GoogleReviewsIn30DaysPost,
@@ -128,4 +129,5 @@ export const BLOG_POST_SOURCES: BlogPostSource[] = [
     googleBusinessProfileMultipleLocationsGuidePost,
     whatIsAReviewGapCompetitorComparisonPost,
     franchiseReviewManagementBrandVsLocalRepliesPost,
+    localSeoChecklist2027Post,
 ];
