@@ -105,14 +105,8 @@ export const BLOG_IMAGES: Record<string, ContentImage> = {
         src: `${BLOG_IMAGE_BASE}/how-to-ask-for-reviews-hero-candid-v2.webp`, alt: "Bakery owner using a smartphone behind the counter",
         width: 1672, height: 941, caption: "A short, respectful follow-up can make sharing feedback part of the customer experience.",
     },
-    "how-to-get-hvac-leads-from-google-maps": {
-        src: `${BLOG_IMAGE_BASE}/hvac-google-maps-leads-hero-candid-v2.webp`, alt: "Contractor and dispatcher reviewing work together on a laptop in a service office",
-        width: 1672, height: 941, caption: "Keep business details, customer feedback, and local visibility on the team's regular checklist.",
-    },
-    "how-to-create-a-google-review-qr-code": {
-        src: "/images/blog/google_review_qr_code.jpg", alt: "Clear acrylic countertop stand displaying a Google review QR code with five gold stars at a clinic reception desk",
-        width: 800, height: 600, caption: "Countertop acrylic QR stands capture feedback at checkout while customer delight is highest.",
-    },
+    "how-to-get-hvac-leads-from-google-maps": { src: `${BLOG_IMAGE_BASE}/hvac-google-maps-leads-hero-candid-v2.webp`, alt: "Contractor and dispatcher reviewing work together on a laptop in a service office", width: 1672, height: 941, caption: "Keep business details, customer feedback, and local visibility on the team's regular checklist." },
+    "how-to-create-a-google-review-qr-code": { src: "/images/blog/google_review_qr_code.jpg", alt: "Clear acrylic countertop stand displaying a Google review QR code with five gold stars at a clinic reception desk", width: 800, height: 600, caption: "Countertop acrylic QR stands capture feedback at checkout while customer delight is highest." },
     "how-to-embed-google-reviews-on-website": {
         src: "/images/blog/embed_google_reviews.jpg", alt: "MacBook Pro displaying a modern website with an embedded five-star Google customer review carousel widget",
         width: 1200, height: 675, caption: "Live review carousels build immediate buyer trust directly on high-conversion landing pages.",
@@ -187,6 +181,7 @@ export const BLOG_IMAGES: Record<string, ContentImage> = {
     "tree-service-landscaping-google-reviews": { src: "/images/blog/tree_service_landscaping_reviews_2027.jpg", alt: "Landscaping crew leader and satisfied homeowner in a sunlit front yard beside a service truck", width: 1200, height: 675, caption: "Automated SMS invites sent right after yard cleanup capture homeowner excitement the moment they see the finished property." },
     "year-end-reputation-audit-2026": { src: "/images/blog/small_business_local_seo_tools_dashboard.jpg", alt: "Business owner reviewing a 2026 annual reputation audit dashboard showing rating growth and sentiment highlights", width: 1200, height: 675, caption: "Reviewing 12 months of velocity, star ratings, and sentiment themes turns 2026 feedback into a concrete 2027 growth plan." },
     "private-feedback-vs-public-reviews": { src: "/images/blog/private_feedback_vs_public_reviews_2027.jpg", alt: "Business owner comparing a private customer recovery ticket and a public 5-star Google review on a laptop", width: 1200, height: 675, caption: "Pairing an easy private manager message path with open public review access protects both customer trust and compliance." },
+    "how-chatgpt-google-ai-recommend-local-businesses-2027": { src: "/images/blog/ai_local_search_2027_chatgpt_google.jpg", alt: "Consumer viewing a 2027 conversational AI shortlist recommending 3 local businesses grounded in 5-star reviews", width: 1200, height: 675, caption: "AI search shortlists reward businesses with recent, descriptive reviews and consistent cross-web trust." },
     "ranking-higher-on-google-maps-local-seo-playbook": { src: `${BLOG_IMAGE_BASE}/reputation-dashboard-local-business-candid-v2.webp`, alt: "Local business owner tracking Google Maps rankings, proximity radius, and review velocity", width: 1672, height: 941, caption: "Securing a top-three Google Map Pack ranking requires balancing proximity, relevance, and automated review prominence." },
 };
 

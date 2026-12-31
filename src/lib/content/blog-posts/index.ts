@@ -69,6 +69,7 @@ import { localSeoChecklist2027Post } from "./local-seo-checklist-2027";
 import { treeServiceLandscapingGoogleReviewsPost } from "./tree-service-landscaping-google-reviews";
 import { yearEndReputationAudit2026Post } from "./year-end-reputation-audit-2026";
 import { privateFeedbackVsPublicReviewsPost } from "./private-feedback-vs-public-reviews";
+import { howChatgptGoogleAiRecommendLocalBusinesses2027Post } from "./how-chatgpt-google-ai-recommend-local-businesses-2027";
 
 export const BLOG_POST_SOURCES: BlogPostSource[] = [
     howToGet50GoogleReviewsIn30DaysPost,
@@ -136,4 +137,5 @@ export const BLOG_POST_SOURCES: BlogPostSource[] = [
     treeServiceLandscapingGoogleReviewsPost,
     yearEndReputationAudit2026Post,
     privateFeedbackVsPublicReviewsPost,
+    howChatgptGoogleAiRecommendLocalBusinesses2027Post,
 ];
